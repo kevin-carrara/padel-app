@@ -1,21 +1,64 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import { MapPin } from '@phosphor-icons/react'
+import { MapPin, Star } from '@phosphor-icons/react'
 import { getClubCover, CLUB_LOGO_STYLE } from '@/lib/club-image'
 
+export type ClubCardData = {
+  id: string
+  name: string
+  slug: string
+  address: string | null
+  logoUrl: string | null
+  coverUrl: string | null
+  courts: { id: string }[]
+  hasAvailabilityToday: boolean
+}
+
 type Props = {
-  club: {
-    id: string
-    name: string
-    slug: string
-    address: string | null
-    logoUrl: string | null
-    coverUrl: string | null
-    courts: { id: string }[]
-    hasAvailabilityToday: boolean
-  }
+  club: ClubCardData
   index: number
   isPlayer: boolean
+}
+
+/* ── Status badge config ── */
+function StatusBadge({ available, courtCount }: { available: boolean; courtCount: number }) {
+  if (!available) {
+    return (
+      <span style={{
+        background: 'rgba(39,54,71,1)', color: '#c3c5d9',
+        fontFamily: 'var(--font-geist-sans),var(--font-inter),sans-serif',
+        fontSize: '.625rem', fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase',
+        padding: '.25rem .75rem', borderRadius: '9999px',
+        border: '1px solid rgba(67,70,86,1)',
+      }}>
+        Booked Out
+      </span>
+    )
+  }
+  if (courtCount <= 2) {
+    return (
+      <span style={{
+        background: 'rgba(0,113,121,1)', color: '#89f5ff',
+        fontFamily: 'var(--font-geist-sans),var(--font-inter),sans-serif',
+        fontSize: '.625rem', fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase',
+        padding: '.25rem .75rem', borderRadius: '9999px',
+        border: '1px solid rgba(0,219,233,0.30)',
+      }}>
+        {courtCount} Court{courtCount !== 1 ? 's' : ''} Left
+      </span>
+    )
+  }
+  return (
+    <span style={{
+      background: 'rgba(0,113,121,1)', color: '#89f5ff',
+      fontFamily: 'var(--font-geist-sans),var(--font-inter),sans-serif',
+      fontSize: '.625rem', fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase',
+      padding: '.25rem .75rem', borderRadius: '9999px',
+      border: '1px solid rgba(0,219,233,0.30)',
+    }}>
+      Available Now
+    </span>
+  )
 }
 
 export function ClubCard({ club, index, isPlayer }: Props) {
@@ -29,101 +72,125 @@ export function ClubCard({ club, index, isPlayer }: Props) {
     router.push(`/${club.slug}`)
   }
 
+  const coverUrl = getClubCover(club.slug, club.logoUrl, club.coverUrl)
+  const logoStyle = CLUB_LOGO_STYLE[club.slug]
+
   return (
-    <div
+    <article
       onClick={handleClick}
-      className="group relative overflow-hidden anim-up"
-      style={{
-        background: '#FFFFFF',
-        borderRadius: '24px',
-        border: '1px solid rgba(52,37,47,0.06)',
-        boxShadow: '0 2px 12px rgba(52,37,47,0.06)',
-        animationDelay: `${index * 60}ms`,
-        transition: 'box-shadow 0.2s ease, transform 0.15s ease',
-        cursor: 'pointer',
-      }}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleClick() }}
+      tabIndex={0}
+      role="button"
+      aria-label={`Ver ${club.name}`}
+      className="cd-card"
+      style={{ animationDelay: `${index * 60}ms` }}
     >
-      <div style={{ height: '4px', background: '#004740', borderRadius: '24px 24px 0 0' }} />
-      <div
-        className="club-cover"
-        style={{
-          position: 'relative',
-          height: '200px',
-          overflow: 'hidden',
-          background: CLUB_LOGO_STYLE[club.slug]?.bg ?? '#EBE9DF',
-        }}
-      >
+      {/* Cover image */}
+      <div className="cd-cover" style={{ background: logoStyle?.bg ?? '#0d1c2d' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={getClubCover(club.slug, club.logoUrl, club.coverUrl)}
+          src={coverUrl}
           alt={club.name}
           referrerPolicy="no-referrer"
           loading="lazy"
+          className="cd-cover-img"
           style={{
-            width: '100%',
-            height: '100%',
-            objectFit: CLUB_LOGO_STYLE[club.slug]?.fit ?? 'cover',
-            padding: CLUB_LOGO_STYLE[club.slug]?.padding ?? '0',
+            objectFit: logoStyle?.fit ?? 'cover',
+            padding: logoStyle?.padding ?? '0',
           }}
         />
-        <div
-          className="absolute top-3 right-3 flex items-center gap-1 rounded-full px-2.5 py-1"
-          style={{ background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(8px)' }}
-        >
-          <span style={{ color: '#f59e0b', fontSize: '0.75rem' }}>★</span>
-          <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#34252F', fontFamily: 'var(--font-montserrat)' }}>4.9</span>
+        {/* gradient */}
+        <div className="cd-cover-grad" aria-hidden="true" />
+
+        {/* Status badge */}
+        <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', zIndex: 2 }}>
+          <StatusBadge
+            available={club.hasAvailabilityToday}
+            courtCount={club.courts.length}
+          />
         </div>
       </div>
 
-      <div className="club-card-body p-5">
-        <h3
-          className="text-sm md:text-[1.1rem]"
-          style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 700, color: '#34252F', marginBottom: '0.4rem' }}
-        >
-          {club.name}
-        </h3>
-        {club.address && (
-          <div className="hidden md:flex items-center gap-1.5 mb-3">
-            <MapPin size={13} color="rgba(52,37,47,0.45)" />
-            <span style={{ color: 'rgba(52,37,47,0.55)', fontSize: '0.825rem', fontFamily: 'var(--font-inter)' }}>
-              {club.address}
-            </span>
+      {/* Body */}
+      <div style={{ padding: '2rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+          <div>
+            <h3 style={{
+              fontFamily: 'var(--font-montserrat),sans-serif',
+              fontSize: '1.5rem', fontWeight: 600, lineHeight: 1.3,
+              color: '#b7c4ff', marginBottom: '.25rem',
+            }}>
+              {club.name}
+            </h3>
+            {club.address && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '.25rem', color: '#c3c5d9', fontFamily: 'var(--font-inter),sans-serif', fontSize: '1rem' }}>
+                <MapPin size={14} color="#c3c5d9" aria-hidden="true" />
+                <span>{club.address}</span>
+              </div>
+            )}
           </div>
-        )}
-        <div className="club-court-row flex items-center justify-between mt-4">
-          <span className="badge badge-racing">
-            {club.courts.length} cancha{club.courts.length !== 1 ? 's' : ''}
-          </span>
-          <span
-            className="club-reservar"
-            style={{ color: '#AE552D', fontWeight: 700, fontSize: '0.875rem', fontFamily: 'var(--font-montserrat)' }}
-          >
-            {isPlayer ? 'Reservar →' : 'Ver →'}
-          </span>
+          {/* Rating */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '.25rem', color: '#00dbe9' }}>
+            <Star size={18} weight="fill" aria-hidden="true" />
+            <span style={{ fontFamily: 'var(--font-montserrat),sans-serif', fontWeight: 700, fontSize: '1rem' }}>4.9</span>
+          </div>
         </div>
 
-        {/* Availability badge */}
-        <div
-          className="club-avail-row"
-          style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(52,37,47,0.07)' }}
-        >
+        {/* Footer row */}
+        <div style={{
+          paddingTop: '1.5rem',
+          borderTop: '1px solid rgba(67,70,86,0.10)',
+          display: 'flex', alignItems: 'center', gap: '1rem',
+        }}>
           {club.hasAvailabilityToday ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#16a34a', flexShrink: 0, boxShadow: '0 0 0 2px rgba(22,163,74,0.2)' }} />
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, fontFamily: 'var(--font-montserrat)', color: '#16a34a', letterSpacing: '0.03em' }}>
-                Hay horarios disponibles hoy
+            <>
+              <div style={{ display: 'flex', marginLeft: '-0.25rem' }}>
+                {/* Player avatar stack placeholder */}
+                {[0, 1].map(i => (
+                  <div key={i} style={{
+                    width: '2rem', height: '2rem', borderRadius: '9999px',
+                    border: '2px solid #051424',
+                    background: 'rgba(18,33,49,1)',
+                    marginLeft: i === 0 ? 0 : '-.5rem',
+                  }} />
+                ))}
+                <div style={{
+                  width: '2rem', height: '2rem', borderRadius: '9999px',
+                  border: '2px solid #051424',
+                  background: 'rgba(18,33,49,1)',
+                  marginLeft: '-.5rem',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontFamily: 'var(--font-montserrat),sans-serif',
+                  fontSize: '.625rem', fontWeight: 700, color: '#c3c5d9',
+                }}>
+                  +{Math.max(0, club.courts.length * 3 - 2)}
+                </div>
+              </div>
+              <span style={{
+                fontFamily: 'var(--font-geist-sans),var(--font-inter),sans-serif',
+                fontSize: '.75rem', fontWeight: 600, letterSpacing: '.1em',
+                textTransform: 'uppercase', color: '#c3c5d9',
+              }}>
+                {isPlayer ? 'Reservar →' : 'Players Here Now'}
               </span>
-            </div>
+            </>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: 'rgba(52,37,47,0.25)', flexShrink: 0 }} />
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, fontFamily: 'var(--font-montserrat)', color: 'rgba(52,37,47,0.35)', letterSpacing: '0.03em' }}>
-                Sin horarios disponibles hoy
-              </span>
-            </div>
+            <button
+              onClick={e => e.stopPropagation()}
+              style={{
+                flex: 1, padding: '.75rem',
+                background: 'rgba(67,70,86,0.20)',
+                border: 'none', borderRadius: '.75rem', cursor: 'default',
+                fontFamily: 'var(--font-geist-sans),var(--font-inter),sans-serif',
+                fontSize: '.75rem', fontWeight: 600, letterSpacing: '.1em',
+                textTransform: 'uppercase', color: '#d4e4fa',
+              }}
+            >
+              Notify Me
+            </button>
           )}
         </div>
       </div>
-    </div>
+    </article>
   )
 }

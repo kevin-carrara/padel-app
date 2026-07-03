@@ -1,5 +1,6 @@
 ﻿import type { Metadata } from 'next'
 import { Playfair_Display, Montserrat, Inter, Raleway } from 'next/font/google'
+import { GeistSans } from 'geist/font/sans'
 import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${playfair.variable} ${montserrat.variable} ${inter.variable} ${raleway.variable} h-full antialiased`}>
+    <html lang="es" className={`${playfair.variable} ${montserrat.variable} ${inter.variable} ${raleway.variable} ${GeistSans.variable} h-full antialiased`}>
       <body className="min-h-full bg-[#EBE9DF] text-[#34252F]">
         {children}
         <Toaster

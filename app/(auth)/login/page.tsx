@@ -1,29 +1,304 @@
-﻿'use client'
+'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
-import { TennisBall, Buildings } from '@phosphor-icons/react'
+import { TennisBall, Buildings, ArrowRight, ArrowLeft, Lightning } from '@phosphor-icons/react'
 
+/* ─── Google SVG (colores oficiales) ─── */
 function GoogleIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M43.6 20.1h-1.6V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.7 1.1 7.8 2.9l5.7-5.7C34.1 6.5 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.9z" fill="#FFC107"/>
-      <path d="M6.3 14.7l6.6 4.8C14.5 16 19 12 24 12c3 0 5.7 1.1 7.8 2.9l5.7-5.7C34.1 6.5 29.3 4 24 4c-7.7 0-14.4 4.4-17.7 10.7z" fill="#FF3D00"/>
-      <path d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.1 35.5 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.5 16.2 44 24 44z" fill="#4CAF50"/>
-      <path d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.2 5.6l6.2 5.2C36.9 39.1 44 34 44 24c0-1.3-.1-2.7-.4-3.9z" fill="#1976D2"/>
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05" />
+      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
     </svg>
   )
 }
 
+/* ─── CSS ─── */
+const loginCss = `
+  .lf-root {
+    display: flex; min-height: 100vh; width: 100%;
+    background: #010f1f; color: #d4e4fa;
+    overflow: hidden;
+  }
+
+  /* ── LEFT PANEL ── */
+  .lf-left {
+    display: none; position: relative;
+    width: 50%; overflow: hidden;
+  }
+  @media (min-width: 1024px) { .lf-left { display: flex; align-items: center; justify-content: center; } }
+
+  .lf-left-img { object-fit: cover; object-position: center top; }
+  .lf-left-grad-r {
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, rgba(5,20,36,0.80) 0%, transparent 100%);
+  }
+  .lf-left-grad-b {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(5,20,36,0.60) 0%, transparent 60%);
+  }
+  .lf-left-overlay { position: absolute; inset: 0; background: rgba(0,82,255,0.10); mix-blend-mode: overlay; }
+
+  .lf-left-content {
+    position: relative; z-index: 10;
+    padding: 3rem; max-width: 36rem;
+    display: flex; flex-direction: column; gap: 2rem;
+    align-self: flex-end; padding-bottom: 4rem;
+  }
+
+  .lf-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(18,33,49,0.40); backdrop-filter: blur(12px);
+    border: 1px solid rgba(67,70,86,0.20);
+    padding: .5rem 1rem; border-radius: 9999px;
+    width: fit-content;
+  }
+  .lf-badge-text {
+    font-family: var(--font-geist-sans),var(--font-inter),sans-serif;
+    font-size: .75rem; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: #c3c5d9;
+  }
+
+  .lf-quote {
+    font-family: var(--font-montserrat), sans-serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800; line-height: 1.1;
+    color: #d4e4fa; margin: 0;
+  }
+  .lf-shimmer {
+    background: linear-gradient(90deg, #d4e4fa, #00dbe9, #d4e4fa);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: lf-shimmer 4s linear infinite;
+  }
+  @keyframes lf-shimmer { to { background-position: 200% center; } }
+
+  .lf-sub {
+    font-family: var(--font-inter), sans-serif;
+    font-size: 1.125rem; line-height: 1.6;
+    color: #c3c5d9; opacity: .80; margin: 0;
+    max-width: 28rem;
+  }
+
+  .lf-env-line {
+    display: flex; align-items: center; gap: 1rem; margin-top: .5rem;
+  }
+  .lf-env-bar { height: 1px; width: 6rem; background: linear-gradient(to right, #b7c4ff, transparent); }
+  .lf-env-text {
+    font-family: var(--font-geist-sans),var(--font-inter),sans-serif;
+    font-size: .75rem; font-weight: 600;
+    letter-spacing: .1em; color: #b7c4ff;
+    text-transform: uppercase;
+  }
+
+  /* ── RIGHT PANEL ── */
+  .lf-right {
+    width: 100%; display: flex; align-items: center; justify-content: center;
+    padding: 5rem 1.25rem; background: #010f1f; position: relative;
+  }
+  @media (min-width: 1024px) { .lf-right { width: 50%; padding: 5rem 4rem; } }
+
+  .lf-back {
+    position: absolute; top: 2rem; right: 2rem;
+    display: flex; align-items: center; gap: .5rem;
+    font-family: var(--font-geist-sans),var(--font-inter),sans-serif;
+    font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+    color: #c3c5d9; text-decoration: none;
+    transition: color .2s;
+    min-height: 44px;
+  }
+  .lf-back:hover { color: #b7c4ff; }
+  .lf-back:focus-visible { outline: 2px solid #00dbe9; outline-offset: 3px; border-radius: .25rem; }
+  .lf-back-icon { transition: transform .2s; }
+  .lf-back:hover .lf-back-icon { transform: translateX(-3px); }
+
+  .lf-form-wrap { width: 100%; max-width: 28rem; display: flex; flex-direction: column; gap: 2.5rem; }
+
+  /* Brand */
+  .lf-brand { display: flex; flex-direction: column; gap: .5rem; }
+  .lf-brand-name {
+    font-family: var(--font-montserrat),sans-serif;
+    font-size: 1.5rem; font-weight: 700;
+    color: #b7c4ff; letter-spacing: -.02em;
+    text-decoration: none;
+  }
+  .lf-brand-bar { height: 4px; width: 3rem; background: #00dbe9; border-radius: 9999px; }
+
+  /* Heading */
+  .lf-heading { display: flex; flex-direction: column; gap: .5rem; }
+  .lf-h3 {
+    font-family: var(--font-montserrat),sans-serif;
+    font-size: clamp(1.75rem,4vw,2.5rem); font-weight: 700; line-height: 1.2;
+    color: #d4e4fa; margin: 0;
+  }
+  .lf-sub-h {
+    font-family: var(--font-inter),sans-serif;
+    font-size: 1rem; color: #c3c5d9; margin: 0;
+  }
+
+  /* Form */
+  .lf-form { display: flex; flex-direction: column; gap: 1.5rem; }
+  .lf-field { display: flex; flex-direction: column; gap: .5rem; }
+  .lf-field-row { display: flex; justify-content: space-between; align-items: center; }
+
+  .lf-label {
+    font-family: var(--font-geist-sans),var(--font-inter),sans-serif;
+    font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+    color: #c3c5d9; transition: color .2s;
+  }
+  .lf-label.focused { color: #00dbe9; }
+
+  .lf-forgot {
+    font-family: var(--font-geist-sans),var(--font-inter),sans-serif;
+    font-size: .6875rem; font-weight: 600; letter-spacing: .06em;
+    color: rgba(0,219,233,0.80); text-decoration: none;
+    transition: color .2s;
+  }
+  .lf-forgot:hover { color: #00dbe9; }
+  .lf-forgot:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; border-radius: .25rem; }
+
+  .lf-input {
+    width: 100%; height: 3.5rem; padding: 0 1.25rem;
+    border-radius: .75rem;
+    background: rgba(5,20,36,0.60);
+    border: 1px solid rgba(195,197,217,0.10);
+    color: #d4e4fa;
+    font-family: var(--font-inter),sans-serif; font-size: 1rem;
+    transition: border .3s, box-shadow .3s;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .lf-input::placeholder { color: rgba(67,70,86,0.80); }
+  .lf-input:focus {
+    border-color: transparent;
+    border-bottom: 2px solid #00dbe9;
+    box-shadow: 0 4px 12px -2px rgba(0,219,233,0.15);
+  }
+  .lf-input:focus-visible { border-bottom: 2px solid #00dbe9; }
+  .lf-input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0px 1000px rgba(5,20,36,0.95) inset;
+    -webkit-text-fill-color: #d4e4fa;
+  }
+
+  /* Primary button */
+  .lf-btn-primary {
+    width: 100%; height: 3.5rem;
+    background: #0052ff; color: #ffffff;
+    font-family: var(--font-geist-sans),var(--font-inter),sans-serif;
+    font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+    border: none; border-radius: .75rem; cursor: pointer;
+    box-shadow: 0 0 20px rgba(0,82,255,0.40);
+    display: flex; align-items: center; justify-content: center; gap: .5rem;
+    transition: opacity .2s, transform .1s, box-shadow .2s;
+    min-height: 44px;
+  }
+  .lf-btn-primary:hover:not(:disabled) { opacity: .90; box-shadow: 0 0 30px rgba(0,82,255,0.60); }
+  .lf-btn-primary:active:not(:disabled) { transform: scale(.98); }
+  .lf-btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+  .lf-btn-primary:focus-visible { outline: 2px solid #00dbe9; outline-offset: 3px; }
+  .lf-arrow { transition: transform .2s; }
+  .lf-btn-primary:hover .lf-arrow { transform: translateX(4px); }
+
+  /* Divider */
+  .lf-divider { display: flex; align-items: center; gap: 1rem; color: rgba(195,197,217,0.30); }
+  .lf-divider-line { flex: 1; height: 1px; background: currentColor; }
+  .lf-divider-text {
+    font-family: var(--font-geist-sans),var(--font-inter),sans-serif;
+    font-size: .625rem; font-weight: 600; letter-spacing: .1em;
+  }
+
+  /* OAuth button */
+  .lf-btn-oauth {
+    width: 100%; height: 3.5rem;
+    background: rgba(18,33,49,0.60); backdrop-filter: blur(8px);
+    border: 1px solid rgba(67,70,86,0.15);
+    color: #d4e4fa; border-radius: .75rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: .75rem;
+    font-family: var(--font-geist-sans),var(--font-inter),sans-serif;
+    font-size: .75rem; font-weight: 600; letter-spacing: .06em;
+    transition: background .2s, border-color .2s;
+    min-height: 44px;
+  }
+  .lf-btn-oauth:hover:not(:disabled) { background: rgba(39,54,71,0.50); border-color: rgba(183,196,255,0.20); }
+  .lf-btn-oauth:disabled { opacity: .55; cursor: not-allowed; }
+  .lf-btn-oauth:focus-visible { outline: 2px solid #00dbe9; outline-offset: 3px; }
+
+  /* Role selection */
+  .lf-roles { display: flex; gap: .75rem; }
+  .lf-role-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    padding: 1.25rem .75rem; border-radius: .75rem;
+    background: rgba(18,33,49,0.60); backdrop-filter: blur(8px);
+    border: 1px solid rgba(67,70,86,0.15);
+    cursor: pointer; transition: border-color .2s, background .2s;
+    min-height: 44px;
+  }
+  .lf-role-btn:hover:not(:disabled) { border-color: rgba(0,219,233,0.40); background: rgba(0,219,233,0.05); }
+  .lf-role-btn:disabled { opacity: .55; cursor: not-allowed; }
+  .lf-role-btn:focus-visible { outline: 2px solid #00dbe9; outline-offset: 3px; }
+  .lf-role-title { font-family: var(--font-montserrat),sans-serif; font-size: .875rem; font-weight: 700; color: #d4e4fa; }
+  .lf-role-desc { font-family: var(--font-inter),sans-serif; font-size: .7rem; color: #c3c5d9; text-align: center; line-height: 1.3; }
+
+  .lf-roles-label {
+    font-family: var(--font-geist-sans),var(--font-inter),sans-serif;
+    font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: rgba(195,197,217,0.45); text-align: center; margin-bottom: .75rem;
+  }
+
+  .lf-back-step {
+    display: block; margin: .75rem auto 0; background: none; border: none;
+    color: rgba(195,197,217,0.45); font-size: .8rem; cursor: pointer;
+    font-family: var(--font-inter),sans-serif;
+    transition: color .2s;
+  }
+  .lf-back-step:hover { color: #c3c5d9; }
+
+  /* Footer link */
+  .lf-register {
+    font-family: var(--font-inter),sans-serif; font-size: .875rem;
+    color: #c3c5d9; text-align: center;
+  }
+  .lf-register a {
+    color: #b7c4ff; font-weight: 700; text-decoration: none;
+    text-underline-offset: 4px; transition: all .2s;
+  }
+  .lf-register a:hover { text-decoration: underline; text-decoration-color: #00dbe9; }
+  .lf-register a:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; border-radius: .25rem; }
+
+  /* Decorative PF */
+  .lf-deco {
+    position: absolute; bottom: 0; right: 0; padding: 2rem;
+    font-family: var(--font-montserrat),sans-serif;
+    font-size: 7.5rem; font-weight: 800;
+    color: #d4e4fa; opacity: .06; pointer-events: none; line-height: 1;
+    user-select: none;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .lf-shimmer { animation: none; -webkit-text-fill-color: #00dbe9; }
+    *, *::before, *::after { transition-duration: .01ms !important; }
+  }
+`
+
 export default function LoginPage() {
   const router = useRouter()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [email, setEmail]               = useState('')
+  const [password, setPassword]         = useState('')
+  const [loading, setLoading]           = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
-  const [step, setStep] = useState<'login' | 'select-role'>('login')
+  const [step, setStep]                 = useState<'login' | 'select-role'>('login')
+  const [emailFocused, setEmailFocused] = useState(false)
+  const [passFocused, setPassFocused]   = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -41,15 +316,11 @@ export default function LoginPage() {
 
   async function handleGoogle(role: 'player' | 'club_admin') {
     setGoogleLoading(true)
-    // Store role in cookie so the callback can read it without needing query params
-    // (Supabase does exact URL matching — query params break the redirect allow-list)
     document.cookie = `intended_role=${role}; path=/; max-age=300; SameSite=Lax`
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
     })
     if (error) {
       toast.error('No se pudo iniciar con Google.')
@@ -58,248 +329,189 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex">
-      {/* LEFT PANEL */}
-      <div
-        className="hidden lg:flex flex-col justify-between w-[44%] relative overflow-hidden"
-        style={{ background: '#004740' }}
-      >
-        {/* Net pattern overlay */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 28px), repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 28px)',
-          }}
+    <main className="lf-root">
+      <style dangerouslySetInnerHTML={{ __html: loginCss }} />
+
+      {/* ── LEFT: visual narrative ── */}
+      <section className="lf-left" aria-hidden="true">
+        <Image
+          src="/login-image.jpg"
+          alt=""
+          fill
+          priority
+          quality={85}
+          className="lf-left-img"
+          sizes="50vw"
         />
+        <div className="lf-left-grad-r" />
+        <div className="lf-left-grad-b" />
+        <div className="lf-left-overlay" />
 
-        <div className="relative z-10 p-10">
-          <Link href="/" className="logo text-2xl" style={{ color: '#FFFFFF', textDecoration: 'none' }}>
-            AJClubPadel
-          </Link>
-        </div>
-
-        <div className="relative z-10 p-10 pb-16">
-          <blockquote>
-            <p
-              style={{
-                fontFamily: 'var(--font-playfair)',
-                fontSize: '1.5rem',
-                fontWeight: 600,
-                fontStyle: 'italic',
-                color: '#FFFFFF',
-                lineHeight: 1.35,
-                marginBottom: '1rem',
-              }}
-            >
-              "Gestiona tu club, a un click."
-            </p>
-            <footer
-              style={{
-                color: '#AE552D',
-                fontWeight: 700,
-                fontSize: '0.7rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.12em',
-                fontFamily: 'var(--font-montserrat)',
-              }}
-            >
-              AJClubPadel 
-            </footer>
-          </blockquote>
-        </div>
-
-        {/* Cognac circle accent */}
-        <div
-          className="absolute bottom-0 right-0 w-48 h-48 rounded-tl-full"
-          style={{ background: '#AE552D', opacity: 0.15 }}
-        />
-      </div>
-
-      {/* RIGHT PANEL */}
-      <div className="flex-1 flex items-center justify-center px-6 py-16" style={{ background: '#EBE9DF' }}>
-        <div className="w-full max-w-sm">
-          {/* Mobile logo */}
-          <Link href="/" className="logo text-2xl block mb-10 lg:hidden" style={{ color: '#004740', textDecoration: 'none' }}>
-            AJClubPadel
-          </Link>
-
-          <div className="mb-8">
-            <h1
-              style={{
-                fontFamily: 'var(--font-montserrat)',
-                fontSize: '1.875rem',
-                fontWeight: 800,
-                color: '#34252F',
-                letterSpacing: '-0.02em',
-                marginBottom: '0.25rem',
-              }}
-            >
-              Bienvenido de vuelta
-            </h1>
-            <p style={{ color: 'rgba(52,37,47,0.55)', fontSize: '0.9rem', fontFamily: 'var(--font-inter)' }}>
-              Ingresa con tu cuenta del club
-            </p>
+        <div className="lf-left-content">
+          <div className="lf-badge">
+            <Lightning size={14} weight="fill" color="#00dbe9" />
+            <span className="lf-badge-text">Performance Protocol</span>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4" suppressHydrationWarning>
-            <div className="form-group">
-              <label className="label">Email</label>
+          <h1 className="lf-quote">
+            &ldquo;Eleva tu juego.<br />
+            <span className="lf-shimmer">Vive la experiencia</span><br />
+            Padel.&rdquo;
+          </h1>
+
+          <p className="lf-sub">
+            Join the elite network of performance-driven athletes. Manage your court schedules with surgical precision.
+          </p>
+
+          <div className="lf-env-line">
+            <div className="lf-env-bar" />
+            <span className="lf-env-text">PadelFlow Digital Environment</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ── RIGHT: form ── */}
+      <section className="lf-right" aria-label="Iniciar sesión">
+        <Link href="/" className="lf-back">
+          <span className="lf-back-icon"><ArrowLeft size={14} aria-hidden="true" /></span>
+          Volver
+        </Link>
+
+        <div className="lf-form-wrap">
+          {/* Brand anchor */}
+          <div className="lf-brand">
+            <Link href="/" className="lf-brand-name">PadelFlow</Link>
+            <div className="lf-brand-bar" />
+          </div>
+
+          {/* Heading */}
+          <div className="lf-heading">
+            <h2 className="lf-h3">Bienvenido de nuevo</h2>
+            <p className="lf-sub-h">Accede a tu cuenta para gestionar tus reservas.</p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="lf-form" noValidate>
+            <div className="lf-field">
+              <label
+                htmlFor="lf-email"
+                className={`lf-label${emailFocused ? ' focused' : ''}`}
+              >
+                Correo electrónico
+              </label>
               <input
+                id="lf-email"
                 type="email"
-                className="input"
-                placeholder="tu@email.com"
+                className="lf-input"
+                placeholder="ejemplo@correo.com"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
+                onFocus={() => setEmailFocused(true)}
+                onBlur={() => setEmailFocused(false)}
                 required
+                autoComplete="email"
                 autoFocus
               />
             </div>
-            <div className="form-group">
-              <label className="label">Contraseña</label>
+
+            <div className="lf-field">
+              <div className="lf-field-row">
+                <label
+                  htmlFor="lf-password"
+                  className={`lf-label${passFocused ? ' focused' : ''}`}
+                >
+                  Contraseña
+                </label>
+                <a href="#" className="lf-forgot">¿Olvidaste tu contraseña?</a>
+              </div>
               <input
+                id="lf-password"
                 type="password"
-                className="input"
+                className="lf-input"
                 placeholder="••••••••"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
+                onFocus={() => setPassFocused(true)}
+                onBlur={() => setPassFocused(false)}
                 required
+                autoComplete="current-password"
               />
             </div>
-            <button type="submit" disabled={loading} className="btn btn-primary btn-lg mt-2">
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="lf-btn-primary"
+              aria-busy={loading}
+            >
               {loading ? 'Ingresando…' : 'Ingresar'}
+              {!loading && <ArrowRight size={16} className="lf-arrow" aria-hidden="true" />}
             </button>
           </form>
 
           {/* Divider */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: '1.25rem 0' }}>
-            <div style={{ flex: 1, height: '1px', background: 'rgba(52,37,47,0.15)' }} />
-            <span style={{ fontSize: '0.75rem', color: 'rgba(52,37,47,0.4)', fontFamily: 'var(--font-inter)' }}>o</span>
-            <div style={{ flex: 1, height: '1px', background: 'rgba(52,37,47,0.15)' }} />
+          <div className="lf-divider" aria-hidden="true">
+            <div className="lf-divider-line" />
+            <span className="lf-divider-text">o</span>
+            <div className="lf-divider-line" />
           </div>
 
+          {/* Google OAuth — two-step role selection */}
           {step === 'login' ? (
             <button
               type="button"
+              className="lf-btn-oauth"
               onClick={() => setStep('select-role')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.625rem',
-                padding: '0.65rem 1rem',
-                borderRadius: '8px',
-                border: '1.5px solid rgba(52,37,47,0.2)',
-                background: '#FFFFFF',
-                color: '#34252F',
-                fontSize: '0.9rem',
-                fontWeight: 600,
-                fontFamily: 'var(--font-inter)',
-                cursor: 'pointer',
-                transition: 'border-color 0.15s',
-              }}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(52,37,47,0.4)' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(52,37,47,0.2)' }}
+              disabled={googleLoading}
             >
               <GoogleIcon />
               Continuar con Google
             </button>
           ) : (
             <div>
-              <p style={{
-                textAlign: 'center',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                color: 'rgba(52,37,47,0.45)',
-                fontFamily: 'var(--font-montserrat)',
-                marginBottom: '0.75rem',
-              }}>
-                ¿Quién sos?
-              </p>
-              <div style={{ display: 'flex', gap: '0.75rem' }}>
+              <p className="lf-roles-label">¿Quién sos?</p>
+              <div className="lf-roles">
                 <button
                   type="button"
+                  className="lf-role-btn"
                   onClick={() => handleGoogle('player')}
                   disabled={googleLoading}
-                  style={{
-                    flex: 1,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    padding: '1rem 0.75rem',
-                    borderRadius: '10px',
-                    border: '2px solid rgba(52,37,47,0.15)',
-                    background: '#FFFFFF',
-                    cursor: googleLoading ? 'not-allowed' : 'pointer',
-                    opacity: googleLoading ? 0.6 : 1,
-                    transition: 'border-color 0.15s, background 0.15s',
-                  }}
-                  onMouseEnter={e => { if (!googleLoading) { (e.currentTarget as HTMLButtonElement).style.borderColor = '#004740'; (e.currentTarget as HTMLButtonElement).style.background = '#f0f4f3' } }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(52,37,47,0.15)'; (e.currentTarget as HTMLButtonElement).style.background = '#FFFFFF' }}
                 >
-                  <TennisBall size={32} color="#004740" weight="duotone" />
-                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#34252F', fontFamily: 'var(--font-montserrat)' }}>Jugador</span>
-                  <span style={{ fontSize: '0.7rem', color: 'rgba(52,37,47,0.5)', fontFamily: 'var(--font-inter)', textAlign: 'center', lineHeight: 1.3 }}>Reservá canchas y jugá partidos</span>
+                  <TennisBall size={32} color="#00dbe9" weight="duotone" aria-hidden="true" />
+                  <span className="lf-role-title">Jugador</span>
+                  <span className="lf-role-desc">Reservá canchas y jugá partidos</span>
                 </button>
-
                 <button
                   type="button"
+                  className="lf-role-btn"
                   onClick={() => handleGoogle('club_admin')}
                   disabled={googleLoading}
-                  style={{
-                    flex: 1,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    padding: '1rem 0.75rem',
-                    borderRadius: '10px',
-                    border: '2px solid rgba(52,37,47,0.15)',
-                    background: '#FFFFFF',
-                    cursor: googleLoading ? 'not-allowed' : 'pointer',
-                    opacity: googleLoading ? 0.6 : 1,
-                    transition: 'border-color 0.15s, background 0.15s',
-                  }}
-                  onMouseEnter={e => { if (!googleLoading) { (e.currentTarget as HTMLButtonElement).style.borderColor = '#AE552D'; (e.currentTarget as HTMLButtonElement).style.background = '#faf4ef' } }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(52,37,47,0.15)'; (e.currentTarget as HTMLButtonElement).style.background = '#FFFFFF' }}
                 >
-                  <Buildings size={32} color="#AE552D" weight="duotone" />
-                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#34252F', fontFamily: 'var(--font-montserrat)' }}>Admin de club</span>
-                  <span style={{ fontSize: '0.7rem', color: 'rgba(52,37,47,0.5)', fontFamily: 'var(--font-inter)', textAlign: 'center', lineHeight: 1.3 }}>Gestioná tu club y canchas</span>
+                  <Buildings size={32} color="#b7c4ff" weight="duotone" aria-hidden="true" />
+                  <span className="lf-role-title">Admin de club</span>
+                  <span className="lf-role-desc">Gestioná tu club y canchas</span>
                 </button>
               </div>
-
               <button
                 type="button"
+                className="lf-back-step"
                 onClick={() => setStep('login')}
-                style={{
-                  display: 'block',
-                  margin: '0.75rem auto 0',
-                  background: 'none',
-                  border: 'none',
-                  color: 'rgba(52,37,47,0.45)',
-                  fontSize: '0.8rem',
-                  cursor: 'pointer',
-                  fontFamily: 'var(--font-inter)',
-                }}
               >
                 ← Volver
               </button>
             </div>
           )}
 
-          <p style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.875rem', color: 'rgba(52,37,47,0.55)', fontFamily: 'var(--font-inter)' }}>
-            ¿No tenes cuenta?{' '}
-            <Link href="/register" style={{ color: '#AE552D', fontWeight: 600, textDecoration: 'none' }}>
-              Registrate
-            </Link>
+          {/* Register */}
+          <p className="lf-register">
+            ¿No tenés cuenta?{' '}
+            <Link href="/register">Registrate</Link>
           </p>
         </div>
-      </div>
-    </div>
+
+        {/* Decorative */}
+        <div className="lf-deco" aria-hidden="true">PF</div>
+      </section>
+    </main>
   )
 }

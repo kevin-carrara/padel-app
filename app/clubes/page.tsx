@@ -1,24 +1,180 @@
+import Link from 'next/link'
 import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
-import { BackButton } from './BackButton'
-import { ClubCard } from './ClubCard'
+import { ClubDirectory } from './ClubDirectory'
+import type { ClubCardData } from './ClubCard'
 
 export const dynamic = 'force-dynamic'
 
 const TZ_OFFSET = '-03:00'
 
-type LandingClub = {
-  id: string
-  name: string
-  slug: string
-  address: string | null
-  logoUrl: string | null
-  coverUrl: string | null
-  courts: { id: string }[]
-  hasAvailabilityToday: boolean
-}
+const cdCss = `
+  /* ── Club Directory · Luminous Velocity ── */
+  .cd-root {
+    background: #051424; color: #d4e4fa;
+    min-height: 100vh; overflow-x: hidden;
+    font-family: var(--font-montserrat), sans-serif;
+  }
+  .cd-bg-mesh {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(0,82,255,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(0,219,233,0.08) 0%, transparent 50%);
+  }
 
-/** Returns today's date string in ART (UTC-3) as 'YYYY-MM-DD' */
+  /* ── Navbar ── */
+  .cd-nav {
+    position: fixed; top: 0; width: 100%; z-index: 50;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 64px; height: 80px;
+    background: rgba(5,20,36,0.40);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(67,70,86,0.15);
+    transition: background .3s, box-shadow .3s;
+  }
+  .cd-nav.cd-scrolled { background: rgba(5,20,36,0.85); box-shadow: 0 4px 32px rgba(0,0,0,0.40); }
+  @media (max-width: 767px) { .cd-nav { padding: 0 20px; } }
+
+  .cd-logo {
+    font-family: var(--font-montserrat),sans-serif;
+    font-size: 1.5rem; font-weight: 700; color: #b7c4ff;
+    text-decoration: none; letter-spacing: -.02em;
+  }
+
+  .cd-nav-links { display: none; gap: 2rem; align-items: center; }
+  @media (min-width: 768px) { .cd-nav-links { display: flex; } }
+  .cd-nav-links a {
+    font-size: 1rem; color: #c3c5d9; text-decoration: none;
+    font-family: var(--font-montserrat),sans-serif; transition: color .15s;
+  }
+  .cd-nav-links a:hover { color: #b7c4ff; }
+  .cd-nav-links a.cd-active {
+    color: #b7c4ff; font-weight: 700;
+    border-bottom: 2px solid #b7c4ff; padding-bottom: 4px;
+  }
+
+  .cd-nav-right { display: flex; align-items: center; gap: 1.5rem; }
+  .cd-search-wrap {
+    display: none; position: relative;
+  }
+  @media (min-width: 1024px) { .cd-search-wrap { display: block; } }
+  .cd-search-input {
+    background: rgba(18,33,49,0.50);
+    border: 1px solid rgba(67,70,86,0.30);
+    border-radius: 9999px; padding: .5rem 3rem .5rem 1.5rem;
+    width: 16rem; color: #d4e4fa; outline: none;
+    font-family: var(--font-inter),sans-serif; font-size: .875rem;
+    transition: border-color .2s;
+  }
+  .cd-search-input:focus { border-color: #b7c4ff; }
+  .cd-search-input::placeholder { color: rgba(195,197,217,0.50); }
+  .cd-search-icon { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: #c3c5d9; pointer-events: none; }
+
+  .cd-icon-btn {
+    background: transparent; border: none; cursor: pointer;
+    color: #b7c4ff; padding: .5rem; border-radius: 9999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background .2s; min-height: 44px; min-width: 44px;
+  }
+  .cd-icon-btn:hover { background: rgba(183,196,255,0.10); }
+  .cd-icon-btn:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; }
+
+  /* ── Main content ── */
+  .cd-main {
+    position: relative; z-index: 1;
+    padding-top: 8rem; padding-bottom: 6rem;
+    max-width: 1280px; margin: 0 auto;
+    padding-left: 64px; padding-right: 64px;
+    box-sizing: border-box;
+  }
+  @media (max-width: 767px) { .cd-main { padding-left: 20px; padding-right: 20px; } }
+
+  /* ── Club cards ── */
+  .cd-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  @media (min-width: 768px) { .cd-grid { grid-template-columns: repeat(2,1fr); } }
+  @media (min-width: 1024px) { .cd-grid { grid-template-columns: repeat(3,1fr); } }
+
+  .cd-card {
+    background: rgba(39,54,71,0.40);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(183,196,255,0.15);
+    border-radius: 1.5rem; overflow: hidden;
+    cursor: pointer;
+    transition: transform .3s cubic-bezier(.4,0,.2,1), border-color .3s, box-shadow .3s;
+  }
+  .cd-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(0,82,255,0.40);
+    box-shadow: 0 0 25px rgba(0,82,255,0.20);
+  }
+  .cd-card:focus-visible {
+    outline: 2px solid #00dbe9; outline-offset: 3px;
+    transform: translateY(-4px);
+  }
+
+  .cd-suggest {
+    background: transparent;
+    border: 1px dashed rgba(183,196,255,0.30);
+    border-radius: 1.5rem;
+    transition: background .3s;
+  }
+  .cd-suggest:hover { background: rgba(183,196,255,0.05); }
+
+  /* ── Cover image ── */
+  .cd-cover {
+    position: relative; height: 256px; overflow: hidden;
+  }
+  .cd-cover-img {
+    width: 100%; height: 100%;
+    display: block;
+    transition: transform .7s cubic-bezier(.4,0,.2,1);
+  }
+  .cd-card:hover .cd-cover-img { transform: scale(1.10); }
+  .cd-cover-grad {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, #051424 0%, transparent 60%);
+    opacity: .60;
+  }
+
+  /* ── Footer ── */
+  .cd-footer {
+    width: 100%; padding: 3rem 0;
+    background: #010f1f;
+    border-top: 1px solid rgba(67,70,86,0.05);
+    position: relative; z-index: 1;
+  }
+  .cd-footer-inner {
+    display: flex; flex-direction: column; gap: 2rem;
+    align-items: center;
+    max-width: 1280px; margin: 0 auto;
+    padding: 0 64px; box-sizing: border-box;
+  }
+  @media (min-width: 768px) {
+    .cd-footer-inner { flex-direction: row; justify-content: space-between; }
+  }
+  @media (max-width: 767px) { .cd-footer-inner { padding: 0 20px; } }
+  .cd-footer-brand { font-family: var(--font-montserrat),sans-serif; font-size: 1.5rem; font-weight: 700; color: #b7c4ff; }
+  .cd-footer-copy { font-family: var(--font-inter),sans-serif; font-size: .875rem; color: #c3c5d9; margin-top: .5rem; }
+  .cd-footer-links { display: flex; gap: 2rem; }
+  .cd-footer-links a {
+    font-family: var(--font-inter),sans-serif; font-size: 1rem;
+    color: #c3c5d9; text-decoration: none;
+    opacity: .80; transition: color .15s, opacity .15s;
+  }
+  .cd-footer-links a:hover { color: #00dbe9; opacity: 1; }
+  .cd-footer-links a:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; border-radius: .25rem; }
+
+  /* ── Reduced motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    .cd-card, .cd-cover-img { transition: none !important; }
+  }
+`
+
 function getTodayART(): string {
   const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }))
   const y = now.getFullYear()
@@ -27,21 +183,16 @@ function getTodayART(): string {
   return `${y}-${m}-${d}`
 }
 
-/** Returns true if the club has at least one free slot today */
 async function clubHasAvailabilityToday(clubId: string, courtIds: string[], today: string): Promise<boolean> {
   if (courtIds.length === 0) return false
-
   const [y, m, d] = today.split('-').map(Number)
   const dayOfWeek = new Date(y, m - 1, d).getDay()
 
   const [schedules, bookings] = await Promise.all([
-    prisma.courtSchedule.findMany({
-      where: { courtId: { in: courtIds }, dayOfWeek },
-    }),
+    prisma.courtSchedule.findMany({ where: { courtId: { in: courtIds }, dayOfWeek } }),
     prisma.booking.findMany({
       where: {
-        clubId,
-        status: { not: 'cancelled' },
+        clubId, status: { not: 'cancelled' },
         startTime: {
           gte: new Date(`${today}T00:00:00${TZ_OFFSET}`),
           lt: new Date(`${today}T23:59:59${TZ_OFFSET}`),
@@ -52,66 +203,45 @@ async function clubHasAvailabilityToday(clubId: string, courtIds: string[], toda
   ])
 
   const now = new Date()
-
   for (const sched of schedules) {
     const [openH, openM] = sched.openTime.split(':').map(Number)
     const [closeH, closeM] = sched.closeTime.split(':').map(Number)
     const slotMin = sched.slotDuration
     const courtBookings = bookings.filter(b => b.courtId === sched.courtId)
-
     let curMin = openH * 60 + openM
     const closeMin = closeH * 60 + closeM
-
     while (curMin + slotMin <= closeMin) {
       const slotH = Math.floor(curMin / 60)
       const slotM = curMin % 60
       const slotStart = new Date(`${today}T${String(slotH).padStart(2,'0')}:${String(slotM).padStart(2,'0')}:00${TZ_OFFSET}`)
-
-      // Skip past slots
       if (slotStart > now) {
         const endMin = curMin + slotMin
         const slotEnd = new Date(`${today}T${String(Math.floor(endMin/60)).padStart(2,'0')}:${String(endMin%60).padStart(2,'0')}:00${TZ_OFFSET}`)
-        const isTaken = courtBookings.some(b =>
-          new Date(b.startTime) < slotEnd && new Date(b.endTime) > slotStart
-        )
+        const isTaken = courtBookings.some(b => new Date(b.startTime) < slotEnd && new Date(b.endTime) > slotStart)
         if (!isTaken) return true
       }
       curMin += slotMin
     }
   }
-
   return false
 }
 
-async function getActiveClubs(): Promise<LandingClub[]> {
+async function getActiveClubs(): Promise<ClubCardData[]> {
   const today = getTodayART()
-
   const clubs = await prisma.club.findMany({
     where: { subscriptionStatus: { in: ['active', 'trial'] } },
     select: {
-      id: true,
-      name: true,
-      slug: true,
-      address: true,
-      logoUrl: true,
-      coverUrl: true,
+      id: true, name: true, slug: true, address: true, logoUrl: true, coverUrl: true,
       courts: { where: { isActive: true }, select: { id: true } },
     },
     orderBy: { name: 'asc' },
   })
-
-  const clubsWithAvailability = await Promise.all(
-    clubs.map(async (club) => ({
+  return Promise.all(
+    clubs.map(async club => ({
       ...club,
-      hasAvailabilityToday: await clubHasAvailabilityToday(
-        club.id,
-        club.courts.map(c => c.id),
-        today
-      ),
+      hasAvailabilityToday: await clubHasAvailabilityToday(club.id, club.courts.map(c => c.id), today),
     }))
   )
-
-  return clubsWithAvailability
 }
 
 export default async function ClubesPage() {
@@ -129,63 +259,82 @@ export default async function ClubesPage() {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: '#EBE9DF' }}>
-      <style>{`
-        @media (max-width: 767px) {
-          .club-cover { height: 120px !important; }
-          .club-card-body { padding: 0.6rem 0.75rem 0.75rem !important; }
-          .club-avail-row { margin-top: 0.5rem !important; padding-top: 0.5rem !important; }
-          .club-court-row { flex-direction: column !important; align-items: flex-start !important; gap: 0.4rem !important; margin-top: 0.5rem !important; }
-          .club-court-row .badge { font-size: 0.6rem !important; padding: 0.2rem 0.5rem !important; }
-          .club-reservar { font-size: 0.75rem !important; }
-        }
-      `}</style>
-      {/* NAV */}
-      <nav style={{ background: '#004740' }}>
-        <div className="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div style={{ width: '36px', height: '36px', background: '#FFFFFF', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/isotipo.png" alt="AJClubPadel" style={{ width: '36px', height: '36px', objectFit: 'cover' }} />
-            </div>
-            <span className="logo text-xl" style={{ color: '#FFFFFF' }}>AJClubPadel</span>
-          </div>
-          <BackButton />
-        </div>
-      </nav>
+    <div className="cd-root">
+      <style dangerouslySetInnerHTML={{ __html: cdCss }} />
+      <div className="cd-bg-mesh" aria-hidden="true" />
 
-      {/* HEADER */}
-      <section style={{ background: '#004740', padding: '3rem 0 2.5rem' }}>
-        <div className="max-w-6xl mx-auto px-5">
-          <div className="section-label" style={{ color: 'rgba(235,233,223,0.55)', justifyContent: 'flex-start', marginBottom: '0.5rem' }}>
-            Directorio
-          </div>
-          <h1 style={{ fontFamily: 'var(--font-montserrat)', fontSize: 'clamp(1.75rem, 4vw, 2.75rem)', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>
-            Clubes de Pádel
-          </h1>
-          <p style={{ color: 'rgba(255,255,255,0.6)', fontFamily: 'var(--font-inter)', fontSize: '1rem' }}>
-            {clubs.length} club{clubs.length !== 1 ? 's' : ''} disponible{clubs.length !== 1 ? 's' : ''} · Reserva en menos de 30 segundos
-          </p>
+      {/* ── NAVBAR ── */}
+      <header className="cd-nav" id="cd-header" role="banner">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '3rem' }}>
+          <Link href="/" className="cd-logo">PadelFlow</Link>
+          <nav className="cd-nav-links" aria-label="Navegación principal">
+            <a href="/clubes" className="cd-active">Clubs</a>
+            <a href="#">Bookings</a>
+            <a href="#">Leagues</a>
+            <a href="#">Players</a>
+          </nav>
         </div>
-      </section>
 
-      {/* CLUBS GRID */}
-      <section className="max-w-6xl mx-auto px-5 py-10">
-        {clubs.length === 0 ? (
-          <div className="card diagonal-stripe p-16 text-center">
-            <p style={{ color: 'rgba(52,37,47,0.4)', fontSize: '1rem', marginBottom: '0.5rem' }}>
-              Todavía no hay clubes activos.
-            </p>
-            <p style={{ color: 'rgba(52,37,47,0.3)', fontSize: '0.875rem' }}>Los primeros clubs se están incorporando — volvé pronto.</p>
+        <div className="cd-nav-right">
+          <div className="cd-search-wrap">
+            <input
+              type="search"
+              className="cd-search-input"
+              placeholder="Search clubs..."
+              aria-label="Buscar clubes en el header"
+            />
+            <span className="cd-search-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+              </svg>
+            </span>
           </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
-              {clubs.map((club: LandingClub, i: number) => (
-                <ClubCard key={club.id} club={club} index={i} isPlayer={isPlayer} />
-              ))}
+          <div style={{ display: 'flex', gap: '1rem' }}>
+            <button className="cd-icon-btn" aria-label="Notificaciones">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </button>
+            <Link href={user ? '/auth/home' : '/login'} className="cd-icon-btn" aria-label="Mi cuenta">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+            </Link>
           </div>
-        )}
-      </section>
+        </div>
+      </header>
+
+      {/* ── MAIN ── */}
+      <main className="cd-main" id="cd-main">
+        <ClubDirectory clubs={clubs} isPlayer={isPlayer} />
+      </main>
+
+      {/* ── FOOTER ── */}
+      <footer className="cd-footer" role="contentinfo">
+        <div className="cd-footer-inner">
+          <div>
+            <p className="cd-footer-brand">PadelFlow</p>
+            <p className="cd-footer-copy">© {new Date().getFullYear()} PadelFlow. Engineered for Performance.</p>
+          </div>
+          <nav className="cd-footer-links" aria-label="Footer">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Support</a>
+            <a href="#">API</a>
+          </nav>
+        </div>
+      </footer>
+
+      {/* Scroll effect */}
+      <script dangerouslySetInnerHTML={{ __html: `
+        (function(){
+          var h = document.getElementById('cd-header');
+          if (!h) return;
+          window.addEventListener('scroll', function(){
+            h.classList.toggle('cd-scrolled', window.scrollY > 50);
+          }, { passive: true });
+        })();
+      `}} />
     </div>
   )
 }
