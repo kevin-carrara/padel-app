@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
+import { createClient } from '@/lib/supabase/server'
 import { canCancel } from '@/lib/booking/rules'
 
 export async function PATCH(
@@ -10,6 +11,9 @@ export async function PATCH(
   const body = await request.json()
   const { status, cancelReason, paymentStatus, paymentMethod } = body
 
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
   const booking = await prisma.booking.findUnique({ where: { id: bookingId } })
 
   if (!booking) {
@@ -17,6 +21,15 @@ export async function PATCH(
   }
 
   if (status === 'cancelled') {
+    // Players can only cancel their own bookings
+    if (user) {
+      const profile = await prisma.profile.findUnique({ where: { id: user.id }, select: { role: true } })
+      const isAdmin = profile?.role === 'club_admin' || profile?.role === 'superadmin' || profile?.role === 'receptionist'
+      if (!isAdmin && booking.playerId !== user.id) {
+        return NextResponse.json({ error: 'No autorizado' }, { status: 403 })
+      }
+    }
+
     if (!canCancel(booking.startTime)) {
       return NextResponse.json(
         { error: 'No se puede cancelar con menos de 2 horas de anticipación' },

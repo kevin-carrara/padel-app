@@ -141,19 +141,20 @@ export function ActionGrid() {
         </div>
 
         {/* Mis reservas */}
-        <div className="aj-card aj-card-disabled">
+        <Link href="/jugador/reservas" className="aj-card aj-card-primary">
           <CalendarBlank
             size={28}
-            color="#34252F"
+            color="#004740"
             weight="duotone"
             className="aj-card-icon"
-            style={{ opacity: 0.5 }}
           />
-          <p style={{ color: '#34252F', fontWeight: 700, fontSize: 'clamp(0.8rem, 3vw, 0.95rem)', marginBottom: '0.25rem' }}>
+          <p style={{ color: '#34252F', fontWeight: 700, fontSize: 'clamp(0.8rem, 3vw, 0.95rem)', marginBottom: '0.2rem' }}>
             Mis reservas
           </p>
-          <span className="aj-soon-badge">Próximamente</span>
-        </div>
+          <p style={{ color: 'rgba(52,37,47,0.5)', fontSize: 'clamp(0.68rem, 2.4vw, 0.76rem)', lineHeight: 1.3 }}>
+            Ver y cancelar turnos
+          </p>
+        </Link>
 
         {/* Mi perfil */}
         <Link href="/jugador/perfil" className="aj-card aj-card-secondary">
