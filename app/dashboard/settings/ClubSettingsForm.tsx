@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import {
   Wine, Drop, DropSimple, Television, Car, WifiHigh,
-  Key, Storefront, Student, Lamp, Door,
+  Key, Storefront, Student, Lamp, Door, MapPin, Image as ImageIcon, Info,
 } from '@phosphor-icons/react'
 import type { ComponentType } from 'react'
 
@@ -67,6 +67,238 @@ function compressImage(file: File, maxWidth = 1200, quality = 0.82): Promise<Blo
   })
 }
 
+const ciCss = `
+  /* ── ClubInfoPanel · Luminous Velocity ── */
+  .ci-card {
+    background: rgba(18,33,49,0.40);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(0,219,233,0.10);
+    border-top: 1px solid rgba(0,219,233,0.22);
+    border-left: 1px solid rgba(0,219,233,0.18);
+    border-radius: 1.5rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .ci-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.375rem 1.5rem 1.25rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    gap: .75rem;
+  }
+  .ci-title-row {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+  }
+  .ci-title-icon {
+    width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+    background: rgba(0,219,233,0.12);
+    border: 1px solid rgba(0,219,233,0.22);
+    display: flex; align-items: center; justify-content: center;
+    color: #00dbe9;
+  }
+  .ci-title {
+    font-family: var(--font-montserrat), sans-serif;
+    font-weight: 700; font-size: .9375rem;
+    color: #d4e4fa; margin: 0;
+  }
+  .ci-edit-all {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .5rem; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: rgba(0,219,233,0.70);
+    border: 1px solid rgba(0,219,233,0.22); border-radius: 999px;
+    background: rgba(0,219,233,0.06); padding: 3px 10px;
+    cursor: default; white-space: nowrap;
+  }
+
+  .ci-body {
+    padding: 1.5rem;
+    display: flex; flex-direction: column; gap: 1.125rem;
+    flex: 1;
+  }
+  .ci-field-label {
+    display: block;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .5625rem; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: rgba(195,197,217,0.45);
+    margin-bottom: .375rem;
+  }
+  .ci-input {
+    width: 100%; box-sizing: border-box;
+    padding: .625rem 1rem;
+    background: rgba(39,54,71,0.30);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: .75rem;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .875rem; color: #d4e4fa; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .ci-input::placeholder { color: rgba(195,197,217,0.22); }
+  .ci-input:focus {
+    border-color: rgba(0,219,233,0.45);
+    box-shadow: 0 0 0 3px rgba(0,219,233,0.09);
+  }
+  .ci-input-wrap { position: relative; }
+  .ci-input-wrap .ci-input { padding-right: 2.5rem; }
+  .ci-input-icon {
+    position: absolute; right: .875rem; top: 50%;
+    transform: translateY(-50%);
+    color: rgba(0,219,233,0.35); pointer-events: none;
+  }
+  .ci-textarea { resize: vertical; min-height: 76px; }
+  .ci-char-count {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .625rem; color: rgba(195,197,217,0.28);
+    text-align: right; margin-top: .25rem;
+  }
+
+  .ci-sep {
+    border: none; border-top: 1px solid rgba(255,255,255,0.055); margin: .125rem 0;
+  }
+  .ci-section-label {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .5625rem; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: rgba(195,197,217,0.30);
+    margin: 0 0 .75rem;
+  }
+
+  /* Cover photo */
+  .ci-cover-preview {
+    position: relative; width: 100%; height: 90px;
+    border-radius: .875rem; overflow: hidden;
+    border: 1px solid rgba(0,219,233,0.15);
+  }
+  .ci-cover-remove {
+    position: absolute; top: .4rem; right: .4rem;
+    background: rgba(5,20,36,0.80); color: rgba(195,197,217,0.65);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 6px;
+    padding: 2px 8px; font-size: .5625rem; font-weight: 700;
+    font-family: var(--font-montserrat), sans-serif;
+    cursor: pointer; transition: background .15s;
+  }
+  .ci-cover-remove:hover { background: rgba(5,20,36,0.95); color: #d4e4fa; }
+  .ci-cover-zone {
+    width: 100%; height: 90px; border-radius: .875rem;
+    background: rgba(39,54,71,0.15);
+    border: 1.5px dashed rgba(0,219,233,0.18);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .3rem;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .ci-cover-zone:hover {
+    border-color: rgba(0,219,233,0.38); background: rgba(0,219,233,0.04);
+  }
+  .ci-cover-zone-text {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .75rem; font-weight: 600;
+    color: rgba(195,197,217,0.45); margin: 0;
+  }
+  .ci-cover-zone-sub {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .5625rem; color: rgba(195,197,217,0.22); margin: 0;
+  }
+  .ci-url-error {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .6875rem; color: #ff6b6b; margin-top: .3rem;
+  }
+
+  /* Amenities */
+  .ci-amenities-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: .3125rem;
+  }
+  .ci-amenity {
+    display: flex; align-items: center; gap: .4375rem;
+    padding: .4375rem .625rem; border-radius: .5rem;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(39,54,71,0.12);
+    cursor: pointer; transition: all .15s;
+    text-align: left;
+  }
+  .ci-amenity:hover {
+    background: rgba(39,54,71,0.28); border-color: rgba(255,255,255,0.10);
+  }
+  .ci-amenity-on {
+    border-color: rgba(0,219,233,0.28); background: rgba(0,219,233,0.07);
+  }
+  .ci-amenity-on:hover { background: rgba(0,219,233,0.12); }
+  .ci-amenity-text {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .6875rem; color: rgba(195,197,217,0.40); line-height: 1.2;
+    flex: 1;
+  }
+  .ci-amenity-on .ci-amenity-text { color: #00dbe9; }
+  .ci-amenity-check {
+    font-size: .5625rem; font-weight: 900; color: #00dbe9; flex-shrink: 0;
+  }
+
+  /* Map placeholder */
+  .ci-map {
+    height: 72px; border-radius: .875rem;
+    background: linear-gradient(135deg, rgba(0,52,120,0.45) 0%, rgba(5,20,36,0.88) 100%);
+    border: 1px solid rgba(0,219,233,0.12);
+    position: relative; overflow: hidden;
+    display: flex; align-items: flex-end;
+    padding: .625rem .875rem;
+  }
+  .ci-map::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,219,233,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,219,233,0.035) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .ci-map-label {
+    position: relative;
+    display: flex; align-items: center; gap: .4375rem;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .6875rem; color: rgba(195,197,217,0.55);
+    min-width: 0;
+  }
+  .ci-map-label span:last-child {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ci-map-dot {
+    width: 6px; height: 6px; border-radius: 999px;
+    background: #00dbe9; box-shadow: 0 0 8px rgba(0,219,233,0.65);
+    flex-shrink: 0;
+  }
+
+  /* Footer */
+  .ci-footer {
+    padding: 1.125rem 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+  .ci-save-btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .625rem 1.375rem; border-radius: .75rem; border: none;
+    cursor: pointer;
+    font-family: var(--font-montserrat), sans-serif;
+    font-weight: 700; font-size: .875rem; color: #051424;
+    background: linear-gradient(135deg, #00dbe9 0%, #0052ff 100%);
+    box-shadow: 0 4px 18px rgba(0,219,233,0.28);
+    transition: opacity .2s, box-shadow .2s;
+  }
+  .ci-save-btn:hover:not(:disabled) {
+    opacity: .90; box-shadow: 0 4px 26px rgba(0,219,233,0.42);
+  }
+  .ci-save-btn:disabled { opacity: .50; cursor: not-allowed; }
+  .ci-pub-link {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .8125rem; font-weight: 600;
+    color: rgba(183,196,255,0.40); text-decoration: none;
+    transition: color .15s;
+  }
+  .ci-pub-link:hover { color: #b7c4ff; }
+`
+
 export default function ClubSettingsForm({ club }: { club: Club }) {
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -81,7 +313,6 @@ export default function ClubSettingsForm({ club }: { club: Club }) {
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [previewError, setPreviewError] = useState(false)
-  // true cuando la imagen viene de un upload desde archivo (oculta el campo URL)
   const [uploadedFromFile, setUploadedFromFile] = useState(false)
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -96,7 +327,6 @@ export default function ClubSettingsForm({ club }: { club: Club }) {
 
     setUploading(true)
     try {
-      // Comprimir con Canvas antes de subir
       const compressed = await compressImage(file)
       const originalKB = Math.round(file.size / 1024)
       const compressedKB = Math.round(compressed.size / 1024)
@@ -162,212 +392,191 @@ export default function ClubSettingsForm({ club }: { club: Club }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1.5rem', maxWidth: '680px' }}>
+    <>
+      <style dangerouslySetInnerHTML={{ __html: ciCss }} />
+      <form onSubmit={handleSubmit} className="ci-card">
 
-        {/* Foto de portada */}
-        <div className="card" style={{ padding: '1.5rem' }}>
-          <h2 style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '1rem', color: '#34252F', marginBottom: '0.25rem' }}>
-            Foto de portada
-          </h2>
-          <p style={{ fontSize: '0.8rem', color: 'rgba(52,37,47,0.5)', marginBottom: '1.25rem', lineHeight: 1.5 }}>
-            Esta imagen aparece como fondo en tu página pública. Recomendado: 1200×600px, máx. 5MB.
-          </p>
-
-          {/* Preview */}
-          {form.coverUrl && !previewError ? (
-            <div style={{
-              width: '100%', height: '180px', borderRadius: '12px', overflow: 'hidden',
-              marginBottom: '1rem', border: '1px solid rgba(52,37,47,0.08)', position: 'relative',
-            }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={form.coverUrl}
-                alt="Preview"
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                onError={() => setPreviewError(true)}
-              />
-              <button
-                type="button"
-                onClick={() => { setForm(p => ({ ...p, coverUrl: '' })); setPreviewError(false); setUploadedFromFile(false) }}
-                style={{
-                  position: 'absolute', top: '0.5rem', right: '0.5rem',
-                  background: 'rgba(0,0,0,0.55)', color: '#fff', border: 'none',
-                  borderRadius: '6px', padding: '0.25rem 0.55rem', cursor: 'pointer',
-                  fontSize: '0.75rem', fontWeight: 700, fontFamily: 'var(--font-montserrat)',
-                }}
-              >
-                ✕ Quitar
-              </button>
+        {/* Header */}
+        <div className="ci-header">
+          <div className="ci-title-row">
+            <div className="ci-title-icon">
+              <Info size={15} weight="bold" />
             </div>
-          ) : (
-            /* Drop zone / upload button */
-            <div
-              onClick={() => fileInputRef.current?.click()}
-              style={{
-                width: '100%', height: '140px', borderRadius: '12px', marginBottom: '1rem',
-                border: '2px dashed rgba(0,71,64,0.25)', background: 'rgba(0,71,64,0.03)',
-                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                gap: '0.5rem', cursor: uploading ? 'wait' : 'pointer',
-                transition: 'border-color 0.15s, background 0.15s',
-              }}
-              onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(0,71,64,0.5)')}
-              onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(0,71,64,0.25)')}
-            >
-              <span style={{ fontSize: '1.75rem' }}>{uploading ? '⏳' : '📷'}</span>
-              <p style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 700, fontSize: '0.8rem', color: '#004740', margin: 0 }}>
-                {uploading ? 'Subiendo imagen…' : 'Hacé clic para subir una foto'}
-              </p>
-              <p style={{ fontSize: '0.7rem', color: 'rgba(52,37,47,0.4)', margin: 0 }}>
-                JPG, PNG, WEBP · máx. 5MB
-              </p>
-            </div>
-          )}
-
-          {/* Hidden file input */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            style={{ display: 'none' }}
-            onChange={handleFileChange}
-            disabled={uploading}
-          />
-
-          {/* URL fallback — solo visible cuando no hay imagen subida desde archivo */}
-          {!uploadedFromFile && (
-            <div className="form-group">
-              <label className="label">O pegá una URL de imagen</label>
-              <input
-                type="url"
-                className="input"
-                placeholder="https://images.unsplash.com/..."
-                value={form.coverUrl}
-                onChange={e => { setForm(p => ({ ...p, coverUrl: e.target.value })); setPreviewError(false) }}
-              />
-              {previewError && form.coverUrl && (
-                <p style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '0.35rem' }}>
-                  No se pudo cargar la imagen. Verificá la URL.
-                </p>
-              )}
-            </div>
-          )}
+            <h2 className="ci-title">Información</h2>
+          </div>
+          <span className="ci-edit-all">EDITAR TODO</span>
         </div>
 
-        {/* Información del club */}
-        <div className="card" style={{ padding: '1.5rem' }}>
-          <h2 style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '1rem', color: '#34252F', marginBottom: '1.25rem' }}>
-            Información del club
-          </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div className="form-group">
-              <label className="label">Nombre del club</label>
+        {/* Body */}
+        <div className="ci-body">
+
+          {/* Nombre */}
+          <div>
+            <label className="ci-field-label">Nombre del club</label>
+            <input
+              type="text"
+              className="ci-input"
+              placeholder="Mi Club de Padel"
+              value={form.name}
+              onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
+              required
+            />
+          </div>
+
+          {/* Dirección */}
+          <div>
+            <label className="ci-field-label">Dirección física</label>
+            <div className="ci-input-wrap">
               <input
                 type="text"
-                className="input"
-                value={form.name}
-                onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
-                required
+                className="ci-input"
+                placeholder="Av. Ejemplo 1234, Ciudad"
+                value={form.address}
+                onChange={e => setForm(p => ({ ...p, address: e.target.value }))}
               />
-            </div>
-            <div className="form-group">
-              <label className="label">Descripción <span style={{ color: 'rgba(52,37,47,0.4)', fontWeight: 400 }}>(aparece en tu página pública)</span></label>
-              <textarea
-                className="input"
-                rows={3}
-                placeholder="Contale a los jugadores qué tiene de especial tu club..."
-                value={form.description}
-                onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
-                style={{ resize: 'vertical', fontFamily: 'var(--font-inter)' }}
-                maxLength={500}
-              />
-              <p style={{ fontSize: '0.7rem', color: 'rgba(52,37,47,0.4)', marginTop: '0.3rem', textAlign: 'right' }}>
-                {form.description.length}/500
-              </p>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '1rem' }}>
-              <div className="form-group">
-                <label className="label">Dirección</label>
-                <input
-                  type="text"
-                  className="input"
-                  placeholder="Av. Ejemplo 1234"
-                  value={form.address}
-                  onChange={e => setForm(p => ({ ...p, address: e.target.value }))}
-                />
-              </div>
-              <div className="form-group">
-                <label className="label">Teléfono</label>
-                <input
-                  type="tel"
-                  className="input"
-                  placeholder="+54 9 351 000 0000"
-                  value={form.phone}
-                  onChange={e => setForm(p => ({ ...p, phone: e.target.value }))}
-                />
-              </div>
+              <MapPin size={16} className="ci-input-icon" />
             </div>
           </div>
-        </div>
 
-        {/* Amenidades */}
-        <div className="card" style={{ padding: '1.5rem' }}>
-          <h2 style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '1rem', color: '#34252F', marginBottom: '0.25rem' }}>
-            Servicios e instalaciones
-          </h2>
-          <p style={{ fontSize: '0.8rem', color: 'rgba(52,37,47,0.5)', marginBottom: '1.25rem' }}>
-            Seleccioná lo que tiene tu club. Se muestran en tu página pública.
-          </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '0.6rem' }}>
-            {AMENITY_OPTIONS.map(({ key, label, Icon: AmenityIcon }) => {
-              const active = form.amenities.includes(key)
-              return (
+          {/* Teléfono */}
+          <div>
+            <label className="ci-field-label">Teléfono</label>
+            <input
+              type="tel"
+              className="ci-input"
+              placeholder="+54 9 351 000 0000"
+              value={form.phone}
+              onChange={e => setForm(p => ({ ...p, phone: e.target.value }))}
+            />
+          </div>
+
+          {/* Descripción */}
+          <div>
+            <label className="ci-field-label">Descripción</label>
+            <textarea
+              className="ci-input ci-textarea"
+              placeholder="Contale a los jugadores qué tiene de especial tu club…"
+              value={form.description}
+              onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
+              maxLength={500}
+            />
+            <p className="ci-char-count">{form.description.length}/500</p>
+          </div>
+
+          <hr className="ci-sep" />
+
+          {/* Cover photo */}
+          <div>
+            <p className="ci-section-label">Imagen de portada</p>
+            {form.coverUrl && !previewError ? (
+              <div className="ci-cover-preview">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={form.coverUrl}
+                  alt="Portada"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  onError={() => setPreviewError(true)}
+                />
                 <button
-                  key={key}
                   type="button"
-                  onClick={() => toggleAmenity(key)}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: '0.6rem',
-                    padding: '0.65rem 0.9rem', borderRadius: '10px', cursor: 'pointer',
-                    border: active ? '1.5px solid #004740' : '1.5px solid rgba(52,37,47,0.12)',
-                    background: active ? 'rgba(0,71,64,0.07)' : '#FFFFFF',
-                    transition: 'all 0.15s',
-                  }}
+                  className="ci-cover-remove"
+                  onClick={() => { setForm(p => ({ ...p, coverUrl: '' })); setPreviewError(false); setUploadedFromFile(false) }}
                 >
-                  <AmenityIcon
-                    size={16}
-                    weight={active ? 'fill' : 'regular'}
-                    color={active ? '#004740' : 'rgba(52,37,47,0.4)'}
-                  />
-                  <span style={{
-                    fontFamily: 'var(--font-inter)', fontSize: '0.78rem', fontWeight: active ? 600 : 400,
-                    color: active ? '#004740' : 'rgba(52,37,47,0.6)',
-                  }}>
-                    {label}
-                  </span>
-                  {active && (
-                    <span style={{ marginLeft: 'auto', color: '#004740', fontSize: '0.7rem', fontWeight: 800 }}>✓</span>
-                  )}
+                  ✕ Quitar
                 </button>
-              )
-            })}
+              </div>
+            ) : (
+              <div
+                className="ci-cover-zone"
+                onClick={() => fileInputRef.current?.click()}
+                onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(0,219,233,0.40)')}
+                onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(0,219,233,0.18)')}
+              >
+                <ImageIcon size={22} weight="thin" color="rgba(0,219,233,0.35)" />
+                <p className="ci-cover-zone-text">{uploading ? 'Subiendo…' : 'Subir foto'}</p>
+                <p className="ci-cover-zone-sub">JPG, PNG, WEBP · máx. 10MB</p>
+              </div>
+            )}
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              style={{ display: 'none' }}
+              onChange={handleFileChange}
+              disabled={uploading}
+            />
+
+            {!uploadedFromFile && (
+              <div style={{ marginTop: '.625rem' }}>
+                <label className="ci-field-label">O pegá una URL</label>
+                <input
+                  type="url"
+                  className="ci-input"
+                  placeholder="https://images.unsplash.com/…"
+                  value={form.coverUrl}
+                  onChange={e => { setForm(p => ({ ...p, coverUrl: e.target.value })); setPreviewError(false) }}
+                />
+                {previewError && form.coverUrl && (
+                  <p className="ci-url-error">No se pudo cargar la imagen. Verificá la URL.</p>
+                )}
+              </div>
+            )}
           </div>
+
+          <hr className="ci-sep" />
+
+          {/* Amenities */}
+          <div>
+            <p className="ci-section-label">Servicios e instalaciones</p>
+            <div className="ci-amenities-grid">
+              {AMENITY_OPTIONS.map(({ key, label, Icon: AIcon }) => {
+                const on = form.amenities.includes(key)
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`ci-amenity${on ? ' ci-amenity-on' : ''}`}
+                    onClick={() => toggleAmenity(key)}
+                  >
+                    <AIcon
+                      size={13}
+                      weight={on ? 'fill' : 'regular'}
+                      color={on ? '#00dbe9' : 'rgba(195,197,217,0.35)'}
+                    />
+                    <span className="ci-amenity-text">{label}</span>
+                    {on && <span className="ci-amenity-check">✓</span>}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Map placeholder */}
+          <div className="ci-map">
+            <div className="ci-map-label">
+              <span className="ci-map-dot" />
+              <span>{form.address || 'Dirección no configurada'}</span>
+            </div>
+          </div>
+
         </div>
 
-        {/* Acciones */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <button type="submit" disabled={loading} className="btn btn-primary">
+        {/* Footer */}
+        <div className="ci-footer">
+          <button type="submit" className="ci-save-btn" disabled={loading || uploading}>
             {loading ? 'Guardando…' : 'Guardar cambios'}
           </button>
           <Link
-            href={`/${club.slug}`}
+            href={`/${club.slug}/book`}
             target="_blank"
-            className="btn btn-ghost btn-sm"
+            className="ci-pub-link"
           >
             Ver página pública →
           </Link>
         </div>
-      </div>
-    </form>
+
+      </form>
+    </>
   )
 }

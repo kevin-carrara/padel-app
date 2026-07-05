@@ -365,7 +365,7 @@ export default function LoginPage() {
 
           <div className="lf-env-line">
             <div className="lf-env-bar" />
-            <span className="lf-env-text">PadelFlow Digital Environment</span>
+            <span className="lf-env-text">Ajpadelclub · Entorno Digital</span>
           </div>
         </div>
       </section>
@@ -380,7 +380,7 @@ export default function LoginPage() {
         <div className="lf-form-wrap">
           {/* Brand anchor */}
           <div className="lf-brand">
-            <Link href="/" className="lf-brand-name">PadelFlow</Link>
+            <Link href="/" className="lf-brand-name">Ajpadelclub</Link>
             <div className="lf-brand-bar" />
           </div>
 

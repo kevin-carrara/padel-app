@@ -1,9 +1,82 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { prisma } from '@/lib/db/prisma'
+import { TennisBall } from '@phosphor-icons/react/dist/ssr'
 import MobileSidebar from './MobileSidebar'
 import DashboardNav from './DashboardNav'
-import { prisma } from '@/lib/db/prisma'
+
+export const dynamic = 'force-dynamic'
+
+const adCss = `
+  /* ── Admin Dashboard Shell · Luminous Velocity ── */
+  .ad-root {
+    background: #051424; color: #d4e4fa; min-height: 100vh;
+    font-family: var(--font-montserrat), sans-serif; overflow-x: hidden;
+  }
+  .ad-bg-mesh {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 15% 25%, rgba(0,82,255,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 85% 75%, rgba(0,219,233,0.07) 0%, transparent 50%);
+  }
+
+  /* ── Sidebar ── */
+  .ad-sidebar {
+    display: none;
+    position: fixed; left: 0; top: 0; z-index: 50;
+    width: 256px; height: 100vh;
+    background: rgba(18,33,49,0.60);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(67,70,86,0.10);
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+  @media (min-width: 768px) { .ad-sidebar { display: flex; } }
+
+  .ad-sidebar-head { padding: 1.5rem 1.5rem 0; }
+  .ad-brand-link {
+    display: flex; align-items: center; gap: .625rem; text-decoration: none;
+    font-family: var(--font-montserrat), sans-serif;
+    font-size: 1.375rem; font-weight: 700; color: #b7c4ff; letter-spacing: -.02em;
+  }
+  .ad-brand-sub {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .625rem; font-weight: 600; letter-spacing: .15em;
+    text-transform: uppercase; color: #c3c5d9; opacity: .60; margin-top: .25rem;
+  }
+
+  /* ── Content area ── */
+  .ad-content {
+    display: flex; flex-direction: column; flex: 1;
+    position: relative; z-index: 1; min-width: 0;
+  }
+  @media (min-width: 768px) { .ad-content { margin-left: 256px; } }
+
+  .ad-main {
+    flex: 1; box-sizing: border-box; width: 100%;
+    padding: 5.5rem 1.25rem 6rem;
+  }
+  @media (min-width: 768px) {
+    .ad-main { padding: 3rem 4rem 4rem; }
+  }
+  .ad-main-inner { max-width: 1280px; margin: 0 auto; }
+
+  /* ── Suspended screen ── */
+  .ad-suspended {
+    min-height: 100vh; background: #051424;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem; font-family: var(--font-montserrat), sans-serif;
+  }
+  .ad-suspended-card {
+    max-width: 460px; width: 100%; text-align: center;
+    background: rgba(18,33,49,0.60);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,107,107,0.20);
+    border-radius: 1.5rem; padding: 3rem 2rem;
+  }
+`
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -12,7 +85,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const profile = await prisma.profile.findUnique({ where: { id: user.id } })
 
-  // Si el perfil fue eliminado (cuenta rechazada), cerrar sesión
   if (!profile) {
     await supabase.auth.signOut()
     redirect('/login')
@@ -20,50 +92,54 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   if (profile.role === 'player') redirect('/jugador')
 
-  const club = profile.clubId ? await prisma.club.findUnique({ where: { id: profile.clubId }, select: { name: true, subscriptionStatus: true } }) : null
+  const club = profile.clubId
+    ? await prisma.club.findUnique({
+        where: { id: profile.clubId },
+        select: { name: true, subscriptionStatus: true },
+      })
+    : null
 
   const displayName = club?.name ?? user.user_metadata?.name ?? user.email ?? ''
   const userName = user.user_metadata?.name ?? user.email ?? ''
 
-  // Bloquear acceso a clubes en espera (pending) — redirigir a bienvenido
   if (club?.subscriptionStatus === 'pending') {
     redirect('/bienvenido')
   }
 
-  // Bloquear acceso a clubes suspendidos
   if (club?.subscriptionStatus === 'suspended') {
     return (
-      <div style={{ minHeight: '100vh', background: '#EBE9DF', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
-        <div style={{ maxWidth: '460px', width: '100%', textAlign: 'center' }}>
+      <div className="ad-suspended">
+        <style dangerouslySetInnerHTML={{ __html: adCss }} />
+        <div className="ad-suspended-card">
           <div style={{
-            width: '72px', height: '72px', borderRadius: '20px',
-            background: 'rgba(220,38,38,0.1)', display: 'flex', alignItems: 'center',
-            justifyContent: 'center', margin: '0 auto 1.5rem',
+            width: '72px', height: '72px', borderRadius: '1rem',
+            background: 'rgba(255,107,107,0.10)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            margin: '0 auto 2rem',
           }}>
             <svg width="36" height="36" viewBox="0 0 256 256" fill="none">
-              <path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm0 192a88 88 0 1 1 88-88 88.1 88.1 0 0 1-88 88Zm-8-80V80a8 8 0 0 1 16 0v56a8 8 0 0 1-16 0Zm20 36a12 12 0 1 1-12-12 12 12 0 0 1 12 12Z" fill="#dc2626"/>
+              <path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm0 192a88 88 0 1 1 88-88 88.1 88.1 0 0 1-88 88Zm-8-80V80a8 8 0 0 1 16 0v56a8 8 0 0 1-16 0Zm20 36a12 12 0 1 1-12-12 12 12 0 0 1 12 12Z" fill="#ff6b6b"/>
             </svg>
           </div>
-          <h1 style={{
-            fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '1.6rem',
-            color: '#34252F', letterSpacing: '-0.02em', marginBottom: '0.75rem',
-          }}>
+          <h1 style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '1.5rem', color: '#d4e4fa', marginBottom: '.75rem' }}>
             Cuenta suspendida
           </h1>
-          <p style={{ fontSize: '0.9rem', color: 'rgba(52,37,47,0.6)', lineHeight: 1.6, marginBottom: '0.5rem' }}>
-            El acceso a <strong style={{ color: '#34252F' }}>{displayName}</strong> ha sido suspendido.
+          <p style={{ fontSize: '.9rem', color: '#c3c5d9', lineHeight: 1.6, marginBottom: '.5rem' }}>
+            El acceso a <strong style={{ color: '#d4e4fa' }}>{displayName}</strong> ha sido suspendido.
           </p>
-          <p style={{ fontSize: '0.85rem', color: 'rgba(52,37,47,0.5)', lineHeight: 1.6, marginBottom: '2rem' }}>
+          <p style={{ fontSize: '.85rem', color: 'rgba(195,197,217,0.60)', lineHeight: 1.6, marginBottom: '2rem' }}>
             Para reactivar tu suscripción o consultar el motivo, contactá con soporte.
           </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '.75rem', alignItems: 'center' }}>
             <a
-              href="mailto:soporte@ajclubpadel.com"
+              href="mailto:soporte@ajpadelclub.com"
               style={{
-                display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-                padding: '0.7rem 1.75rem', borderRadius: '9999px',
-                background: '#004740', color: '#FFFFFF', textDecoration: 'none',
-                fontFamily: 'var(--font-montserrat)', fontWeight: 700, fontSize: '0.875rem',
+                display: 'inline-flex', alignItems: 'center', gap: '.5rem',
+                padding: '.75rem 1.75rem', borderRadius: '9999px',
+                background: '#0052ff', color: '#fff', textDecoration: 'none',
+                fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+                fontWeight: 700, fontSize: '.875rem', letterSpacing: '.05em',
+                boxShadow: '0 0 15px rgba(0,82,255,0.40)',
               }}
             >
               Contactar soporte
@@ -71,8 +147,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <form action="/api/auth/signout" method="post">
               <button type="submit" style={{
                 background: 'transparent', border: 'none', cursor: 'pointer',
-                fontFamily: 'var(--font-montserrat)', fontWeight: 600, fontSize: '0.82rem',
-                color: 'rgba(52,37,47,0.45)', textDecoration: 'underline', padding: '0.25rem',
+                fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+                fontWeight: 600, fontSize: '.8rem', color: 'rgba(195,197,217,0.50)',
+                textDecoration: 'underline', padding: '.25rem',
               }}>
                 Cerrar sesión
               </button>
@@ -84,65 +161,29 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <div className="min-h-screen flex" style={{ background: '#EBE9DF' }}>
-      {/* SIDEBAR */}
-      <aside
-        className="hidden lg:flex flex-col w-64 shrink-0 sticky top-0 h-screen overflow-y-auto"
-        style={{ background: '#004740', position: 'relative' }}
-      >
-        {/* Subtle diagonal texture overlay */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: 'repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 8px)',
-            pointerEvents: 'none',
-            zIndex: 0,
-          }}
-        />
+    <div className="ad-root">
+      <style dangerouslySetInnerHTML={{ __html: adCss }} />
+      <div className="ad-bg-mesh" aria-hidden="true" />
 
-        <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', height: '100%' }}>
-          {/* Logo */}
-          <div className="px-4 py-5" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-            <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none' }}>
-              <div style={{ width: '40px', height: '40px', background: '#FFFFFF', borderRadius: '10px', flexShrink: 0, overflow: 'hidden' }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/isotipo.png" alt="AJClubPadel" style={{ width: '40px', height: '40px', objectFit: 'cover' }} />
-              </div>
-              <div>
-                <p className="logo" style={{ color: '#FFFFFF', fontSize: '1rem', lineHeight: 1.1 }}>AJClubPadel</p>
-                <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.6rem', fontFamily: 'var(--font-inter)', marginTop: '0.1rem', letterSpacing: '0.06em' }}>
-                  PANEL ADMIN
-                </p>
-              </div>
-            </Link>
-          </div>
-
-          {/* Club badge */}
-          {club && (
-            <div className="mx-3 mt-3 px-3 py-2.5 rounded-xl" style={{ background: 'rgba(174,85,45,0.12)', border: '1px solid rgba(174,85,45,0.2)' }}>
-              <p style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '0.78rem', color: '#EBE9DF', lineHeight: 1.2, marginBottom: '0.15rem' }}>
-                {displayName}
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: club.subscriptionStatus === 'active' ? '#4ade80' : '#f59e0b', flexShrink: 0 }} />
-                <p style={{ fontFamily: 'var(--font-inter)', fontSize: '0.62rem', color: 'rgba(174,85,45,0.8)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
-                  {club.subscriptionStatus === 'active' ? 'Activo' : club.subscriptionStatus === 'trial' ? 'Trial' : club.subscriptionStatus}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Nav */}
-          <DashboardNav />
+      {/* ── DESKTOP SIDEBAR ── */}
+      <aside className="ad-sidebar" aria-label="Navegación admin">
+        <div className="ad-sidebar-head">
+          <Link href="/" className="ad-brand-link">
+            <TennisBall size={20} color="#00dbe9" aria-hidden="true" />
+            Ajpadelclub
+          </Link>
+          <p className="ad-brand-sub">Admin Terminal</p>
         </div>
+        <DashboardNav />
       </aside>
 
-      {/* MAIN */}
-      <div className="flex-1 flex flex-col min-w-0">
+      {/* ── CONTENT ── */}
+      <div className="ad-content">
         <MobileSidebar userName={userName} />
-        <main className="flex-1 px-6 py-8 pb-24 lg:pb-8 max-w-6xl w-full mx-auto">
-          {children}
+        <main className="ad-main">
+          <div className="ad-main-inner">
+            {children}
+          </div>
         </main>
       </div>
     </div>

@@ -3,188 +3,102 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  HouseSimple,
-  CalendarDots,
-  Trophy,
-  ChartLineUp,
-  Buildings,
-  SignOut,
+  SquaresFour, CalendarDots, Buildings, ChartLineUp,
+  Users, SignOut,
 } from '@phosphor-icons/react'
 
-const navItems = [
-  {
-    href: '/dashboard',
-    label: 'Panel',
-    sublabel: 'Resumen',
-    Icon: HouseSimple,
-    exact: true,
-  },
-  {
-    href: '/dashboard/calendar',
-    label: 'Calendario',
-    sublabel: 'Reservas',
-    Icon: CalendarDots,
-  },
-  {
-    href: '/dashboard/courts',
-    label: 'Canchas',
-    sublabel: 'Gestión',
-    Icon: Trophy,
-  },
-  {
-    href: '/dashboard/finances',
-    label: 'Finanzas',
-    sublabel: 'Ingresos',
-    Icon: ChartLineUp,
-  },
-  {
-    href: '/dashboard/settings',
-    label: 'Mi Club',
-    sublabel: 'Configuración',
-    Icon: Buildings,
-  },
+const navCss = `
+  .dn-nav {
+    flex: 1; display: flex; flex-direction: column;
+    padding: 1.25rem .75rem; gap: .25rem; overflow-y: auto;
+  }
+  .dn-nav-item {
+    display: flex; align-items: center; gap: .875rem;
+    padding: .75rem 1rem; border-radius: 1rem;
+    text-decoration: none; transition: background .2s, transform .2s, box-shadow .2s;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .875rem; font-weight: 500;
+    color: rgba(195,197,217,0.70);
+    position: relative; overflow: hidden;
+  }
+  .dn-nav-item:hover {
+    background: rgba(39,54,71,0.50); color: #d4e4fa; transform: translateX(4px);
+  }
+  .dn-nav-item-active {
+    background: #0052ff !important; color: #fff !important;
+    font-weight: 600; transform: none !important;
+    box-shadow: 0 0 15px rgba(0,82,255,0.30), 0 4px 12px rgba(0,82,255,0.20);
+  }
+  .dn-nav-item-active::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.10) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .dn-nav-label { flex: 1; }
+  .dn-divider { height: 1px; background: rgba(67,70,86,0.10); margin: .5rem .75rem; }
+  .dn-footer { padding: .75rem .75rem 1.5rem; }
+  .dn-signout {
+    display: flex; align-items: center; gap: .875rem;
+    width: 100%; padding: .75rem 1rem; border-radius: 1rem;
+    background: rgba(0,219,233,0.08); border: 1px solid rgba(0,219,233,0.20);
+    color: #00dbe9;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .875rem; font-weight: 600;
+    cursor: pointer; transition: background .2s, box-shadow .2s;
+  }
+  .dn-signout:hover { background: rgba(0,219,233,0.15); box-shadow: 0 0 12px rgba(0,219,233,0.20); }
+`
+
+const NAV_ITEMS = [
+  { label: 'Panel',            href: '/dashboard',          Icon: SquaresFour,  exact: true  },
+  { label: 'Gestión del Club', href: '/dashboard/settings', Icon: Buildings,    exact: false },
+  { label: 'Calendario',       href: '/dashboard/calendar', Icon: CalendarDots, exact: false },
+  { label: 'Finanzas',         href: '/dashboard/finances', Icon: ChartLineUp,  exact: false },
+  { label: 'Reservas',         href: '/dashboard/bookings', Icon: Users,        exact: false },
 ]
+
+function SignOutButton() {
+  return (
+    <button
+      className="dn-signout"
+      onClick={async () => {
+        await fetch('/api/auth/signout', { method: 'POST' })
+        window.location.href = '/login'
+      }}
+      type="button"
+    >
+      <SignOut size={18} aria-hidden="true" />
+      <span>Cerrar Sesión</span>
+    </button>
+  )
+}
 
 export default function DashboardNav() {
   const pathname = usePathname()
 
-  function isActive(href: string, exact = false) {
-    if (exact) return pathname === href
-    return pathname.startsWith(href)
-  }
-
   return (
-    <nav className="flex-1 px-3 py-5 flex flex-col gap-1.5">
-      {navItems.map(({ href, label, sublabel, Icon, exact }) => {
-        const active = isActive(href, exact)
-        return (
-          <Link
-            key={href}
-            href={href}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.75rem',
-              padding: '0.65rem 0.75rem',
-              borderRadius: '12px',
-              textDecoration: 'none',
-              transition: 'all 0.15s',
-              background: active ? 'rgba(174,85,45,0.18)' : 'transparent',
-              borderLeft: active ? '3px solid #AE552D' : '3px solid transparent',
-              paddingLeft: active ? 'calc(0.75rem - 3px)' : '0.75rem',
-            }}
-          >
-            {/* Icon container */}
-            <div
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '9px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                background: active
-                  ? 'rgba(174,85,45,0.25)'
-                  : 'rgba(255,255,255,0.07)',
-                transition: 'background 0.15s',
-              }}
+    <>
+      <style dangerouslySetInnerHTML={{ __html: navCss }} />
+      <nav className="dn-nav" aria-label="Admin navigation">
+        {NAV_ITEMS.map(({ label, href, Icon, exact }) => {
+          const isActive = exact ? pathname === href : pathname.startsWith(href)
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={`dn-nav-item${isActive ? ' dn-nav-item-active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
             >
-              <Icon
-                size={18}
-                weight={active ? 'fill' : 'regular'}
-                color={active ? '#AE552D' : 'rgba(255,255,255,0.6)'}
-              />
-            </div>
-
-            {/* Label */}
-            <div>
-              <p
-                style={{
-                  fontFamily: 'var(--font-montserrat)',
-                  fontWeight: 700,
-                  fontSize: '0.8rem',
-                  color: active ? '#EBE9DF' : 'rgba(255,255,255,0.7)',
-                  lineHeight: 1.2,
-                  letterSpacing: '-0.01em',
-                }}
-              >
-                {label}
-              </p>
-              <p
-                style={{
-                  fontFamily: 'var(--font-inter)',
-                  fontSize: '0.65rem',
-                  color: active ? 'rgba(174,85,45,0.8)' : 'rgba(255,255,255,0.3)',
-                  lineHeight: 1,
-                  marginTop: '0.1rem',
-                }}
-              >
-                {sublabel}
-              </p>
-            </div>
-          </Link>
-        )
-      })}
-
-      {/* Divider */}
-      <div style={{ height: '1px', background: 'rgba(255,255,255,0.07)', margin: '0.5rem 0' }} />
-
-      {/* Sign out */}
-      <SignOutButton />
-    </nav>
-  )
-}
-
-function SignOutButton() {
-  async function handleSignOut() {
-    await fetch('/api/auth/signout', { method: 'POST' })
-    window.location.href = '/login'
-  }
-
-  return (
-    <button
-      onClick={handleSignOut}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '0.75rem',
-        padding: '0.65rem 0.75rem',
-        borderRadius: '12px',
-        textDecoration: 'none',
-        borderLeft: '3px solid transparent',
-        background: 'transparent',
-        border: 'none',
-        cursor: 'pointer',
-        width: '100%',
-        borderLeft2: '3px solid transparent',
-      } as React.CSSProperties}
-    >
-      <div
-        style={{
-          width: '34px',
-          height: '34px',
-          borderRadius: '9px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-          background: 'rgba(255,255,255,0.05)',
-        }}
-      >
-        <SignOut size={18} weight="regular" color="rgba(174,85,45,0.6)" />
+              <Icon size={18} weight={isActive ? 'fill' : 'regular'} aria-hidden="true" />
+              <span className="dn-nav-label">{label}</span>
+            </Link>
+          )
+        })}
+      </nav>
+      <div className="dn-divider" />
+      <div className="dn-footer">
+        <SignOutButton />
       </div>
-      <p
-        style={{
-          fontFamily: 'var(--font-montserrat)',
-          fontWeight: 600,
-          fontSize: '0.8rem',
-          color: 'rgba(174,85,45,0.7)',
-          margin: 0,
-        }}
-      >
-        Salir
-      </p>
-    </button>
+    </>
   )
 }

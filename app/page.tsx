@@ -15,7 +15,7 @@ async function getClubCount(): Promise<number> {
 }
 
 const pfCss = `
-  /* ── PadelFlow · Luminous Velocity ── */
+  /* ── Ajpadelclub · Luminous Velocity ── */
   .pf-root {
     background: #051424;
     color: #d4e4fa;
@@ -258,9 +258,9 @@ export default async function LandingPage() {
 
       {/* ── NAVBAR ── */}
       <header className="pf-nav" id="pf-header" role="banner">
-        <a href="/" className="pf-logo" aria-label="PadelFlow — inicio">
+        <a href="/" className="pf-logo" aria-label="Ajpadelclub — inicio">
           <Lightning size={20} weight="fill" color="#00dbe9" aria-hidden="true" />
-          PadelFlow
+          Ajpadelclub
         </a>
 
         <nav className="pf-nav-links" aria-label="Navegación principal">
@@ -530,7 +530,7 @@ export default async function LandingPage() {
             {([
               {
                 q: '¿Cómo funciona la digitalización del club?',
-                a: 'PadelFlow provee una interfaz intuitiva donde podés cargar tus canchas, horarios y tarifas. Tus clientes podrán reservar directamente desde un link personalizado de tu club.',
+                a: 'Ajpadelclub provee una interfaz intuitiva donde podés cargar tus canchas, horarios y tarifas. Tus clientes podrán reservar directamente desde un link personalizado de tu club.',
               },
               {
                 q: '¿Tiene costo de mantenimiento?',
@@ -578,7 +578,7 @@ export default async function LandingPage() {
       <footer className="pf-footer" role="contentinfo">
         <div className="pf-footer-inner">
           <div className="pf-footer-brand">
-            <p className="pf-footer-brand-name">PadelFlow</p>
+            <p className="pf-footer-brand-name">Ajpadelclub</p>
             <p>La plataforma definitiva para la gestión de clubes y reservas de padel de alto rendimiento.</p>
           </div>
 
@@ -613,7 +613,7 @@ export default async function LandingPage() {
         </div>
 
         <div className="pf-footer-bottom">
-          <p>© {new Date().getFullYear()} PadelFlow. Engineered for Performance.</p>
+          <p>© {new Date().getFullYear()} Ajpadelclub. Hecho para el alto rendimiento.</p>
         </div>
       </footer>
 

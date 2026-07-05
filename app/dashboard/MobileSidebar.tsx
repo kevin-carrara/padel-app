@@ -3,19 +3,78 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  HouseSimple,
-  CalendarDots,
-  Trophy,
-  ChartLineUp,
-  Buildings,
+  SquaresFour, CalendarDots, ChartLineUp, Gear, TennisBall,
 } from '@phosphor-icons/react'
 
-const navItems = [
-  { href: '/dashboard', label: 'Panel', Icon: HouseSimple, exact: true },
-  { href: '/dashboard/calendar', label: 'Calendario', Icon: CalendarDots },
-  { href: '/dashboard/courts', label: 'Canchas', Icon: Trophy },
-  { href: '/dashboard/finances', label: 'Finanzas', Icon: ChartLineUp },
-  { href: '/dashboard/settings', label: 'Mi Club', Icon: Buildings },
+const msCss = `
+  /* ── MobileSidebar · Luminous Velocity ── */
+  .ms-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .875rem 1.25rem;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+    background: rgba(5,20,36,0.88);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(67,70,86,0.10);
+    height: 56px; box-sizing: border-box;
+  }
+  @media (min-width: 768px) { .ms-topbar { display: none; } }
+
+  .ms-brand { display: flex; align-items: center; gap: .5rem; text-decoration: none; }
+  .ms-brand-name {
+    font-family: var(--font-montserrat), sans-serif;
+    font-weight: 700; font-size: 1.125rem; color: #b7c4ff; letter-spacing: -.02em;
+  }
+
+  .ms-user-pill {
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .ms-user-name {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .6875rem; font-weight: 500; color: rgba(195,197,217,0.60);
+    max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ms-signout-btn {
+    background: rgba(0,219,233,0.10); border: 1px solid rgba(0,219,233,0.20);
+    border-radius: 9999px; padding: .2rem .7rem;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .6875rem; font-weight: 600; color: #00dbe9;
+    cursor: pointer; transition: background .2s;
+  }
+  .ms-signout-btn:hover { background: rgba(0,219,233,0.20); }
+
+  /* ── Bottom nav ── */
+  .ms-bottomnav {
+    display: flex;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+    background: rgba(5,20,36,0.92);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(67,70,86,0.10);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  @media (min-width: 768px) { .ms-bottomnav { display: none; } }
+
+  .ms-nav-link {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .25rem; padding: .625rem .25rem;
+    text-decoration: none; transition: all .15s;
+    border-top: 2px solid transparent;
+  }
+  .ms-nav-link-active {
+    border-top-color: #0052ff;
+    background: rgba(0,82,255,0.08);
+  }
+  .ms-nav-link-label {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-weight: 700; font-size: .5625rem; letter-spacing: .04em;
+    line-height: 1; text-transform: uppercase;
+  }
+`
+
+const BOTTOM_ITEMS = [
+  { href: '/dashboard',          label: 'Panel',      Icon: SquaresFour,  exact: true  },
+  { href: '/dashboard/calendar', label: 'Reservas',   Icon: CalendarDots, exact: false },
+  { href: '/dashboard/finances', label: 'Finanzas',   Icon: ChartLineUp,  exact: false },
+  { href: '/dashboard/settings', label: 'Mi Club',    Icon: Gear,         exact: false },
 ]
 
 export default function MobileSidebar({ userName }: { userName: string }) {
@@ -23,33 +82,23 @@ export default function MobileSidebar({ userName }: { userName: string }) {
 
   return (
     <>
-      {/* Mobile topbar */}
-      <header
-        className="lg:hidden flex items-center justify-between px-5 py-3 sticky top-0 z-30"
-        style={{ background: '#004740', borderBottom: '1px solid rgba(255,255,255,0.07)' }}
-      >
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}>
-          <div style={{ width: '32px', height: '32px', background: '#FFFFFF', borderRadius: '8px', flexShrink: 0, overflow: 'hidden' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/isotipo.png" alt="" style={{ width: '32px', height: '32px', objectFit: 'cover' }} />
-          </div>
-          <span className="logo" style={{ color: '#FFFFFF', fontSize: '1rem' }}>AJClubPadel</span>
+      <style dangerouslySetInnerHTML={{ __html: msCss }} />
+
+      {/* ── MOBILE TOPBAR ── */}
+      <header className="ms-topbar" aria-label="Admin mobile nav">
+        <Link href="/" className="ms-brand">
+          <TennisBall size={18} color="#00dbe9" aria-hidden="true" />
+          <span className="ms-brand-name">Ajpadelclub</span>
         </Link>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{
-            fontSize: '0.68rem', color: 'rgba(255,255,255,0.45)',
-            fontFamily: 'var(--font-inter)', maxWidth: '120px',
-            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-          }}>
-            {userName}
-          </span>
+        <div className="ms-user-pill">
+          <span className="ms-user-name">{userName}</span>
           <button
-            onClick={async () => { await fetch('/api/auth/signout', { method: 'POST' }); window.location.href = '/login' }}
-            style={{
-              color: '#AE552D', fontSize: '0.72rem', fontWeight: 600,
-              fontFamily: 'var(--font-montserrat)', background: 'rgba(174,85,45,0.12)',
-              border: 'none', cursor: 'pointer', padding: '0.3rem 0.7rem', borderRadius: '9999px',
+            className="ms-signout-btn"
+            type="button"
+            onClick={async () => {
+              await fetch('/api/auth/signout', { method: 'POST' })
+              window.location.href = '/login'
             }}
           >
             Salir
@@ -57,43 +106,27 @@ export default function MobileSidebar({ userName }: { userName: string }) {
         </div>
       </header>
 
-      {/* Bottom nav bar */}
-      <nav
-        className="lg:hidden flex"
-        style={{
-          position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40,
-          background: '#004740',
-          borderTop: '1px solid rgba(255,255,255,0.08)',
-          paddingBottom: 'env(safe-area-inset-bottom)',
-        }}
-      >
-        {navItems.map(({ href, label, Icon, exact }) => {
-          const active = exact ? pathname === href : pathname.startsWith(href)
+      {/* ── BOTTOM NAV ── */}
+      <nav className="ms-bottomnav" aria-label="Admin bottom navigation">
+        {BOTTOM_ITEMS.map(({ href, label, Icon, exact }) => {
+          const isActive = exact ? pathname === href : pathname.startsWith(href)
           return (
             <Link
               key={href}
               href={href}
-              style={{
-                flex: 1,
-                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                gap: '0.25rem', padding: '0.6rem 0.25rem',
-                textDecoration: 'none',
-                borderTop: active ? '2px solid #AE552D' : '2px solid transparent',
-                background: active ? 'rgba(174,85,45,0.1)' : 'transparent',
-                transition: 'all 0.15s',
-              }}
+              className={`ms-nav-link${isActive ? ' ms-nav-link-active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
             >
               <Icon
                 size={22}
-                weight={active ? 'fill' : 'regular'}
-                color={active ? '#AE552D' : 'rgba(255,255,255,0.45)'}
+                weight={isActive ? 'fill' : 'regular'}
+                color={isActive ? '#0052ff' : 'rgba(195,197,217,0.45)'}
+                aria-hidden="true"
               />
-              <span style={{
-                fontFamily: 'var(--font-montserrat)', fontWeight: 700,
-                fontSize: '0.58rem', letterSpacing: '0.02em',
-                color: active ? '#AE552D' : 'rgba(255,255,255,0.4)',
-                lineHeight: 1,
-              }}>
+              <span
+                className="ms-nav-link-label"
+                style={{ color: isActive ? '#0052ff' : 'rgba(195,197,217,0.45)' }}
+              >
                 {label}
               </span>
             </Link>

@@ -475,7 +475,7 @@ export default async function JugadorPage({
       {/* ── SIDEBAR (desktop) ── */}
       <nav className="pd-sidebar" aria-label="Navegación principal">
         <div>
-          <Link href="/" className="pd-sidebar-brand">PadelFlow</Link>
+          <Link href="/" className="pd-sidebar-brand">Ajpadelclub</Link>
           <p className="pd-sidebar-sublabel">Player Terminal</p>
         </div>
 
@@ -557,7 +557,7 @@ export default async function JugadorPage({
             color: '#b7c4ff', textDecoration: 'none',
           }}
         >
-          PadelFlow
+          Ajpadelclub
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <button
@@ -599,7 +599,7 @@ export default async function JugadorPage({
             </div>
             <Link href="/clubes" className="pd-quick-btn">
               <span style={{ fontSize: '1.25rem', lineHeight: 1, marginTop: '-2px' }} aria-hidden="true">+</span>
-              <span>Quick Booking</span>
+              <span>Reserva Rápida</span>
             </Link>
           </div>
 
@@ -760,8 +760,8 @@ export default async function JugadorPage({
       <footer className="pd-footer" role="contentinfo">
         <div className="pd-footer-inner">
           <div>
-            <p className="pd-footer-brand">PadelFlow</p>
-            <p className="pd-footer-copy">© {new Date().getFullYear()} PadelFlow. Engineered for Performance.</p>
+            <p className="pd-footer-brand">Ajpadelclub</p>
+            <p className="pd-footer-copy">© {new Date().getFullYear()} Ajpadelclub. Hecho para el alto rendimiento.</p>
           </div>
           <nav className="pd-footer-links" aria-label="Footer">
             <a href="#">Privacy</a>

@@ -362,7 +362,7 @@ export default function ClubsTable({ clubs: initialClubs }: Props) {
                 {club.name}
               </p>
               <span style={{ fontSize: '0.68rem', color: 'rgba(52,37,47,0.4)', fontFamily: 'var(--font-inter)' }}>
-                /{club.slug}
+                /{club.slug}/book
               </span>
               {/* Contacto del admin */}
               {club.admin && (

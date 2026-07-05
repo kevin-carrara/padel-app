@@ -167,7 +167,7 @@ export default async function MisReservasPage() {
                       </span>
                       <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                         <Link
-                          href={`/${b.club.slug}`}
+                          href={`/${b.club.slug}/book`}
                           style={{
                             color: '#004740', fontSize: '0.78rem', fontWeight: 700,
                             textDecoration: 'none', fontFamily: 'var(--font-montserrat)',

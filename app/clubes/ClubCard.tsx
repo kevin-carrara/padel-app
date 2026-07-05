@@ -66,10 +66,10 @@ export function ClubCard({ club, index, isPlayer }: Props) {
 
   function handleClick() {
     if (!isPlayer) {
-      router.push(`/login?next=/${club.slug}`)
+      router.push(`/login?next=/${club.slug}/book`)
       return
     }
-    router.push(`/${club.slug}`)
+    router.push(`/${club.slug}/book`)
   }
 
   const coverUrl = getClubCover(club.slug, club.logoUrl, club.coverUrl)

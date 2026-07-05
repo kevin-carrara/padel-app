@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useState, useCallback, useRef } from 'react'
-import CancelBookingButton from '../bookings/CancelBookingButton'
-import RepeatBookingButton from '../bookings/RepeatBookingButton'
+import { useEffect, useState, useCallback, useMemo } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
-// Types
+// ─── Types ───────────────────────────────────────────────────────────────────
 interface Court { id: string; name: string }
 interface BookingWithCourt {
   id: string; playerName: string; playerPhone: string | null
@@ -20,34 +20,34 @@ interface Props { courts: Court[]; todayStr: string }
 type StatusFilter = 'all' | 'confirmed' | 'cancelled' | 'no_show' | 'completed'
 type ViewMode = 'week' | 'day' | 'month'
 
-// Constants
+// ─── Constants ────────────────────────────────────────────────────────────────
 const HOUR_PX = 72
 const GRID_END_HOUR = 24
 const COURT_COLORS = [
-  { bg: 'rgba(0,71,64,0.9)',   border: '#004740' },
-  { bg: 'rgba(174,85,45,0.9)', border: '#AE552D' },
-  { bg: 'rgba(52,37,47,0.9)',  border: '#34252F' },
-  { bg: 'rgba(0,100,90,0.9)',  border: '#00645a' },
+  { bg: 'linear-gradient(135deg, rgba(0,82,255,0.92), rgba(0,219,233,0.85))',   border: '#0052ff' },
+  { bg: 'linear-gradient(135deg, rgba(0,219,233,0.92), rgba(0,82,255,0.85))',   border: '#00dbe9' },
+  { bg: 'linear-gradient(135deg, rgba(183,196,255,0.92), rgba(0,82,255,0.85))', border: '#b7c4ff' },
+  { bg: 'linear-gradient(135deg, rgba(0,82,255,0.85), rgba(183,196,255,0.92))', border: '#b7c4ff' },
 ]
 const STATUS_BG: Record<string, string> = {
-  cancelled: 'rgba(52,37,47,0.3)',
-  no_show: 'rgba(174,85,45,0.4)',
+  cancelled: 'rgba(183,196,255,0.04)',
+  no_show:   'repeating-linear-gradient(45deg, rgba(0,219,233,0.10), rgba(0,219,233,0.10) 10px, rgba(0,219,233,0.04) 10px, rgba(0,219,233,0.04) 20px)',
 }
 const STATUS_LABELS: Record<string, string> = {
   confirmed: 'Confirmada', completed: 'Completada', cancelled: 'Cancelada', no_show: 'No show',
 }
 const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
 const SHORT_MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
-const DAY_LABELS = ['Lun','Mar','Mie','Jue','Vie','Sab','Dom']
+const DAY_LABELS = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']
 const FILTERS: { key: StatusFilter; label: string }[] = [
-  { key: 'all', label: 'Todas' },
+  { key: 'all',       label: 'Todas'       },
   { key: 'confirmed', label: 'Confirmadas' },
-  { key: 'cancelled', label: 'Canceladas' },
-  { key: 'no_show', label: 'No show' },
+  { key: 'cancelled', label: 'Canceladas'  },
+  { key: 'no_show',   label: 'No show'     },
   { key: 'completed', label: 'Completadas' },
 ]
 
-// Helpers (all UTC-safe for ART UTC-3)
+// ─── Helpers (all UTC-safe for ART UTC-3) ────────────────────────────────────
 function getMondayStr(dateStr: string): string {
   const [y, m, d] = dateStr.split('-').map(Number)
   const dt = new Date(Date.UTC(y, m - 1, d, 12))
@@ -67,6 +67,15 @@ function formatWeekLabel(days: DayData[]): string {
   if (!days.length) return ''
   const [, m0, d0] = days[0].date.split('-').map(Number)
   const [y1, m1, d1] = days[6].date.split('-').map(Number)
+  return m0 === m1
+    ? `${d0} - ${d1} ${SHORT_MONTHS[m1 - 1]} ${y1}`
+    : `${d0} ${SHORT_MONTHS[m0 - 1]} - ${d1} ${SHORT_MONTHS[m1 - 1]} ${y1}`
+}
+
+function weekLabelFromMonday(mon: string): string {
+  const sun = shiftDate(mon, 6)
+  const [, m0, d0] = mon.split('-').map(Number)
+  const [y1, m1, d1] = sun.split('-').map(Number)
   return m0 === m1
     ? `${d0} - ${d1} ${SHORT_MONTHS[m1 - 1]} ${y1}`
     : `${d0} ${SHORT_MONTHS[m0 - 1]} - ${d1} ${SHORT_MONTHS[m1 - 1]} ${y1}`
@@ -115,15 +124,13 @@ function getMonthCells(year: number, month: number) {
   const cells: { date: string; dayNum: number; isCurrentMonth: boolean }[] = []
   for (let i = 0; i < offset; i++) {
     const dd = daysInPrev - offset + 1 + i
-    const pm = month === 1 ? 12 : month - 1
-    const py = month === 1 ? year - 1 : year
+    const pm = month === 1 ? 12 : month - 1; const py = month === 1 ? year - 1 : year
     cells.push({ date: `${py}-${String(pm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`, dayNum: dd, isCurrentMonth: false })
   }
   for (let dd = 1; dd <= daysInMonth; dd++) {
     cells.push({ date: `${year}-${String(month).padStart(2,'0')}-${String(dd).padStart(2,'0')}`, dayNum: dd, isCurrentMonth: true })
   }
-  const nm = month === 12 ? 1 : month + 1
-  const ny = month === 12 ? year + 1 : year
+  const nm = month === 12 ? 1 : month + 1; const ny = month === 12 ? year + 1 : year
   let nd = 1
   while (cells.length < 42) {
     cells.push({ date: `${ny}-${String(nm).padStart(2,'0')}-${String(nd).padStart(2,'0')}`, dayNum: nd, isCurrentMonth: false })
@@ -132,30 +139,206 @@ function getMonthCells(year: number, month: number) {
   return cells
 }
 
-// Component
+// ─── CSS ─────────────────────────────────────────────────────────────────────
+const wcCss = `
+  @keyframes wc-fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes wc-spin { to { transform: rotate(360deg); } }
+  @keyframes wc-pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+  /* ── Layout ── */
+  .wc-root { animation: wc-fadein .35s ease both; }
+  .wc-glass {
+    background: rgba(5,20,36,0.40); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(183,196,255,0.10); border-radius: 1.25rem; overflow: hidden;
+  }
+
+  /* ── Header ── */
+  .wc-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2rem; }
+  .wc-title { font-family: var(--font-montserrat), sans-serif; font-weight: 800; font-size: clamp(1.625rem, 4vw, 2.625rem); color: #d4e4fa; letter-spacing: -.03em; line-height: 1.05; margin-bottom: .375rem; }
+  .wc-date-range { display: flex; align-items: center; gap: .5rem; color: #00dbe9; font-family: var(--font-montserrat), sans-serif; font-weight: 600; font-size: clamp(1rem, 2vw, 1.375rem); letter-spacing: -.01em; }
+  .wc-header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+
+  /* ── View switcher ── */
+  .wc-view-group { background: rgba(18,33,49,0.80); padding: 4px; border-radius: 14px; display: flex; border: 1px solid rgba(183,196,255,0.08); }
+  .wc-view-btn {
+    padding: 8px 18px; border-radius: 10px; font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-weight: 700; font-size: .875rem; cursor: pointer; border: none; transition: all .2s;
+    color: rgba(195,197,217,0.60); background: transparent;
+  }
+  .wc-view-btn-active {
+    background: #b7c4ff; color: #002682;
+    box-shadow: 0 0 15px rgba(183,196,255,0.35);
+  }
+  .wc-view-btn:hover:not(.wc-view-btn-active) { color: #d4e4fa; }
+
+  /* ── Nueva reserva button ── */
+  .wc-new-btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: 10px 24px; border-radius: 14px;
+    background: #0052ff; color: #fff; text-decoration: none;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-weight: 700; font-size: .9375rem;
+    box-shadow: 0 0 20px rgba(0,82,255,0.30);
+    transition: box-shadow .2s, transform .2s;
+    white-space: nowrap;
+  }
+  .wc-new-btn:hover { box-shadow: 0 0 28px rgba(0,82,255,0.55); transform: translateY(-2px); }
+  .wc-new-btn:active { transform: translateY(0); }
+
+  /* ── Nav controls ── */
+  .wc-controls { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .wc-nav-btn {
+    background: rgba(18,33,49,0.80); border: 1px solid rgba(183,196,255,0.12);
+    border-radius: 10px; padding: 6px 14px; cursor: pointer;
+    font-weight: 700; color: rgba(195,197,217,0.80); font-size: 1rem;
+    transition: background .2s, border-color .2s;
+  }
+  .wc-nav-btn:hover { background: rgba(39,54,71,0.80); border-color: rgba(183,196,255,0.25); color: #d4e4fa; }
+  .wc-week-label {
+    flex: 1; text-align: center; min-width: 180px;
+    font-family: var(--font-montserrat), sans-serif; font-weight: 700; font-size: .95rem; color: #d4e4fa;
+  }
+  .wc-today-btn {
+    background: rgba(0,219,233,0.10); border: 1px solid rgba(0,219,233,0.20);
+    border-radius: 9999px; padding: 6px 16px; cursor: pointer;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-weight: 600; font-size: .75rem; color: #00dbe9; transition: background .2s;
+  }
+  .wc-today-btn:hover { background: rgba(0,219,233,0.18); }
+
+  /* ── Filters ── */
+  .wc-filters { display: flex; gap: .375rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .wc-filter-btn {
+    padding: 5px 14px; border-radius: 9999px; cursor: pointer; transition: all .15s;
+    border: 1px solid rgba(183,196,255,0.12);
+    background: transparent; color: rgba(195,197,217,0.50);
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif; font-size: .78rem; font-weight: 600;
+  }
+  .wc-filter-btn:hover { border-color: rgba(183,196,255,0.25); color: rgba(195,197,217,0.80); }
+  .wc-filter-btn-active {
+    background: #0052ff; border-color: #0052ff; color: #fff;
+    box-shadow: 0 0 10px rgba(0,82,255,0.30);
+  }
+
+  /* ── Calendar grid ── */
+  .wc-grid-wrap { overflow-x: auto; overflow-y: auto; max-height: 66vh; }
+  .wc-grid-min { min-width: 520px; }
+  .wc-day-header-row {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(5,20,36,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(183,196,255,0.08);
+  }
+  .wc-day-header-cell {
+    padding: 10px 4px; text-align: center;
+    background: transparent; border: none; cursor: pointer; width: 100%;
+    transition: background .15s;
+  }
+  .wc-day-header-cell:hover { background: rgba(183,196,255,0.05); }
+  .wc-day-label { font-family: var(--font-geist-sans), var(--font-inter), sans-serif; font-weight: 700; font-size: .625rem; letter-spacing: .10em; text-transform: uppercase; }
+  .wc-day-num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px; font-family: var(--font-montserrat), sans-serif; font-weight: 800; font-size: 1.1rem; }
+
+  /* ── Booking blocks ── */
+  .wc-booking {
+    position: absolute; left: 3px; right: 3px;
+    border-radius: 10px; padding: 5px 7px; text-align: left;
+    cursor: pointer; overflow: hidden; z-index: 5;
+    transition: all .15s;
+    border: 1.5px solid transparent;
+  }
+  .wc-booking:hover { filter: brightness(1.12) saturate(1.1); z-index: 6; }
+  .wc-booking-time { font-family: var(--font-geist-sans), var(--font-inter), sans-serif; font-weight: 700; font-size: .625rem; color: rgba(255,255,255,0.75); line-height: 1; margin-bottom: 3px; display: flex; align-items: center; gap: 4px; }
+  .wc-booking-name { font-family: var(--font-montserrat), sans-serif; font-weight: 700; font-size: .75rem; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+  .wc-booking-court { font-family: var(--font-inter), sans-serif; font-size: .6rem; color: rgba(255,255,255,0.60); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; margin-top: 2px; }
+  .wc-live-dot { width: 5px; height: 5px; border-radius: 9999px; background: #ff4444; animation: wc-pulse-dot 1s ease-in-out infinite; flex-shrink: 0; }
+
+  /* ── Grid lines ── */
+  .wc-hour-line { position: absolute; left: 0; right: 0; border-top: 1px solid rgba(183,196,255,0.05); }
+  .wc-half-line  { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(183,196,255,0.03); }
+
+  /* ── Now indicator ── */
+  .wc-now-overlay { position: absolute; left: 0; right: 0; z-index: 20; pointer-events: none; height: 0; }
+  .wc-now-label { position: absolute; top: -9px; left: 2px; width: 40px; display: flex; justify-content: flex-end; }
+  .wc-now-label-text { background: #00dbe9; color: #002022; font-family: var(--font-geist-sans), var(--font-inter), sans-serif; font-weight: 800; font-size: .5rem; padding: 2px 5px; border-radius: 4px; white-space: nowrap; }
+  .wc-now-dot { position: absolute; left: 38px; top: -5px; width: 10px; height: 10px; border-radius: 9999px; background: #00dbe9; box-shadow: 0 0 8px rgba(0,219,233,0.6); }
+  .wc-now-line { position: absolute; left: 44px; right: 0; top: -1px; height: 2px; background: #00dbe9; box-shadow: 0 0 8px rgba(0,219,233,0.4); }
+
+  /* ── Month view ── */
+  .wc-month-cell { min-height: 88px; padding: 5px; border-right: 1px solid rgba(183,196,255,0.05); border-bottom: 1px solid rgba(183,196,255,0.05); cursor: pointer; transition: background .15s; }
+  .wc-month-cell:hover { background: rgba(183,196,255,0.03); }
+  .wc-month-day-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; font-family: var(--font-montserrat), sans-serif; font-weight: 700; font-size: .8125rem; border-radius: 9999px; }
+  .wc-month-booking { margin-top: 2px; padding: 2px 5px; border-radius: 4px; font-family: var(--font-inter), sans-serif; font-size: .5625rem; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ── Legend ── */
+  .wc-legend { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .875rem; }
+  .wc-legend-label { font-family: var(--font-geist-sans), var(--font-inter), sans-serif; font-size: .625rem; font-weight: 700; text-transform: uppercase; letter-spacing: .10em; color: rgba(195,197,217,0.40); }
+  .wc-legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .wc-legend-item { display: flex; align-items: center; gap: 5px; font-family: var(--font-inter), sans-serif; font-size: .75rem; color: rgba(195,197,217,0.55); }
+
+  /* ── Court header (day view) ── */
+  .wc-court-header { padding: 12px 8px; text-align: center; }
+  .wc-court-name { font-family: var(--font-montserrat), sans-serif; font-weight: 700; font-size: .8125rem; color: #d4e4fa; }
+  .wc-court-accent { height: 3px; border-radius: 2px; margin: 5px auto 0; width: 28px; }
+
+  /* ── Detail panel ── */
+  .wc-panel-overlay { position: fixed; inset: 0; background: rgba(5,20,36,0.50); z-index: 40; backdrop-filter: blur(4px); }
+  .wc-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 360px; max-width: 100vw;
+    background: rgba(5,20,36,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-left: 1px solid rgba(183,196,255,0.10);
+    z-index: 50; display: flex; flex-direction: column; overflow-y: auto;
+    box-shadow: -8px 0 32px rgba(0,0,0,0.40);
+  }
+  .wc-panel-head { padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(183,196,255,0.08); display: flex; align-items: center; justify-content: space-between; }
+  .wc-panel-close { background: rgba(183,196,255,0.10); border: 1px solid rgba(183,196,255,0.15); border-radius: 8px; color: #c3c5d9; font-weight: 700; cursor: pointer; padding: 5px 11px; transition: background .2s; }
+  .wc-panel-close:hover { background: rgba(183,196,255,0.20); }
+  .wc-panel-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; gap: 1rem; }
+  .wc-panel-field-label { font-family: var(--font-geist-sans), var(--font-inter), sans-serif; font-size: .5625rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: rgba(195,197,217,0.40); margin-bottom: 3px; }
+  .wc-panel-field-value { font-family: var(--font-inter), sans-serif; font-size: .9rem; color: #d4e4fa; }
+  .wc-panel-actions { margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(183,196,255,0.08); display: flex; flex-direction: column; gap: .5rem; }
+
+  /* ── Stats section ── */
+  .wc-stats-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 2rem; }
+  @media (min-width: 640px) { .wc-stats-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .wc-stats-grid { grid-template-columns: repeat(4, 1fr); } }
+  .wc-stat-card {
+    background: rgba(18,33,49,0.40); backdrop-filter: blur(16px);
+    border: 1px solid rgba(183,196,255,0.10); border-radius: 1.25rem; padding: 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .wc-stat-sublabel { font-family: var(--font-geist-sans), var(--font-inter), sans-serif; font-size: .625rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: rgba(195,197,217,0.50); margin-bottom: 1rem; }
+  .wc-stat-num { font-family: var(--font-montserrat), sans-serif; font-size: 2.5rem; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+  .wc-progress-track { height: 6px; background: rgba(183,196,255,0.08); border-radius: 9999px; overflow: hidden; margin-top: 1rem; }
+  .wc-progress-fill { height: 100%; border-radius: 9999px; background: #00dbe9; box-shadow: 0 0 8px rgba(0,219,233,0.50); transition: width .5s ease; }
+  .wc-add-widget { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: .5rem; border: 2px dashed rgba(183,196,255,0.10); cursor: pointer; transition: border-color .2s; }
+  .wc-add-widget:hover { border-color: rgba(0,82,255,0.30); }
+
+  /* ── Spinner ── */
+  .wc-spinner-wrap { display: flex; align-items: center; justify-content: center; min-height: 400px; }
+  .wc-spinner { width: 36px; height: 36px; border: 3px solid rgba(183,196,255,0.10); border-top-color: #00dbe9; border-radius: 9999px; animation: wc-spin .7s linear infinite; }
+`
+
+// ─── Component ────────────────────────────────────────────────────────────────
 export default function WeeklyCalendar({ courts, todayStr }: Props) {
-  // Grid start hour: fixed on mount (1h before current ART hour)
   const [gridStart] = useState(() => Math.max(getARTNow().hour - 1, 8))
   const totalHours = GRID_END_HOUR - gridStart
   const gridHeight = totalHours * HOUR_PX
 
-  const [viewMode, setViewMode] = useState<ViewMode>('week')
+  const [viewMode, setViewMode]     = useState<ViewMode>('week')
   const [weekMonday, setWeekMonday] = useState<string>(() => getMondayStr(todayStr))
-  const [selDay, setSelDay] = useState<string>(todayStr)
-  const [monthView, setMonthView] = useState(() => {
+  const [selDay, setSelDay]         = useState<string>(todayStr)
+  const [monthView, setMonthView]   = useState(() => {
     const [y, m] = todayStr.split('-').map(Number)
     return { year: y, month: m }
   })
-  const [weekData, setWeekData] = useState<WeekData | null>(null)
-  const [dayData, setDayData] = useState<DayData | null>(null)
+  const [weekData, setWeekData]   = useState<WeekData | null>(null)
+  const [dayData, setDayData]     = useState<DayData | null>(null)
   const [monthData, setMonthData] = useState<MonthData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading]     = useState(true)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
-  const [selBooking, setSelBooking] = useState<BookingWithCourt | null>(null)
-  const [nowTime, setNowTime] = useState(() => getARTNow())
-  const panelRef = useRef<HTMLDivElement>(null)
+  const [nowTime, setNowTime]           = useState(() => getARTNow())
+  const router = useRouter()
 
-  const nowPx = (nowTime.hour - gridStart + nowTime.min / 60) * HOUR_PX
+  const nowPx    = (nowTime.hour - gridStart + nowTime.min / 60) * HOUR_PX
   const nowLabel = `${String(nowTime.hour).padStart(2,'0')}:${String(nowTime.min).padStart(2,'0')}`
   const courtColorMap = Object.fromEntries(courts.map((c, i) => [c.name, COURT_COLORS[i % COURT_COLORS.length]]))
 
@@ -189,37 +372,45 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
     finally { setLoading(false) }
   }, [])
 
-  useEffect(() => { if (viewMode === 'week') fetchWeek(weekMonday) }, [viewMode, weekMonday, fetchWeek])
-  useEffect(() => { if (viewMode === 'day') fetchDay(selDay) }, [viewMode, selDay, fetchDay])
-  useEffect(() => { if (viewMode === 'month') fetchMonth(monthView.year, monthView.month) }, [viewMode, monthView, fetchMonth])
+  useEffect(() => { if (viewMode === 'week')  fetchWeek(weekMonday)                        }, [viewMode, weekMonday, fetchWeek])
+  useEffect(() => { if (viewMode === 'day')   fetchDay(selDay)                             }, [viewMode, selDay, fetchDay])
+  useEffect(() => { if (viewMode === 'month') fetchMonth(monthView.year, monthView.month)  }, [viewMode, monthView, fetchMonth])
 
   useEffect(() => {
     const id = setInterval(() => setNowTime(getARTNow()), 60_000)
     return () => clearInterval(id)
   }, [])
 
-  useEffect(() => {
-    if (!selBooking) return
-    const h = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) setSelBooking(null)
-    }
-    document.addEventListener('mousedown', h)
-    return () => document.removeEventListener('mousedown', h)
-  }, [selBooking])
-
   const goToDay = (day: string) => { setSelDay(day); setViewMode('day') }
-
   const weekContainsToday = weekMonday <= todayStr && shiftDate(weekMonday, 6) >= todayStr
-
   const applyFilter = (bks: BookingWithCourt[]) =>
     statusFilter === 'all' ? bks : bks.filter(b => b.status === statusFilter)
 
-  const filteredDays = weekData?.days.map(d => ({ ...d, bookings: applyFilter(d.bookings) }))
+  const filteredDays   = weekData?.days.map(d => ({ ...d, bookings: applyFilter(d.bookings) }))
   const filteredDayBks = applyFilter(dayData?.bookings ?? [])
+  const displayDays    = filteredDays ?? []
 
-  const displayDays = filteredDays ?? []
+  // Derived stats from week data
+  const weekStats = useMemo(() => {
+    if (!weekData) return null
+    const total     = weekData.days.reduce((s, d) => s + d.bookings.length, 0)
+    const confirmed = weekData.days.reduce((s, d) => s + d.bookings.filter(b => b.status === 'confirmed' || b.status === 'completed').length, 0)
+    const today     = weekData.days.find(d => d.date === todayStr)
+    const todayCount = today?.bookings.filter(b => b.status !== 'cancelled').length ?? 0
+    const occupancy  = total > 0 ? Math.round(confirmed / total * 100) : 0
+    return { total, confirmed, todayCount, occupancy }
+  }, [weekData, todayStr])
 
-  // Shared time-grid renderer (week columns = days, day columns = courts)
+  // Header date label
+  const headerDateLabel = useMemo(() => {
+    if (viewMode === 'week') {
+      return weekData ? formatWeekLabel(weekData.days) : weekLabelFromMonday(weekMonday)
+    }
+    if (viewMode === 'day') return formatDayLabel(selDay)
+    return `${MONTH_NAMES[monthView.month - 1]} ${monthView.year}`
+  }, [viewMode, weekData, weekMonday, selDay, monthView])
+
+  // ── Time grid renderer ──────────────────────────────────────────────────────
   const renderGrid = (
     cols: { id: string; isToday: boolean; bookings: BookingWithCourt[] }[],
     showNow: boolean
@@ -229,49 +420,72 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
         {/* Time labels */}
         <div style={{ position: 'relative', height: `${gridHeight}px` }}>
           {Array.from({ length: totalHours }).map((_, i) => (
-            <div key={i} style={{ position: 'absolute', top: `${i * HOUR_PX - 8}px`, right: '8px', fontFamily: 'var(--font-montserrat)', fontWeight: 700, fontSize: '0.6rem', color: 'rgba(52,37,47,0.3)', userSelect: 'none' }}>
+            <div key={i} style={{
+              position: 'absolute', top: `${i * HOUR_PX - 8}px`, right: '8px',
+              fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+              fontWeight: 700, fontSize: '.5625rem', color: 'rgba(195,197,217,0.40)',
+              userSelect: 'none',
+            }}>
               {String(gridStart + i).padStart(2, '0')}
             </div>
           ))}
         </div>
-        {/* Data columns */}
+
+        {/* Day/court columns */}
         {cols.map(col => (
-          <div key={col.id} style={{ position: 'relative', height: `${gridHeight}px`, background: col.isToday ? 'rgba(0,71,64,0.025)' : 'transparent', borderLeft: '1px solid rgba(52,37,47,0.07)' }}>
+          <div key={col.id} style={{
+            position: 'relative', height: `${gridHeight}px`,
+            background: col.isToday ? 'rgba(0,82,255,0.03)' : 'transparent',
+            borderLeft: '1px solid rgba(183,196,255,0.05)',
+          }}>
             {Array.from({ length: totalHours }).map((_, i) => (
-              <div key={`l${i}`} style={{ position: 'absolute', top: `${i * HOUR_PX}px`, left: 0, right: 0, borderTop: i === 0 ? 'none' : '1px solid rgba(52,37,47,0.06)' }} />
+              <div key={`h${i}`} className="wc-hour-line" style={{ top: `${i * HOUR_PX}px` }} />
             ))}
             {Array.from({ length: totalHours }).map((_, i) => (
-              <div key={`h${i}`} style={{ position: 'absolute', top: `${i * HOUR_PX + HOUR_PX / 2}px`, left: 0, right: 0, borderTop: '1px dashed rgba(52,37,47,0.04)' }} />
+              <div key={`hf${i}`} className="wc-half-line" style={{ top: `${i * HOUR_PX + HOUR_PX / 2}px` }} />
             ))}
+
             {col.bookings.map(b => {
-              const top = getTopPx(b.startTime, gridStart)
-              const ht = getHeightPx(b.durationMin)
+              const top   = getTopPx(b.startTime, gridStart)
+              const ht    = getHeightPx(b.durationMin)
               if (top + ht < 0 || top > gridHeight) return null
-              const isCancelled = b.status === 'cancelled' || b.status === 'no_show'
-              const cc = courtColorMap[b.court.name] ?? COURT_COLORS[0]
-              const isSel = selBooking?.id === b.id
+              const isCancelled = b.status === 'cancelled'
+              const isNoShow    = b.status === 'no_show'
+              const isActive    = !isCancelled && !isNoShow
+              const cc          = courtColorMap[b.court.name] ?? COURT_COLORS[0]
+              const isLive      = nowPx >= top && nowPx <= top + ht
+
               return (
                 <button
                   key={b.id}
-                  onClick={() => setSelBooking(isSel ? null : b)}
+                  className="wc-booking"
+                  onClick={() => router.push(`/dashboard/bookings/${b.id}`)}
                   style={{
-                    position: 'absolute', top: `${top + 2}px`, left: '3px', right: '3px', height: `${ht - 4}px`,
-                    background: isCancelled ? (STATUS_BG[b.status] ?? 'rgba(52,37,47,0.25)') : cc.bg,
-                    border: `1.5px solid ${isSel ? '#fff' : isCancelled ? 'rgba(52,37,47,0.2)' : cc.border}`,
-                    borderRadius: '8px', padding: '0.2rem 0.4rem', textAlign: 'left', cursor: 'pointer',
-                    overflow: 'hidden', zIndex: isSel ? 20 : 5,
-                    boxShadow: isSel ? '0 2px 12px rgba(0,0,0,0.25)' : '0 1px 3px rgba(0,0,0,0.1)',
-                    transition: 'all 0.12s', opacity: isCancelled ? 0.55 : 1,
+                    top: `${top + 2}px`,
+                    height: `${ht - 4}px`,
+                    background: isActive
+                      ? cc.bg
+                      : isCancelled
+                        ? STATUS_BG.cancelled
+                        : STATUS_BG.no_show,
+                    borderColor: isActive
+                      ? 'transparent'
+                      : isNoShow
+                        ? 'rgba(0,219,233,0.35)'
+                        : 'rgba(183,196,255,0.10)',
+                    borderStyle: isNoShow ? 'dashed' : 'solid',
+                    opacity: isCancelled ? 0.35 : 1,
+                    zIndex: 5,
+                    boxShadow: isLive && isActive ? '0 0 12px rgba(0,219,233,0.40)' : 'none',
                   }}
                 >
-                  <p style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 700, fontSize: '0.68rem', color: '#fff', lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
-                    {b.playerName}
-                  </p>
-                  {ht > 38 && (
-                    <p style={{ fontFamily: 'var(--font-inter)', fontSize: '0.6rem', color: 'rgba(255,255,255,0.7)', lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
-                      {formatHM(b.startTime)} {b.court.name}
-                    </p>
-                  )}
+                  <div className="wc-booking-time">
+                    {isLive && isActive && <span className="wc-live-dot" />}
+                    {isLive && isActive && <span style={{ fontSize: '.55rem', fontWeight: 800, letterSpacing: '.06em', color: '#fff' }}>LIVE</span>}
+                    {!isLive && formatHM(b.startTime)}
+                  </div>
+                  <div className="wc-booking-name">{b.playerName}</div>
+                  {ht > 48 && <div className="wc-booking-court">{b.court.name}</div>}
                 </button>
               )
             })}
@@ -279,107 +493,125 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
         ))}
       </div>
 
-      {/* Now-line: horizontal, spanning all data columns */}
+      {/* Now indicator */}
       {showNow && nowPx >= 0 && nowPx <= gridHeight && (
-        <div style={{ position: 'absolute', top: `${nowPx}px`, left: 0, right: 0, zIndex: 20, pointerEvents: 'none', height: 0 }}>
-          {/* Time label in the 44px time column */}
-          <div style={{ position: 'absolute', top: '-9px', left: '2px', width: '40px', display: 'flex', justifyContent: 'flex-end' }}>
-            <span style={{ background: '#AE552D', color: '#fff', fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '0.5rem', padding: '1px 4px', borderRadius: '3px', whiteSpace: 'nowrap' }}>
-              {nowLabel}
-            </span>
+        <div className="wc-now-overlay" style={{ top: `${nowPx}px` }}>
+          <div className="wc-now-label">
+            <span className="wc-now-label-text">{nowLabel}</span>
           </div>
-          {/* Dot at left edge of data area */}
-          <div style={{ position: 'absolute', left: '39px', top: '-5px', width: '10px', height: '10px', borderRadius: '50%', background: '#AE552D', boxShadow: '0 0 4px rgba(174,85,45,0.5)' }} />
-          {/* Horizontal line across all data columns */}
-          <div style={{ position: 'absolute', left: '44px', right: 0, top: '-1px', height: '2px', background: '#AE552D', boxShadow: '0 0 6px rgba(174,85,45,0.4)' }} />
+          <div className="wc-now-dot" />
+          <div className="wc-now-line" />
         </div>
       )}
     </div>
   )
 
-  const navBtn = (label: string, onClick: () => void) => (
-    <button onClick={onClick} style={{ background: 'transparent', border: '1px solid rgba(52,37,47,0.15)', borderRadius: '8px', padding: '0.35rem 0.7rem', cursor: 'pointer', fontWeight: 700, color: '#34252F', fontSize: '0.9rem' }}>
-      {label}
-    </button>
-  )
+  // ── Navigation helpers ──────────────────────────────────────────────────────
+  function prevNav() {
+    if (viewMode === 'week') setWeekMonday(shiftDate(weekMonday, -7))
+    else if (viewMode === 'day') setSelDay(shiftDate(selDay, -1))
+    else setMonthView(mv => mv.month === 1 ? { year: mv.year - 1, month: 12 } : { ...mv, month: mv.month - 1 })
+  }
+  function nextNav() {
+    if (viewMode === 'week') setWeekMonday(shiftDate(weekMonday, 7))
+    else if (viewMode === 'day') setSelDay(shiftDate(selDay, 1))
+    else setMonthView(mv => mv.month === 12 ? { year: mv.year + 1, month: 1 } : { ...mv, month: mv.month + 1 })
+  }
 
+  // ────────────────────────────────────────────────────────────────────────────
   return (
-    <div>
-      {/* Top bar */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
-        {viewMode === 'week' && navBtn('<', () => setWeekMonday(shiftDate(weekMonday, -7)))}
-        {viewMode === 'day' && navBtn('<', () => setSelDay(shiftDate(selDay, -1)))}
-        {viewMode === 'month' && navBtn('<', () => setMonthView(mv => mv.month === 1 ? { year: mv.year - 1, month: 12 } : { ...mv, month: mv.month - 1 }))}
+    <div className="wc-root">
+      <style dangerouslySetInnerHTML={{ __html: wcCss }} />
 
-        <span style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 700, fontSize: '0.95rem', color: '#34252F', flex: 1, textAlign: 'center', minWidth: '190px' }}>
-          {viewMode === 'week' && (weekData ? formatWeekLabel(weekData.days) : '...')}
-          {viewMode === 'day' && formatDayLabel(selDay)}
-          {viewMode === 'month' && `${MONTH_NAMES[monthView.month - 1]} ${monthView.year}`}
-        </span>
+      {/* ── CALENDAR HEADER ── */}
+      <div className="wc-header">
+        <div>
+          <h2 className="wc-title">Calendario de Canchas</h2>
+          <div className="wc-date-range">
+            <svg width="20" height="20" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+              <path d="M208 32h-24v-8a8 8 0 0 0-16 0v8H88v-8a8 8 0 0 0-16 0v8H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16Zm0 176H48V112h160Zm0-112H48V48h24v8a8 8 0 0 0 16 0v-8h80v8a8 8 0 0 0 16 0v-8h24Z" fill="currentColor"/>
+            </svg>
+            <span>{headerDateLabel}</span>
+          </div>
+        </div>
 
-        {viewMode === 'week' && navBtn('>', () => setWeekMonday(shiftDate(weekMonday, 7)))}
-        {viewMode === 'day' && navBtn('>', () => setSelDay(shiftDate(selDay, 1)))}
-        {viewMode === 'month' && navBtn('>', () => setMonthView(mv => mv.month === 12 ? { year: mv.year + 1, month: 1 } : { ...mv, month: mv.month + 1 }))}
+        <div className="wc-header-right">
+          {/* View switcher */}
+          <div className="wc-view-group" role="group" aria-label="Vista">
+            {(['day','week','month'] as ViewMode[]).map(v => (
+              <button
+                key={v}
+                className={`wc-view-btn${viewMode === v ? ' wc-view-btn-active' : ''}`}
+                onClick={() => setViewMode(v)}
+                aria-pressed={viewMode === v}
+              >
+                {v === 'day' ? 'Día' : v === 'week' ? 'Semana' : 'Mes'}
+              </button>
+            ))}
+          </div>
 
-        {/* Hoy = always go to day view for today */}
-        <button onClick={() => goToDay(todayStr)} className="btn btn-secondary btn-sm">Hoy</button>
-
-        {/* View toggle */}
-        <div style={{ display: 'flex', border: '1px solid rgba(52,37,47,0.15)', borderRadius: '8px', overflow: 'hidden' }}>
-          {([['week','Semana'],['day','Dia'],['month','Mes']] as [ViewMode,string][]).map(([v, lbl], i) => (
-            <button key={v} onClick={() => setViewMode(v)} style={{
-              padding: '0.35rem 0.65rem',
-              background: viewMode === v ? '#004740' : 'transparent',
-              color: viewMode === v ? '#fff' : 'rgba(52,37,47,0.5)',
-              fontFamily: 'var(--font-montserrat)', fontWeight: 600, fontSize: '0.72rem',
-              border: 'none', cursor: 'pointer',
-              borderLeft: i > 0 ? '1px solid rgba(52,37,47,0.12)' : 'none',
-            }}>{lbl}</button>
-          ))}
+          <Link href="/dashboard/bookings/new" className="wc-new-btn">
+            <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+              <path d="M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8Z"/>
+            </svg>
+            Nueva reserva
+          </Link>
         </div>
       </div>
 
-      {/* Filters */}
+      {/* ── NAV CONTROLS ── */}
+      <div className="wc-controls">
+        <button className="wc-nav-btn" onClick={prevNav} aria-label="Anterior">‹</button>
+        <span className="wc-week-label">{headerDateLabel}</span>
+        <button className="wc-nav-btn" onClick={nextNav} aria-label="Siguiente">›</button>
+        <button className="wc-today-btn" onClick={() => { goToDay(todayStr); setWeekMonday(getMondayStr(todayStr)) }}>
+          Hoy
+        </button>
+      </div>
+
+      {/* ── FILTERS ── */}
       {viewMode !== 'month' && (
-        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-          {FILTERS.map(({ key, label }) => {
-            const active = statusFilter === key
-            return (
-              <button key={key} onClick={() => setStatusFilter(key)} style={{
-                padding: '0.3rem 0.8rem', borderRadius: '99px', cursor: 'pointer', transition: 'all 0.12s',
-                border: active ? '1.5px solid #004740' : '1.5px solid rgba(52,37,47,0.12)',
-                background: active ? '#004740' : 'transparent',
-                color: active ? '#fff' : 'rgba(52,37,47,0.5)',
-                fontFamily: 'var(--font-inter)', fontSize: '0.78rem', fontWeight: 600,
-              }}>{label}</button>
-            )
-          })}
+        <div className="wc-filters" role="group" aria-label="Filtrar por estado">
+          {FILTERS.map(({ key, label }) => (
+            <button
+              key={key}
+              className={`wc-filter-btn${statusFilter === key ? ' wc-filter-btn-active' : ''}`}
+              onClick={() => setStatusFilter(key)}
+              aria-pressed={statusFilter === key}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       )}
 
-      {/* WEEK VIEW */}
-      {viewMode === 'week' && (loading ? <Spinner /> : (
-        <div className="card overflow-hidden">
-          {/* scroll-x contained within the card — page never scrolls horizontally */}
-          <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '72vh' }}>
-            <div style={{ minWidth: '520px' }}>
-              {/* Sticky day header */}
-              <div style={{ display: 'grid', gridTemplateColumns: `44px repeat(${displayDays.length}, 1fr)`, borderBottom: '1px solid rgba(52,37,47,0.08)', position: 'sticky', top: 0, background: '#fff', zIndex: 30 }}>
+      {/* ── WEEK VIEW ── */}
+      {viewMode === 'week' && (loading ? <WcSpinner /> : (
+        <div className="wc-glass">
+          <div className="wc-grid-wrap">
+            <div className="wc-grid-min">
+              {/* Day header */}
+              <div className="wc-day-header-row" style={{ display: 'grid', gridTemplateColumns: `44px repeat(${displayDays.length}, 1fr)` }}>
                 <div />
                 {displayDays.map(day => {
                   const isToday = day.date === todayStr
                   return (
-                    <button key={day.date} onClick={() => goToDay(day.date)} style={{ padding: '0.6rem 0.25rem', textAlign: 'center', background: isToday ? 'rgba(0,71,64,0.06)' : 'transparent', border: 'none', cursor: 'pointer' }}>
-                      <p style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 700, fontSize: '0.65rem', color: isToday ? '#004740' : 'rgba(52,37,47,0.4)', textTransform: 'uppercase', letterSpacing: '0.06em', margin: 0 }}>
+                    <button key={day.date} className="wc-day-header-cell" onClick={() => goToDay(day.date)}>
+                      <p className="wc-day-label" style={{ color: isToday ? '#00dbe9' : 'rgba(195,197,217,0.50)', marginBottom: '4px' }}>
                         {day.label.split(' ')[0]}
                       </p>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '30px', height: '30px', fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '1.05rem', color: isToday ? '#fff' : '#34252F', background: isToday ? '#004740' : 'transparent', borderRadius: '50%' }}>
+                      <span className="wc-day-num" style={{
+                        color:      isToday ? '#002022' : '#d4e4fa',
+                        background: isToday ? '#00dbe9' : 'transparent',
+                        boxShadow:  isToday ? '0 0 12px rgba(0,219,233,0.40)' : 'none',
+                      }}>
                         {parseInt(day.date.split('-')[2])}
                       </span>
                     </button>
                   )
                 })}
               </div>
+
               {renderGrid(
                 displayDays.map(d => ({ id: d.date, isToday: d.date === todayStr, bookings: d.bookings })),
                 weekContainsToday
@@ -389,24 +621,25 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
         </div>
       ))}
 
-      {/* DAY VIEW - courts as columns */}
-      {viewMode === 'day' && (loading ? <Spinner /> : (
-        <div className="card overflow-hidden">
-          <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '72vh' }}>
+      {/* ── DAY VIEW ── */}
+      {viewMode === 'day' && (loading ? <WcSpinner /> : (
+        <div className="wc-glass">
+          <div className="wc-grid-wrap">
             <div style={{ minWidth: `${44 + Math.max(courts.length, 1) * 120}px` }}>
-              {/* Sticky court header */}
-              <div style={{ display: 'grid', gridTemplateColumns: `44px repeat(${courts.length}, 1fr)`, borderBottom: '1px solid rgba(52,37,47,0.08)', position: 'sticky', top: 0, background: '#fff', zIndex: 30 }}>
+              {/* Court headers */}
+              <div className="wc-day-header-row" style={{ display: 'grid', gridTemplateColumns: `44px repeat(${courts.length}, 1fr)` }}>
                 <div />
                 {courts.map((court, i) => {
                   const cc = COURT_COLORS[i % COURT_COLORS.length]
                   return (
-                    <div key={court.id} style={{ padding: '0.75rem 0.5rem', textAlign: 'center' }}>
-                      <p style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 700, fontSize: '0.8rem', color: '#34252F', margin: 0 }}>{court.name}</p>
-                      <div style={{ width: '28px', height: '3px', background: cc.border, borderRadius: '2px', margin: '0.3rem auto 0' }} />
+                    <div key={court.id} className="wc-court-header">
+                      <p className="wc-court-name">{court.name}</p>
+                      <div className="wc-court-accent" style={{ background: cc.border }} />
                     </div>
                   )
                 })}
               </div>
+
               {renderGrid(
                 courts.map(c => ({
                   id: c.id,
@@ -420,50 +653,63 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
         </div>
       ))}
 
-      {/* MONTH VIEW */}
+      {/* ── MONTH VIEW ── */}
       {viewMode === 'month' && (
-        <div className="card overflow-hidden">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', borderBottom: '1px solid rgba(52,37,47,0.07)' }}>
+        <div className="wc-glass">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', borderBottom: '1px solid rgba(183,196,255,0.06)' }}>
             {DAY_LABELS.map(d => (
-              <div key={d} style={{ padding: '0.55rem', textAlign: 'center', fontFamily: 'var(--font-montserrat)', fontWeight: 700, fontSize: '0.62rem', color: 'rgba(52,37,47,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{d}</div>
+              <div key={d} style={{ padding: '10px 4px', textAlign: 'center', fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif', fontWeight: 700, fontSize: '.625rem', color: 'rgba(195,197,217,0.40)', textTransform: 'uppercase', letterSpacing: '.10em' }}>
+                {d}
+              </div>
             ))}
           </div>
           {loading ? (
-            <div style={{ height: '280px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ width: '28px', height: '28px', border: '3px solid rgba(0,71,64,0.15)', borderTopColor: '#004740', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
+            <div style={{ height: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div className="wc-spinner" />
             </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)' }}>
               {getMonthCells(monthView.year, monthView.month).map((cell, idx) => {
                 const isToday = cell.date === todayStr
-                const info = monthData?.byDate[cell.date]
+                const info    = monthData?.byDate[cell.date]
                 return (
                   <div
                     key={idx}
+                    className="wc-month-cell"
                     onClick={() => cell.isCurrentMonth && goToDay(cell.date)}
                     style={{
-                      minHeight: '80px', padding: '0.4rem',
-                      borderRight: '1px solid rgba(52,37,47,0.05)',
-                      borderBottom: '1px solid rgba(52,37,47,0.05)',
-                      background: isToday ? 'rgba(0,71,64,0.045)' : 'transparent',
-                      cursor: cell.isCurrentMonth ? 'pointer' : 'default',
+                      background: isToday ? 'rgba(0,82,255,0.06)' : 'transparent',
+                      cursor:     cell.isCurrentMonth ? 'pointer' : 'default',
                     }}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', fontFamily: 'var(--font-montserrat)', fontWeight: 700, fontSize: '0.75rem', color: isToday ? '#fff' : cell.isCurrentMonth ? '#34252F' : 'rgba(52,37,47,0.18)', background: isToday ? '#004740' : 'transparent', borderRadius: '50%' }}>
+                    <span className="wc-month-day-num" style={{
+                      color:      isToday ? '#002022' : cell.isCurrentMonth ? '#d4e4fa' : 'rgba(195,197,217,0.18)',
+                      background: isToday ? '#0052ff'  : 'transparent',
+                      boxShadow:  isToday ? '0 0 10px rgba(0,82,255,0.40)' : 'none',
+                    }}>
                       {cell.dayNum}
                     </span>
                     {cell.isCurrentMonth && info?.bookings.slice(0, 2).map(b => {
-                      const cc = courtColorMap[b.courtName] ?? COURT_COLORS[0]
+                      const cc          = courtColorMap[b.courtName] ?? COURT_COLORS[0]
                       const isCancelled = b.status === 'cancelled' || b.status === 'no_show'
                       return (
-                        <div key={b.id} style={{ marginTop: '2px', padding: '1px 4px', borderRadius: '3px', background: isCancelled ? 'rgba(52,37,47,0.12)' : cc.bg, fontFamily: 'var(--font-inter)', fontSize: '0.58rem', color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', opacity: isCancelled ? 0.6 : 1 }}>
+                        <div
+                          key={b.id}
+                          className="wc-month-booking"
+                          onClick={e => { e.stopPropagation(); router.push(`/dashboard/bookings/${b.id}`) }}
+                          style={{
+                            background: isCancelled ? 'rgba(183,196,255,0.06)' : cc.border,
+                            opacity: isCancelled ? 0.5 : 1,
+                            cursor: 'pointer',
+                          }}
+                        >
                           {formatHM(b.startTime)} {b.playerName}
                         </div>
                       )
                     })}
                     {cell.isCurrentMonth && info && info.count > 2 && (
-                      <div style={{ marginTop: '2px', fontFamily: 'var(--font-inter)', fontSize: '0.56rem', color: '#AE552D', fontWeight: 600, paddingLeft: '4px' }}>
-                        +{info.count - 2} mas
+                      <div style={{ marginTop: '2px', fontFamily: 'var(--font-inter), sans-serif', fontSize: '.5625rem', color: '#00dbe9', fontWeight: 600, paddingLeft: '4px' }}>
+                        +{info.count - 2} más
                       </div>
                     )}
                   </div>
@@ -474,64 +720,92 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
         </div>
       )}
 
-      {/* Court legend */}
+      {/* ── COURT LEGEND ── */}
       {courts.length > 1 && viewMode !== 'month' && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center', marginTop: '0.75rem' }}>
-          <span style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(52,37,47,0.35)' }}>Canchas:</span>
+        <div className="wc-legend" aria-label="Leyenda de canchas">
+          <span className="wc-legend-label">Canchas:</span>
           {courts.map((c, i) => (
-            <span key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontFamily: 'var(--font-inter)', fontSize: '0.72rem', color: 'rgba(52,37,47,0.55)' }}>
-              <span style={{ width: '10px', height: '10px', borderRadius: '3px', background: COURT_COLORS[i % COURT_COLORS.length].bg, flexShrink: 0 }} />
+            <span key={c.id} className="wc-legend-item">
+              <span className="wc-legend-dot" style={{ background: COURT_COLORS[i % COURT_COLORS.length].border }} aria-hidden="true" />
               {c.name}
             </span>
           ))}
         </div>
       )}
 
-      {/* Booking detail panel */}
-      {selBooking && (
-        <>
-          <div style={{ position: 'fixed', inset: 0, background: 'rgba(52,37,47,0.18)', zIndex: 40, backdropFilter: 'blur(2px)' }} />
-          <div ref={panelRef} style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: '340px', maxWidth: '100vw', background: '#fff', zIndex: 50, boxShadow: '-4px 0 32px rgba(52,37,47,0.1)', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
-            <div style={{ padding: '1.25rem', borderBottom: '1px solid rgba(52,37,47,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#004740' }}>
-              <div>
-                <p style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '1rem', color: '#fff', margin: 0 }}>{selBooking.playerName}</p>
-                <p style={{ fontFamily: 'var(--font-inter)', fontSize: '0.72rem', color: 'rgba(255,255,255,0.5)', margin: '0.2rem 0 0' }}>{STATUS_LABELS[selBooking.status] ?? selBooking.status}</p>
-              </div>
-              <button onClick={() => setSelBooking(null)} style={{ background: 'rgba(255,255,255,0.12)', border: 'none', borderRadius: '8px', color: '#fff', fontWeight: 700, cursor: 'pointer', padding: '0.4rem 0.7rem' }}>X</button>
+      {/* ── STATS SECTION ── */}
+      {viewMode === 'week' && weekStats && (
+        <div className="wc-stats-grid" aria-label="Estadísticas de la semana">
+          {/* Ocupación */}
+          <div className="wc-stat-card">
+            <p className="wc-stat-sublabel">Ocupación total</p>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <span className="wc-stat-num" style={{ color: '#00dbe9' }}>{weekStats.occupancy}%</span>
+              <span style={{ fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif', fontSize: '.8125rem', fontWeight: 700, color: '#00dbe9', display: 'flex', alignItems: 'center', gap: '.25rem' }}>
+                <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232 208a8 8 0 0 1-8 8H32a8 8 0 0 1 0-16h192a8 8 0 0 1 8 8Zm-42.34-82.34-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 11.32 11.31L120 101.65V192a8 8 0 0 0 16 0v-90.35l26.34 26.35a8 8 0 0 0 11.32-11.31Z"/></svg>
+                {weekStats.confirmed}/{weekStats.total}
+              </span>
             </div>
-            <div style={{ padding: '1.25rem', flex: 1, display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
-              {([
-                { label: 'Cancha', value: selBooking.court.name },
-                { label: 'Horario', value: `${formatHM(selBooking.startTime)} - ${formatHM(selBooking.endTime)} (${selBooking.durationMin} min)` },
-                { label: 'Monto', value: `$${Number(selBooking.amount).toLocaleString('es-AR')}` },
-                ...(selBooking.playerPhone ? [{ label: 'Telefono', value: selBooking.playerPhone }] : []),
-                ...(selBooking.notes ? [{ label: 'Notas', value: selBooking.notes }] : []),
-              ] as { label: string; value: string }[]).map(({ label, value }) => (
-                <div key={label}>
-                  <p style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.58rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(52,37,47,0.3)', margin: '0 0 0.2rem' }}>{label}</p>
-                  <p style={{ fontFamily: 'var(--font-inter)', fontSize: '0.875rem', color: '#34252F', margin: 0 }}>{value}</p>
-                </div>
-              ))}
-              {selBooking.status === 'confirmed' && (
-                <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid rgba(52,37,47,0.07)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  <p style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.58rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(52,37,47,0.3)', margin: '0 0 0.25rem' }}>Acciones</p>
-                  <RepeatBookingButton bookingId={selBooking.id} playerName={selBooking.playerName} startTime={selBooking.startTime} courtName={selBooking.court.name} />
-                  <CancelBookingButton bookingId={selBooking.id} playerName={selBooking.playerName} startTime={selBooking.startTime} />
-                </div>
-              )}
+            <div className="wc-progress-track">
+              <div className="wc-progress-fill" style={{ width: `${Math.min(weekStats.occupancy, 100)}%` }} />
             </div>
           </div>
-        </>
+
+          {/* Reservas hoy */}
+          <div className="wc-stat-card">
+            <p className="wc-stat-sublabel">Reservas hoy</p>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <span className="wc-stat-num" style={{ color: '#b7c4ff' }}>{weekStats.todayCount}</span>
+              <span style={{ fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif', fontSize: '.8125rem', fontWeight: 700, color: 'rgba(195,197,217,0.50)' }}>
+                esta semana: {weekStats.total}
+              </span>
+            </div>
+            <div style={{ display: 'flex', gap: '3px', marginTop: '1rem' }}>
+              {Array.from({ length: Math.min(weekStats.total, 8) }).map((_, i) => (
+                <div key={i} style={{ flex: 1, height: '8px', borderRadius: '3px', background: i < weekStats.confirmed ? '#b7c4ff' : 'rgba(183,196,255,0.10)' }} />
+              ))}
+            </div>
+          </div>
+
+          {/* Confirmadas */}
+          <div className="wc-stat-card">
+            <p className="wc-stat-sublabel">Pendientes pago</p>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <span className="wc-stat-num" style={{ color: '#d4e4fa' }}>
+                {String(weekStats.total - weekStats.confirmed).padStart(2, '0')}
+              </span>
+              {weekStats.total - weekStats.confirmed > 0 && (
+                <span style={{ fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif', fontSize: '.75rem', fontWeight: 700, color: '#ff6b6b', display: 'flex', alignItems: 'center', gap: '.25rem' }}>
+                  <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M236.8 188.09 149.35 36.22a24.76 24.76 0 0 0-42.7 0L19.2 188.09a23.51 23.51 0 0 0 0 23.72A24.35 24.35 0 0 0 40.55 224h174.9a24.35 24.35 0 0 0 21.33-12.19 23.51 23.51 0 0 0 .02-23.72ZM120 104a8 8 0 0 1 16 0v40a8 8 0 0 1-16 0Zm8 88a12 12 0 1 1 12-12 12 12 0 0 1-12 12Z"/></svg>
+                  Crítico
+                </span>
+              )}
+            </div>
+            <div style={{ marginTop: '1rem' }}>
+              <button style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif', fontSize: '.75rem', fontWeight: 700, color: '#0052ff', textDecoration: 'underline', textUnderlineOffset: '3px', padding: 0 }}>
+                Ver lista de cobros
+              </button>
+            </div>
+          </div>
+
+          {/* Add widget */}
+          <div className="wc-stat-card wc-add-widget" role="button" tabIndex={0} aria-label="Añadir widget">
+            <svg width="28" height="28" viewBox="0 0 256 256" fill="#0052ff" aria-hidden="true"><path d="M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8Z"/></svg>
+            <p style={{ fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif', fontWeight: 700, fontSize: '.875rem', color: 'rgba(195,197,217,0.60)', marginTop: '.25rem' }}>
+              Añadir Widget
+            </p>
+          </div>
+        </div>
       )}
-      <style>{'@keyframes spin { to { transform: rotate(360deg); } }'}</style>
+
     </div>
   )
 }
 
-function Spinner() {
+function WcSpinner() {
   return (
-    <div className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '400px' }}>
-      <div style={{ width: '32px', height: '32px', border: '3px solid rgba(0,71,64,0.15)', borderTopColor: '#004740', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
+    <div className="wc-spinner-wrap">
+      <div className="wc-spinner" role="status" aria-label="Cargando..." />
     </div>
   )
 }

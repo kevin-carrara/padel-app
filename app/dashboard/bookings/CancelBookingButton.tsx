@@ -9,6 +9,83 @@ interface CancelBookingButtonProps {
   startTime: string
 }
 
+const cbCss = `
+  /* ── CancelBookingButton · Luminous Velocity ── */
+  .cb-trigger {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: #ff6b6b;
+    background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.22);
+    border-radius: 6px; padding: 3px 10px;
+    cursor: pointer; transition: background .15s, border-color .15s; white-space: nowrap;
+  }
+  .cb-trigger:hover { background: rgba(255,107,107,0.16); border-color: rgba(255,107,107,0.38); }
+  .cb-trigger:disabled { opacity: .45; cursor: not-allowed; }
+
+  .cb-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(5,20,36,0.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center; padding: 1rem;
+  }
+  @keyframes cb-slidein {
+    from { opacity: 0; transform: translateY(16px) scale(.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .cb-modal {
+    max-width: 420px; width: 100%;
+    background: rgba(12,27,44,0.98);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(183,196,255,0.12);
+    border-top-color: rgba(183,196,255,0.22); border-left-color: rgba(183,196,255,0.18);
+    border-radius: 1.5rem; padding: 2rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    animation: cb-slidein .2s cubic-bezier(.25,.46,.45,.94) both;
+  }
+  .cb-modal-title {
+    font-family: var(--font-montserrat), sans-serif; font-weight: 800;
+    font-size: 1.25rem; color: #d4e4fa; margin: 0 0 .375rem;
+  }
+  .cb-modal-sub {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .875rem; color: rgba(195,197,217,0.50); margin: 0 0 1.75rem; line-height: 1.5;
+  }
+  .cb-modal-label {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .5625rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: rgba(195,197,217,0.45); display: block; margin-bottom: .5rem;
+  }
+  .cb-modal-input {
+    width: 100%; padding: .75rem 1rem; border-radius: .75rem; box-sizing: border-box;
+    background: rgba(39,54,71,0.40); border: 1px solid rgba(183,196,255,0.15);
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .875rem; color: #d4e4fa; outline: none;
+    transition: border-color .2s; margin-bottom: 1.5rem;
+  }
+  .cb-modal-input::placeholder { color: rgba(195,197,217,0.28); }
+  .cb-modal-input:focus { border-color: rgba(0,82,255,0.50); box-shadow: 0 0 0 3px rgba(0,82,255,0.12); }
+  .cb-modal-error {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .8rem; color: #ff6b6b; margin: 0 0 1rem;
+  }
+  .cb-modal-actions { display: flex; gap: .75rem; }
+  .cb-confirm-btn {
+    flex: 1; padding: .75rem 1rem; border-radius: .75rem; border: none; cursor: pointer;
+    font-family: var(--font-montserrat), sans-serif; font-weight: 700; font-size: .875rem;
+    background: rgba(255,107,107,0.80); color: #fff; transition: background .2s, opacity .2s;
+  }
+  .cb-confirm-btn:hover:not(:disabled) { background: #ff6b6b; }
+  .cb-confirm-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .cb-back-btn {
+    padding: .75rem 1.25rem; border-radius: .75rem; cursor: pointer; background: transparent;
+    color: rgba(195,197,217,0.50); border: 1px solid rgba(183,196,255,0.15);
+    font-family: var(--font-montserrat), sans-serif; font-weight: 600; font-size: .875rem;
+    transition: border-color .2s;
+  }
+  .cb-back-btn:hover:not(:disabled) { border-color: rgba(183,196,255,0.30); color: rgba(195,197,217,0.80); }
+  .cb-back-btn:disabled { opacity: .5; cursor: not-allowed; }
+`
+
 export default function CancelBookingButton({ bookingId, playerName, startTime }: CancelBookingButtonProps) {
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
@@ -35,107 +112,65 @@ export default function CancelBookingButton({ bookingId, playerName, startTime }
   }
 
   const timeLabel = new Date(startTime).toLocaleDateString('es-AR', {
+    timeZone: 'America/Argentina/Buenos_Aires',
     day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
   })
 
   return (
     <>
+      <style dangerouslySetInnerHTML={{ __html: cbCss }} />
+
       <button
+        className="cb-trigger"
+        type="button"
         onClick={() => setOpen(true)}
-        style={{
-          fontSize: '0.7rem',
-          fontFamily: 'var(--font-montserrat)',
-          fontWeight: 700,
-          color: '#AE552D',
-          background: 'rgba(174,85,45,0.08)',
-          border: '1px solid rgba(174,85,45,0.2)',
-          borderRadius: '6px',
-          padding: '3px 8px',
-          cursor: 'pointer',
-          transition: 'background 0.15s',
-          whiteSpace: 'nowrap',
-        }}
-        onMouseEnter={e => (e.currentTarget.style.background = 'rgba(174,85,45,0.16)')}
-        onMouseLeave={e => (e.currentTarget.style.background = 'rgba(174,85,45,0.08)')}
+        disabled={isPending}
       >
         Cancelar
       </button>
 
       {open && (
         <div
-          style={{
-            position: 'fixed', inset: 0, zIndex: 50,
-            background: 'rgba(52,37,47,0.55)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: '1rem',
-          }}
-          onClick={e => { if (e.target === e.currentTarget) setOpen(false) }}
+          className="cb-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Cancelar reserva"
+          onClick={e => { if (e.target === e.currentTarget && !isPending) { setOpen(false); setError('') } }}
         >
-          <div
-            className="card anim-up"
-            style={{ maxWidth: '420px', width: '100%', padding: '2rem' }}
-          >
-            <h2 style={{
-              fontFamily: 'var(--font-playfair)', fontSize: '1.4rem', fontWeight: 700,
-              color: '#34252F', marginBottom: '0.5rem',
-            }}>
-              Cancelar reserva
-            </h2>
-            <p style={{ fontSize: '0.875rem', color: 'rgba(52,37,47,0.6)', fontFamily: 'var(--font-inter)', marginBottom: '1.5rem' }}>
-              <strong style={{ color: '#34252F' }}>{playerName}</strong> — {timeLabel}
+          <div className="cb-modal">
+            <h2 className="cb-modal-title">Cancelar reserva</h2>
+            <p className="cb-modal-sub">
+              <strong style={{ color: '#d4e4fa' }}>{playerName}</strong>
+              {' — '}{timeLabel}
             </p>
 
-            <label style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(52,37,47,0.5)', fontFamily: 'var(--font-montserrat)', display: 'block', marginBottom: '0.4rem' }}>
+            <label className="cb-modal-label" htmlFor="cb-reason">
               Motivo (opcional)
             </label>
             <input
+              id="cb-reason"
+              className="cb-modal-input"
               type="text"
               value={reason}
               onChange={e => setReason(e.target.value)}
               placeholder="Ej: El jugador avisó que no puede"
-              style={{
-                width: '100%', padding: '0.6rem 0.875rem',
-                borderRadius: '8px', border: '1.5px solid rgba(52,37,47,0.15)',
-                fontFamily: 'var(--font-inter)', fontSize: '0.875rem',
-                color: '#34252F', background: '#FAFAF8',
-                outline: 'none', marginBottom: '1.25rem',
-                boxSizing: 'border-box',
-              }}
+              disabled={isPending}
             />
 
-            {error && (
-              <p style={{ fontSize: '0.8rem', color: '#c0392b', marginBottom: '1rem', fontFamily: 'var(--font-inter)' }}>
-                ⚠️ {error}
-              </p>
-            )}
+            {error && <p className="cb-modal-error">⚠ {error}</p>}
 
-            <div className="flex gap-3">
+            <div className="cb-modal-actions">
               <button
+                className="cb-confirm-btn"
                 onClick={handleCancel}
                 disabled={isPending}
-                style={{
-                  flex: 1, padding: '0.65rem 1rem',
-                  background: isPending ? 'rgba(174,85,45,0.4)' : '#AE552D',
-                  color: '#fff', border: 'none', borderRadius: '8px',
-                  fontFamily: 'var(--font-montserrat)', fontWeight: 700,
-                  fontSize: '0.85rem', cursor: isPending ? 'not-allowed' : 'pointer',
-                  transition: 'background 0.15s',
-                }}
               >
                 {isPending ? 'Cancelando…' : 'Confirmar cancelación'}
               </button>
               <button
+                className="cb-back-btn"
                 onClick={() => { setOpen(false); setError('') }}
                 disabled={isPending}
-                style={{
-                  padding: '0.65rem 1rem',
-                  background: 'transparent',
-                  color: 'rgba(52,37,47,0.6)',
-                  border: '1.5px solid rgba(52,37,47,0.15)',
-                  borderRadius: '8px',
-                  fontFamily: 'var(--font-montserrat)', fontWeight: 600,
-                  fontSize: '0.85rem', cursor: 'pointer',
-                }}
               >
                 Volver
               </button>

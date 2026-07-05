@@ -491,7 +491,7 @@ export default async function PlayerProfilePage() {
       {/* ── SIDEBAR (desktop) ── */}
       <nav className="pp-sidebar" aria-label="Navegación principal">
         <div>
-          <Link href="/" className="pp-sidebar-brand">PadelFlow</Link>
+          <Link href="/" className="pp-sidebar-brand">Ajpadelclub</Link>
           <p className="pp-sidebar-sublabel">Player Terminal</p>
         </div>
 
@@ -573,7 +573,7 @@ export default async function PlayerProfilePage() {
             color: '#b7c4ff', textDecoration: 'none',
           }}
         >
-          PadelFlow
+          Ajpadelclub
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <button
@@ -630,8 +630,8 @@ export default async function PlayerProfilePage() {
       <footer className="pp-footer" role="contentinfo">
         <div className="pp-footer-inner">
           <div>
-            <p className="pp-footer-brand">PadelFlow</p>
-            <p className="pp-footer-copy">© {new Date().getFullYear()} PadelFlow. Engineered for Performance.</p>
+            <p className="pp-footer-brand">Ajpadelclub</p>
+            <p className="pp-footer-copy">© {new Date().getFullYear()} Ajpadelclub. Hecho para el alto rendimiento.</p>
           </div>
           <nav className="pp-footer-links" aria-label="Footer">
             <a href="#">Privacy</a>

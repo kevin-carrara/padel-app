@@ -55,7 +55,7 @@ export default async function NewBookingPage() {
         <div className="card p-8 diagonal-stripe">
           <p style={{ color: 'rgba(52,37,47,0.4)', fontSize: '0.875rem' }}>
             No hay canchas activas.{' '}
-            <Link href="/dashboard/courts" style={{ color: '#AE552D', fontWeight: 600 }}>
+            <Link href="/dashboard/settings" style={{ color: '#AE552D', fontWeight: 600 }}>
               Crear una cancha
             </Link>
           </p>

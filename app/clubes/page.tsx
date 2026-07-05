@@ -266,7 +266,7 @@ export default async function ClubesPage() {
       {/* ── NAVBAR ── */}
       <header className="cd-nav" id="cd-header" role="banner">
         <div style={{ display: 'flex', alignItems: 'center', gap: '3rem' }}>
-          <Link href="/" className="cd-logo">PadelFlow</Link>
+          <Link href="/" className="cd-logo">Ajpadelclub</Link>
           <nav className="cd-nav-links" aria-label="Navegación principal">
             <a href="/clubes" className="cd-active">Clubs</a>
             <a href="#">Bookings</a>
@@ -313,8 +313,8 @@ export default async function ClubesPage() {
       <footer className="cd-footer" role="contentinfo">
         <div className="cd-footer-inner">
           <div>
-            <p className="cd-footer-brand">PadelFlow</p>
-            <p className="cd-footer-copy">© {new Date().getFullYear()} PadelFlow. Engineered for Performance.</p>
+            <p className="cd-footer-brand">Ajpadelclub</p>
+            <p className="cd-footer-copy">© {new Date().getFullYear()} Ajpadelclub. Hecho para el alto rendimiento.</p>
           </div>
           <nav className="cd-footer-links" aria-label="Footer">
             <a href="#">Privacy</a>
