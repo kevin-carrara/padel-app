@@ -39,10 +39,14 @@ export function CancelBookingBtn({ bookingId }: { bookingId: string }) {
           onClick={handleCancel}
           disabled={loading}
           style={{
-            background: '#c0392b', color: '#fff', border: 'none',
-            borderRadius: '8px', padding: '0.35rem 0.875rem',
-            fontSize: '0.78rem', fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer',
-            fontFamily: 'var(--font-montserrat)', opacity: loading ? 0.6 : 1,
+            background: 'rgba(147,0,10,0.30)',
+            color: '#ffb4ab',
+            border: '1px solid rgba(255,180,171,0.30)',
+            borderRadius: '0.5rem',
+            padding: '0.5rem 1rem',
+            fontSize: '0.8rem', fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer',
+            fontFamily: 'var(--font-montserrat)', opacity: loading ? 0.5 : 1,
+            transition: 'background 0.2s',
           }}
         >
           {loading ? 'Cancelando…' : 'Sí, cancelar'}
@@ -50,8 +54,11 @@ export function CancelBookingBtn({ bookingId }: { bookingId: string }) {
         <button
           onClick={() => setConfirm(false)}
           style={{
-            background: 'transparent', color: 'rgba(52,37,47,0.5)', border: 'none',
-            fontSize: '0.78rem', cursor: 'pointer', fontFamily: 'var(--font-inter)',
+            background: 'transparent',
+            color: 'rgba(195,197,217,0.55)',
+            border: 'none',
+            fontSize: '0.8rem', cursor: 'pointer',
+            fontFamily: 'var(--font-inter)',
           }}
         >
           Volver
@@ -65,14 +72,23 @@ export function CancelBookingBtn({ bookingId }: { bookingId: string }) {
       onClick={() => setConfirm(true)}
       style={{
         background: 'transparent',
-        color: 'rgba(192,57,43,0.75)',
-        border: '1px solid rgba(192,57,43,0.25)',
-        borderRadius: '8px',
-        padding: '0.35rem 0.875rem',
-        fontSize: '0.78rem',
+        color: 'rgba(255,180,171,0.70)',
+        border: '1px solid rgba(255,180,171,0.20)',
+        borderRadius: '0.5rem',
+        padding: '0.5rem 1rem',
+        fontSize: '0.8rem',
         fontWeight: 600,
         cursor: 'pointer',
         fontFamily: 'var(--font-montserrat)',
+        transition: 'color 0.2s, background 0.2s',
+      }}
+      onMouseEnter={e => {
+        (e.currentTarget as HTMLButtonElement).style.color = '#ffb4ab';
+        (e.currentTarget as HTMLButtonElement).style.background = 'rgba(147,0,10,0.15)'
+      }}
+      onMouseLeave={e => {
+        (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,180,171,0.70)';
+        (e.currentTarget as HTMLButtonElement).style.background = 'transparent'
       }}
     >
       Cancelar

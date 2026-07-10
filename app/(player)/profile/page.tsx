@@ -3,9 +3,10 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import {
-  SquaresFour, Buildings, CalendarBlank, Users, CurrencyDollar, Gear,
-  Bell, SignOut,
+  SquaresFour, Buildings, CalendarBlank, UserCircle,
+  Bell,
 } from '@phosphor-icons/react/dist/ssr'
+import { PlayerSidebar } from '@/components/features/player/PlayerSidebar'
 import { ProfileClient } from './ProfileClient'
 
 export const dynamic = 'force-dynamic'
@@ -23,78 +24,6 @@ const ppCss = `
       radial-gradient(circle at 20% 30%, rgba(0,82,255,0.10) 0%, transparent 50%),
       radial-gradient(circle at 80% 70%, rgba(0,219,233,0.06) 0%, transparent 50%);
   }
-
-  /* ── Sidebar ── */
-  .pp-sidebar {
-    display: none; position: fixed; left: 0; top: 0;
-    width: 256px; height: 100vh;
-    background: rgba(18,33,49,0.60);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border-right: 1px solid rgba(67,70,86,0.10);
-    flex-direction: column; padding: 1.5rem; z-index: 40; box-sizing: border-box;
-  }
-  @media (min-width: 768px) { .pp-sidebar { display: flex; } }
-
-  .pp-sidebar-brand {
-    font-family: var(--font-montserrat), sans-serif;
-    font-size: 1.5rem; font-weight: 700; color: #b7c4ff;
-    letter-spacing: -.02em; text-decoration: none; display: block;
-  }
-  .pp-sidebar-sublabel {
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .625rem; font-weight: 600; letter-spacing: .15em;
-    text-transform: uppercase; color: #c3c5d9; margin-top: .25rem;
-  }
-  .pp-nav-list {
-    display: flex; flex-direction: column; gap: .5rem;
-    flex: 1; margin-top: 2rem; list-style: none; padding: 0;
-  }
-  .pp-nav-item {
-    display: flex; align-items: center; gap: .75rem;
-    padding: .75rem 1rem; border-radius: .5rem;
-    text-decoration: none; color: #c3c5d9;
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .75rem; font-weight: 600;
-    letter-spacing: .1em; text-transform: uppercase;
-    transition: transform .2s cubic-bezier(.34,1.56,.64,1), color .15s, background .15s;
-  }
-  .pp-nav-item:hover { color: #b7c4ff; transform: translateX(4px); }
-  .pp-nav-item.pp-nav-active {
-    background: #0052ff; color: #fff;
-    box-shadow: 0 0 15px rgba(0,82,255,0.30);
-  }
-  .pp-nav-item.pp-nav-active:hover { transform: none; }
-  .pp-nav-item:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; }
-
-  .pp-sidebar-bottom {
-    border-top: 1px solid rgba(67,70,86,0.10); padding-top: 1.5rem; margin-top: auto;
-  }
-  .pp-user-row { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.5rem; }
-  .pp-avatar {
-    border-radius: 9999px; border: 1px solid rgba(183,196,255,0.20);
-    overflow: hidden; flex-shrink: 0; background: rgba(18,33,49,1);
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--font-montserrat), sans-serif; font-weight: 700; color: #b7c4ff;
-  }
-  .pp-avatar-lg { width: 2.5rem; height: 2.5rem; font-size: .75rem; }
-  .pp-avatar-sm { width: 2rem; height: 2rem; font-size: .5rem; }
-  .pp-user-name {
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .75rem; font-weight: 700; letter-spacing: .1em;
-    text-transform: uppercase; color: #d4e4fa;
-  }
-  .pp-user-badge { font-size: .625rem; color: rgba(183,196,255,0.70); margin-top: .15rem; }
-  .pp-signout-btn {
-    width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem;
-    padding: .75rem 1rem; border-radius: .5rem;
-    border: 1px solid rgba(67,70,86,0.30);
-    background: transparent; cursor: pointer; color: #c3c5d9;
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
-    transition: background .2s, color .2s, border-color .2s;
-  }
-  .pp-signout-btn:hover { background: rgba(255,75,75,0.10); color: #ff6b6b; border-color: rgba(255,75,75,0.30); }
-  .pp-signout-btn:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; }
 
   /* ── Mobile Top Nav ── */
   .pp-topnav {
@@ -488,80 +417,12 @@ export default async function PlayerProfilePage() {
       <style dangerouslySetInnerHTML={{ __html: ppCss }} />
       <div className="pp-bg-mesh" aria-hidden="true" />
 
-      {/* ── SIDEBAR (desktop) ── */}
-      <nav className="pp-sidebar" aria-label="Navegación principal">
-        <div>
-          <Link href="/" className="pp-sidebar-brand">Ajpadelclub</Link>
-          <p className="pp-sidebar-sublabel">Player Terminal</p>
-        </div>
-
-        <ul className="pp-nav-list" role="list">
-          <li>
-            <a href="/jugador" className="pp-nav-item">
-              <SquaresFour size={20} aria-hidden="true" />
-              <span>Dashboard</span>
-            </a>
-          </li>
-          <li>
-            <a href="/clubes" className="pp-nav-item">
-              <Buildings size={20} aria-hidden="true" />
-              <span>Clubs</span>
-            </a>
-          </li>
-          <li>
-            <a href="/jugador/reservas" className="pp-nav-item">
-              <CalendarBlank size={20} aria-hidden="true" />
-              <span>Bookings</span>
-            </a>
-          </li>
-          <li>
-            <a href="#" className="pp-nav-item">
-              <Users size={20} aria-hidden="true" />
-              <span>Leagues</span>
-            </a>
-          </li>
-          <li>
-            <a href="#" className="pp-nav-item">
-              <CurrencyDollar size={20} aria-hidden="true" />
-              <span>Financials</span>
-            </a>
-          </li>
-          <li>
-            <a href="/profile" className="pp-nav-item pp-nav-active" aria-current="page">
-              <Gear size={20} weight="fill" aria-hidden="true" />
-              <span>Settings</span>
-            </a>
-          </li>
-        </ul>
-
-        <div className="pp-sidebar-bottom">
-          <div className="pp-user-row">
-            <div className="pp-avatar pp-avatar-lg">
-              {profile.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={profile.avatarUrl}
-                  alt={displayName}
-                  referrerPolicy="no-referrer"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              ) : (
-                <span>{initials}</span>
-              )}
-            </div>
-            <div>
-              <p className="pp-user-name">{profile.nickname ?? profile.fullName?.split(' ')[0] ?? 'Jugador'}</p>
-              <p className="pp-user-badge">Elite Member</p>
-            </div>
-          </div>
-          <form action="/api/auth/signout" method="POST">
-            <button type="submit" className="pp-signout-btn">
-              <SignOut size={16} aria-hidden="true" />
-              <span>Cerrar Sesión</span>
-            </button>
-          </form>
-        </div>
-      </nav>
+      <PlayerSidebar
+        activePath="/profile"
+        displayName={displayName}
+        initials={initials}
+        avatarUrl={profile.avatarUrl}
+      />
 
       {/* ── MOBILE TOP NAV ── */}
       <header className="pp-topnav" role="banner">
@@ -657,7 +518,7 @@ export default async function PlayerProfilePage() {
           <span>Clubes</span>
         </a>
         <a href="/profile" className="pp-bnav-active" aria-current="page">
-          <Gear size={22} weight="fill" aria-hidden="true" />
+          <UserCircle size={22} weight="fill" aria-hidden="true" />
           <span>Perfil</span>
         </a>
       </nav>

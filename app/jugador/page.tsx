@@ -7,6 +7,7 @@ import {
   CalendarCheck, MapPin, UserCircle, Lightning, Bell, SignOut, ArrowRight,
   TennisBall,
 } from '@phosphor-icons/react/dist/ssr'
+import { PlayerSidebar } from '@/components/features/player/PlayerSidebar'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,63 +45,6 @@ const pdCss = `
       radial-gradient(circle at 80% 70%, rgba(0,219,233,0.06) 0%, transparent 50%);
   }
 
-  /* ── Sidebar (desktop) ── */
-  .pd-sidebar {
-    display: none;
-    position: fixed; left: 0; top: 0;
-    width: 256px; height: 100vh;
-    background: rgba(18,33,49,0.60);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border-right: 1px solid rgba(67,70,86,0.10);
-    flex-direction: column;
-    padding: 1.5rem;
-    z-index: 40;
-    box-sizing: border-box;
-  }
-  @media (min-width: 768px) { .pd-sidebar { display: flex; } }
-
-  .pd-sidebar-brand {
-    font-family: var(--font-montserrat), sans-serif;
-    font-size: 1.5rem; font-weight: 700;
-    color: #b7c4ff; letter-spacing: -.02em;
-    text-decoration: none; display: block;
-  }
-  .pd-sidebar-sublabel {
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .625rem; font-weight: 600;
-    letter-spacing: .15em; text-transform: uppercase;
-    color: #c3c5d9; margin-top: .25rem;
-  }
-
-  .pd-nav-list {
-    display: flex; flex-direction: column; gap: .5rem;
-    flex: 1; margin-top: 2rem;
-    list-style: none; padding: 0;
-  }
-  .pd-nav-item {
-    display: flex; align-items: center; gap: .75rem;
-    padding: .75rem 1rem; border-radius: .5rem;
-    text-decoration: none; color: #c3c5d9;
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .75rem; font-weight: 600;
-    letter-spacing: .1em; text-transform: uppercase;
-    transition: transform .2s cubic-bezier(.34,1.56,.64,1), color .15s, background .15s;
-  }
-  .pd-nav-item:hover { color: #b7c4ff; transform: translateX(4px); }
-  .pd-nav-item.pd-nav-active {
-    background: #0052ff; color: #fff;
-    box-shadow: 0 0 15px rgba(0,82,255,0.30);
-  }
-  .pd-nav-item.pd-nav-active:hover { transform: none; }
-  .pd-nav-item:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; }
-
-  .pd-sidebar-bottom {
-    border-top: 1px solid rgba(67,70,86,0.10);
-    padding-top: 1.5rem; margin-top: auto;
-  }
-  .pd-user-row {
-    display: flex; align-items: center; gap: .75rem; margin-bottom: 1.5rem;
-  }
   .pd-avatar {
     border-radius: 9999px;
     border: 1px solid rgba(183,196,255,0.20);
@@ -110,29 +54,7 @@ const pdCss = `
     font-family: var(--font-montserrat), sans-serif;
     font-weight: 700; color: #b7c4ff;
   }
-  .pd-avatar-lg { width: 2.5rem; height: 2.5rem; font-size: .75rem; }
   .pd-avatar-sm { width: 2rem; height: 2rem; font-size: .5rem; }
-
-  .pd-user-name {
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .75rem; font-weight: 700;
-    letter-spacing: .1em; text-transform: uppercase;
-    color: #d4e4fa;
-  }
-  .pd-user-badge { font-size: .625rem; color: rgba(183,196,255,0.70); margin-top: .15rem; }
-
-  .pd-signout-btn {
-    width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem;
-    padding: .75rem 1rem; border-radius: .5rem;
-    border: 1px solid rgba(67,70,86,0.30);
-    background: transparent; cursor: pointer; color: #c3c5d9;
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .75rem; font-weight: 600;
-    letter-spacing: .1em; text-transform: uppercase;
-    transition: background .2s, color .2s, border-color .2s;
-  }
-  .pd-signout-btn:hover { background: rgba(255,75,75,0.10); color: #ff6b6b; border-color: rgba(255,75,75,0.30); }
-  .pd-signout-btn:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; }
 
   /* ── Mobile Top Nav ── */
   .pd-topnav {
@@ -472,80 +394,12 @@ export default async function JugadorPage({
       <style dangerouslySetInnerHTML={{ __html: pdCss }} />
       <div className="pd-bg-mesh" aria-hidden="true" />
 
-      {/* ── SIDEBAR (desktop) ── */}
-      <nav className="pd-sidebar" aria-label="Navegación principal">
-        <div>
-          <Link href="/" className="pd-sidebar-brand">Ajpadelclub</Link>
-          <p className="pd-sidebar-sublabel">Player Terminal</p>
-        </div>
-
-        <ul className="pd-nav-list" role="list">
-          <li>
-            <a href="/jugador" className="pd-nav-item pd-nav-active" aria-current="page">
-              <SquaresFour size={20} weight="fill" aria-hidden="true" />
-              <span>Dashboard</span>
-            </a>
-          </li>
-          <li>
-            <a href="/clubes" className="pd-nav-item">
-              <Buildings size={20} aria-hidden="true" />
-              <span>Clubs</span>
-            </a>
-          </li>
-          <li>
-            <a href="/jugador/reservas" className="pd-nav-item">
-              <CalendarBlank size={20} aria-hidden="true" />
-              <span>Bookings</span>
-            </a>
-          </li>
-          <li>
-            <a href="#" className="pd-nav-item">
-              <Users size={20} aria-hidden="true" />
-              <span>Leagues</span>
-            </a>
-          </li>
-          <li>
-            <a href="#" className="pd-nav-item">
-              <CurrencyDollar size={20} aria-hidden="true" />
-              <span>Financials</span>
-            </a>
-          </li>
-          <li>
-            <a href="/profile" className="pd-nav-item">
-              <Gear size={20} aria-hidden="true" />
-              <span>Settings</span>
-            </a>
-          </li>
-        </ul>
-
-        <div className="pd-sidebar-bottom">
-          <div className="pd-user-row">
-            <div className="pd-avatar pd-avatar-lg">
-              {profile.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={profile.avatarUrl}
-                  alt={displayName}
-                  referrerPolicy="no-referrer"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              ) : (
-                <span>{initials}</span>
-              )}
-            </div>
-            <div>
-              <p className="pd-user-name">{firstName}</p>
-              <p className="pd-user-badge">Elite Member</p>
-            </div>
-          </div>
-          <form action="/api/auth/signout" method="POST">
-            <button type="submit" className="pd-signout-btn">
-              <SignOut size={16} aria-hidden="true" />
-              <span>Cerrar Sesión</span>
-            </button>
-          </form>
-        </div>
-      </nav>
+      <PlayerSidebar
+        activePath="/jugador"
+        displayName={displayName}
+        initials={initials}
+        avatarUrl={profile.avatarUrl}
+      />
 
       {/* ── MOBILE TOP NAV ── */}
       <header className="pd-topnav" role="banner">
