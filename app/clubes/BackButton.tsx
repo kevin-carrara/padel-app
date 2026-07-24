@@ -6,8 +6,14 @@ export function BackButton() {
   return (
     <button
       onClick={() => router.back()}
-      className="btn btn-ghost btn-sm"
-      style={{ color: 'rgba(255,255,255,0.75)', borderColor: 'rgba(255,255,255,0.2)' }}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
+        padding: '0.375rem 0.875rem', borderRadius: '0.5rem',
+        background: 'transparent', border: '1px solid rgba(255,255,255,0.2)',
+        color: 'rgba(255,255,255,0.75)', fontFamily: 'var(--font-montserrat)',
+        fontWeight: 600, fontSize: '0.8125rem', cursor: 'pointer',
+        transition: 'border-color 0.15s, color 0.15s',
+      }}
     >
       ← Volver
     </button>

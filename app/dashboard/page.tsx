@@ -10,6 +10,11 @@ import CancelBookingButton from './bookings/CancelBookingButton'
 
 export const dynamic = 'force-dynamic'
 
+export const metadata = {
+  title: 'Dashboard',
+  description: 'Administrá tu club de pádel: reservas, canchas, finanzas y configuración desde un solo lugar.',
+}
+
 // ─── Data fetching (preserved exactly) ─────────────────────────────────────
 async function getStats(userId: string) {
   const profile = await prisma.profile.findUnique({ where: { id: userId } })

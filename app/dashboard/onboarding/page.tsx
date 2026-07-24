@@ -40,7 +40,7 @@ export default async function OnboardingPage() {
     <div>
       <div className="mb-6 text-center">
         <div className="section-label">Configuración inicial</div>
-        <h1 style={{ fontFamily: 'var(--font-playfair)', fontSize: '2rem', fontWeight: 700, color: '#34252F' }}>
+        <h1 style={{ fontFamily: 'var(--font-montserrat)', fontSize: '2rem', fontWeight: 800, color: '#34252F' }}>
           Bienvenido a AJClubPadel
         </h1>
       </div>

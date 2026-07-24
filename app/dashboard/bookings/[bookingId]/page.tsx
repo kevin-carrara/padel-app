@@ -3,10 +3,12 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import {
-  CalendarBlank, Clock, TennisBall, CurrencyDollar,
+  CalendarBlank, Clock, TennisBall,
   Note, Buildings, User, Phone,
 } from '@phosphor-icons/react/dist/ssr'
 import BookingActions from './BookingActions'
+import { FinancialModule } from './FinancialModule'
+import { fmCss } from './financialModuleStyles'
 
 export const dynamic = 'force-dynamic'
 
@@ -85,11 +87,8 @@ const bdCss = `
     font-size: .875rem; color: rgba(195,197,217,0.50); margin: 0;
   }
 
-  /* 2-column grid */
-  .bd-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
-  @media (min-width: 1024px) { .bd-grid { grid-template-columns: 2fr 1fr; } }
-  .bd-left { display: flex; flex-direction: column; gap: 1.5rem; }
-  .bd-right { display: flex; flex-direction: column; gap: 1.5rem; }
+  /* Section spacing */
+  .bd-section-gap { margin-top: 1.5rem; }
 
   /* Glass card */
   .bd-card {
@@ -280,29 +279,6 @@ const bdCss = `
     margin: 0;
   }
 
-  /* Court info */
-  .bd-info-card {
-    padding: 1.5rem; border-radius: 1.5rem;
-    background: rgba(5,20,36,0.40);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(183,196,255,0.09);
-  }
-  .bd-info-card-title {
-    font-family: var(--font-montserrat), sans-serif; font-weight: 700;
-    font-size: 1rem; color: #d4e4fa; margin: 0 0 1rem;
-  }
-  .bd-info-row {
-    display: flex; align-items: center; gap: .75rem; padding: .625rem 0;
-    border-bottom: 1px solid rgba(183,196,255,0.06);
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-  }
-  .bd-info-row:last-child { border-bottom: none; }
-  .bd-info-key {
-    font-size: .5rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-    color: rgba(195,197,217,0.35); min-width: 72px;
-  }
-  .bd-info-val { font-size: .875rem; color: #d4e4fa; font-weight: 600; }
-
   /* Support */
   .bd-support-card {
     padding: 1.5rem; border-radius: 1.5rem;
@@ -374,7 +350,7 @@ export default async function BookingDetailPage({
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: bdCss }} />
+      <style dangerouslySetInnerHTML={{ __html: bdCss + fmCss }} />
       <div className="bd-page">
 
         {/* ── Breadcrumbs ── */}
@@ -400,218 +376,155 @@ export default async function BookingDetailPage({
           />
         </div>
 
-        {/* ── 2-column grid ── */}
-        <div className="bd-grid">
+        {/* ── Main booking card — full width ── */}
+        <div className="bd-card">
+          <div className="bd-card-glow" aria-hidden="true" />
+          <div className="bd-card-inner">
 
-          {/* ──────── LEFT ──────── */}
-          <div className="bd-left">
-
-            {/* Main booking card */}
-            <div className="bd-card">
-              <div className="bd-card-glow" aria-hidden="true" />
-              <div className="bd-card-inner">
-
-                {/* Court + Status */}
-                <div className="bd-court-head">
-                  <div className="bd-court-info-wrap">
-                    <div className="bd-court-icon" aria-hidden="true">
-                      <TennisBall size={28} color="#b7c4ff" weight="fill" />
-                    </div>
-                    <div>
-                      <h2 className="bd-court-name">{booking.court.name}</h2>
-                      <p className="bd-court-type">{courtType}</p>
-                    </div>
-                  </div>
-                  <div
-                    className={`bd-status-badge${booking.status === 'confirmed' ? ' bd-status-confirmed' : ''}`}
-                    style={{ backgroundColor: st.bg, borderColor: st.border, color: st.color }}
-                  >
-                    <span
-                      className="bd-status-dot"
-                      style={{ background: st.color, boxShadow: `0 0 7px ${st.color}` }}
-                    />
-                    {st.label}
-                  </div>
+            {/* Court + Status */}
+            <div className="bd-court-head">
+              <div className="bd-court-info-wrap">
+                <div className="bd-court-icon" aria-hidden="true">
+                  <TennisBall size={28} color="#b7c4ff" weight="fill" />
                 </div>
-
-                {/* Date / Time */}
-                <div className="bd-dt-grid">
-                  <div className="bd-dt-item">
-                    <CalendarBlank size={22} color="#b7c4ff" weight="duotone" aria-hidden="true" />
-                    <div>
-                      <p className="bd-dt-label">Fecha</p>
-                      <p className="bd-dt-value">{dateStr}</p>
-                    </div>
-                  </div>
-                  <div className="bd-dt-item">
-                    <Clock size={22} color="#b7c4ff" weight="duotone" aria-hidden="true" />
-                    <div>
-                      <p className="bd-dt-label">Horario</p>
-                      <p className="bd-dt-value" style={{ textTransform: 'none' }}>
-                        {timeRange}
-                        <span className="bd-dt-sub">({booking.durationMin} min)</span>
-                      </p>
-                    </div>
-                  </div>
+                <div>
+                  <h2 className="bd-court-name">{booking.court.name}</h2>
+                  <p className="bd-court-type">{courtType}</p>
                 </div>
+              </div>
+              <div
+                className={`bd-status-badge${booking.status === 'confirmed' ? ' bd-status-confirmed' : ''}`}
+                style={{ backgroundColor: st.bg, borderColor: st.border, color: st.color }}
+              >
+                <span
+                  className="bd-status-dot"
+                  style={{ background: st.color, boxShadow: `0 0 7px ${st.color}` }}
+                />
+                {st.label}
+              </div>
+            </div>
 
-                {/* Player */}
-                <p className="bd-players-label">Jugador registrado</p>
-                <div className="bd-players-grid">
+            {/* Date / Time */}
+            <div className="bd-dt-grid">
+              <div className="bd-dt-item">
+                <CalendarBlank size={22} color="#b7c4ff" weight="duotone" aria-hidden="true" />
+                <div>
+                  <p className="bd-dt-label">Fecha</p>
+                  <p className="bd-dt-value">{dateStr}</p>
+                </div>
+              </div>
+              <div className="bd-dt-item">
+                <Clock size={22} color="#b7c4ff" weight="duotone" aria-hidden="true" />
+                <div>
+                  <p className="bd-dt-label">Horario</p>
+                  <p className="bd-dt-value" style={{ textTransform: 'none' }}>
+                    {timeRange}
+                    <span className="bd-dt-sub">({booking.durationMin} min)</span>
+                  </p>
+                </div>
+              </div>
+            </div>
 
-                  {/* Player card */}
-                  <div className="bd-player-card">
-                    <div className="bd-player-avatar">
-                      {playerAvatar
-                        ? <img src={playerAvatar} alt={playerDisplayName} />
-                        : playerInitial
-                      }
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <p className="bd-player-name">{playerDisplayName}</p>
-                      <p className="bd-player-meta">
-                        {playerLevel ? `Nivel: ${playerLevel}` : 'Sin nivel'}
-                      </p>
-                      {playerPhone && (
-                        <p className="bd-player-meta" style={{ marginTop: '.1rem' }}>{playerPhone}</p>
-                      )}
-                    </div>
-                  </div>
+            {/* Player */}
+            <p className="bd-players-label">Jugador registrado</p>
+            <div className="bd-players-grid">
 
-                  {/* Created-by admin (if present and name is known) */}
-                  {createdByName && (
-                    <div className="bd-player-card">
-                      <div
-                        className="bd-player-avatar"
-                        style={{ background: 'rgba(0,219,233,0.10)', color: '#00dbe9' }}
-                      >
-                        {createdByName.charAt(0).toUpperCase()}
-                      </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p className="bd-player-name">{createdByName}</p>
-                        <p className="bd-player-meta">Creó la reserva</p>
-                      </div>
-                    </div>
+              {/* Player card */}
+              <div className="bd-player-card">
+                <div className="bd-player-avatar">
+                  {playerAvatar
+                    ? <img src={playerAvatar} alt={playerDisplayName} />
+                    : playerInitial
+                  }
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p className="bd-player-name">{playerDisplayName}</p>
+                  <p className="bd-player-meta">
+                    {playerLevel ? `Nivel: ${playerLevel}` : 'Sin nivel'}
+                  </p>
+                  {playerPhone && (
+                    <p className="bd-player-meta" style={{ marginTop: '.1rem' }}>{playerPhone}</p>
                   )}
+                </div>
+              </div>
 
-                  {/* Invite placeholder */}
-                  <div className="bd-player-invite" aria-hidden="true">
-                    <User size={18} color="rgba(0,82,255,0.55)" />
-                    <span>Invitar jugador</span>
+              {/* Created-by admin */}
+              {createdByName && (
+                <div className="bd-player-card">
+                  <div
+                    className="bd-player-avatar"
+                    style={{ background: 'rgba(0,219,233,0.10)', color: '#00dbe9' }}
+                  >
+                    {createdByName.charAt(0).toUpperCase()}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p className="bd-player-name">{createdByName}</p>
+                    <p className="bd-player-meta">Creó la reserva</p>
                   </div>
                 </div>
+              )}
 
-                {/* Cancel reason */}
-                {booking.status === 'cancelled' && booking.cancelReason && (
-                  <div className="bd-cancel-card">
-                    <p className="bd-cancel-reason-label">Motivo de cancelación</p>
-                    <p className="bd-cancel-reason-text">{booking.cancelReason}</p>
-                  </div>
-                )}
+              {/* Invite placeholder */}
+              <div className="bd-player-invite" aria-hidden="true">
+                <User size={18} color="rgba(0,82,255,0.55)" />
+                <span>Invitar jugador</span>
               </div>
             </div>
 
-            {/* Bento row: Notes + Court */}
-            <div className="bd-bento-grid">
-              <div className="bd-bento-card">
-                <div className="bd-bento-top">
-                  <Note size={22} color="#b7c4ff" weight="duotone" aria-hidden="true" />
-                  <span className="bd-bento-badge">{booking.notes ? 'CON NOTA' : 'SIN NOTA'}</span>
-                </div>
-                <h3 className="bd-bento-title">Notas</h3>
-                <p className="bd-bento-desc">{booking.notes ?? 'Sin observaciones para esta reserva.'}</p>
+            {/* Cancel reason */}
+            {booking.status === 'cancelled' && booking.cancelReason && (
+              <div className="bd-cancel-card">
+                <p className="bd-cancel-reason-label">Motivo de cancelación</p>
+                <p className="bd-cancel-reason-text">{booking.cancelReason}</p>
               </div>
-              <div className="bd-bento-card">
-                <div className="bd-bento-top">
-                  <Buildings size={22} color="#00dbe9" weight="duotone" aria-hidden="true" />
-                  <span className="bd-bento-badge">{booking.court.isIndoor ? 'INDOOR' : 'OUTDOOR'}</span>
-                </div>
-                <h3 className="bd-bento-title">Cancha</h3>
-                <p className="bd-bento-desc">
-                  Superficie {SURFACE[booking.court.surface] ?? booking.court.surface}.{' '}
-                  Precio: {pricePerHour}/hr.
-                </p>
-              </div>
-            </div>
+            )}
           </div>
+        </div>
 
-          {/* ──────── RIGHT ──────── */}
-          <div className="bd-right">
-
-            {/* Financials */}
-            <div className="bd-card">
-              <div style={{
-                position: 'absolute', top: 0, right: 0, padding: '1rem',
-                opacity: .10, pointerEvents: 'none',
-              }} aria-hidden="true">
-                <CurrencyDollar size={72} color="#b7c4ff" />
-              </div>
-              <div className="bd-card-inner">
-                <h3 className="bd-card-title">Financiero</h3>
-                <div className="bd-fin-row">
-                  <span>Cancha ({booking.durationMin} min)</span>
-                  <span className="bd-fin-value">{amount}</span>
-                </div>
-                <div className="bd-fin-divider" />
-                <div className="bd-fin-total-row">
-                  <span className="bd-fin-total-label">Total</span>
-                  <span className="bd-fin-total-amount">{amount}</span>
-                </div>
-                <div className="bd-pay-pill">
-                  <CurrencyDollar size={20} color="#b7c4ff" aria-hidden="true" />
-                  <div>
-                    <p className="bd-pay-method">
-                      {booking.paymentMethod ? PAY_METHOD[booking.paymentMethod] : 'Método no especificado'}
-                    </p>
-                    <p className="bd-pay-status-label" style={{ color: payMeta.color }}>
-                      {payMeta.label}
-                    </p>
-                  </div>
-                </div>
-              </div>
+        {/* ── Bento row: Notes + Court ── */}
+        <div className="bd-bento-grid bd-section-gap">
+          <div className="bd-bento-card">
+            <div className="bd-bento-top">
+              <Note size={22} color="#b7c4ff" weight="duotone" aria-hidden="true" />
+              <span className="bd-bento-badge">{booking.notes ? 'CON NOTA' : 'SIN NOTA'}</span>
             </div>
-
-            {/* Court info */}
-            <div className="bd-info-card">
-              <h3 className="bd-info-card-title">Info de cancha</h3>
-              <div className="bd-info-row">
-                <span className="bd-info-key">Nombre</span>
-                <span className="bd-info-val">{booking.court.name}</span>
-              </div>
-              <div className="bd-info-row">
-                <span className="bd-info-key">Superficie</span>
-                <span className="bd-info-val">{SURFACE[booking.court.surface] ?? booking.court.surface}</span>
-              </div>
-              <div className="bd-info-row">
-                <span className="bd-info-key">Tipo</span>
-                <span className="bd-info-val">{booking.court.isIndoor ? 'Indoor' : 'Outdoor'}</span>
-              </div>
-              <div className="bd-info-row">
-                <span className="bd-info-key">Precio/hr</span>
-                <span className="bd-info-val">{pricePerHour}</span>
-              </div>
-              <div className="bd-info-row">
-                <span className="bd-info-key">ID</span>
-                <span className="bd-info-val" style={{
-                  fontFamily: 'var(--font-geist-sans)',
-                  fontSize: '.75rem', color: 'rgba(195,197,217,0.45)', fontWeight: 500,
-                }}>
-                  {bookingRef}
-                </span>
-              </div>
-            </div>
-
-            {/* Support */}
-            <div className="bd-support-card">
-              <div className="bd-support-icon">
-                <Phone size={18} color="rgba(195,197,217,0.45)" aria-hidden="true" />
-              </div>
-              <p className="bd-support-text">¿Necesitás ayuda con esta reserva?</p>
-              <a href="mailto:soporte@ajpadelclub.com" className="bd-support-link">
-                Contactar Soporte
-              </a>
-            </div>
+            <h3 className="bd-bento-title">Notas</h3>
+            <p className="bd-bento-desc">{booking.notes ?? 'Sin observaciones para esta reserva.'}</p>
           </div>
+          <div className="bd-bento-card">
+            <div className="bd-bento-top">
+              <Buildings size={22} color="#00dbe9" weight="duotone" aria-hidden="true" />
+              <span className="bd-bento-badge">{booking.court.isIndoor ? 'INDOOR' : 'OUTDOOR'}</span>
+            </div>
+            <h3 className="bd-bento-title">Cancha</h3>
+            <p className="bd-bento-desc">
+              Superficie {SURFACE[booking.court.surface] ?? booking.court.surface}.{' '}
+              Precio: {pricePerHour}/hr.
+            </p>
+          </div>
+        </div>
+
+        {/* ── Financial module — 3 cards side by side + timeline ── */}
+        <div className="bd-section-gap">
+          <FinancialModule
+            bookingId={bookingId}
+            amount={Number(booking.amount)}
+            initialPaidAmount={Number(booking.paidAmount ?? booking.amount)}
+            paymentStatus={booking.paymentStatus}
+            paymentMethod={booking.paymentMethod}
+            createdAt={booking.createdAt.toISOString()}
+          />
+        </div>
+
+        {/* ── Support ── */}
+        <div className="bd-support-card" style={{ marginTop: '1.5rem' }}>
+          <div className="bd-support-icon">
+            <Phone size={18} color="rgba(195,197,217,0.45)" aria-hidden="true" />
+          </div>
+          <p className="bd-support-text">¿Necesitás ayuda con esta reserva?</p>
+          <a href="mailto:soporte@ajpadelclub.com" className="bd-support-link">
+            Contactar Soporte
+          </a>
         </div>
       </div>
     </>

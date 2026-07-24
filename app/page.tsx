@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { NavScrollEffect } from '@/components/ui/NavScrollEffect'
+import { MotionReveal } from '@/components/ui/motion/MotionReveal'
 import {
   Lightning, Bell, User, MagnifyingGlass, CalendarBlank, SealCheck,
   CalendarCheck, ChartLineUp, TennisBall, BellRinging, Globe,
@@ -44,7 +45,6 @@ const pfCss = `
   .pf-glass:hover {
     border-color: rgba(0,219,233,0.40);
     box-shadow: 0 0 20px rgba(0,82,255,0.15);
-    transform: translateY(-5px);
   }
   .pf-glass-static { background: rgba(18,33,49,0.4); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(183,196,255,0.10); }
 
@@ -232,9 +232,23 @@ const pfCss = `
   .pf-footer-social a:hover { color: #b7c4ff; }
   .pf-footer-bottom { border-top: 1px solid rgba(67,70,86,0.05); padding: 2rem 0; text-align: center; color: #c3c5d9; opacity: .60; font-size: .875rem; font-family: var(--font-inter),sans-serif; }
 
+  /* ── Hero entrance — CSS-only, no FOUC, no JS dependency ── */
+  @keyframes pf-enter { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  .pf-h1       { animation:pf-enter .65s cubic-bezier(.22,1,.36,1) .10s both; }
+  .pf-hero-sub { animation:pf-enter .60s cubic-bezier(.22,1,.36,1) .22s both; }
+  .pf-ctas     { animation:pf-enter .60s cubic-bezier(.22,1,.36,1) .32s both; }
+  .pf-stats > *:nth-child(1) { animation:pf-enter .50s cubic-bezier(.22,1,.36,1) .46s both; }
+  .pf-stats > *:nth-child(2) { animation:pf-enter .50s cubic-bezier(.22,1,.36,1) .55s both; }
+  .pf-stats > *:nth-child(3) { animation:pf-enter .50s cubic-bezier(.22,1,.36,1) .64s both; }
+  .pf-stats > *:nth-child(4) { animation:pf-enter .50s cubic-bezier(.22,1,.36,1) .73s both; }
+
   /* ── Reduced motion ── */
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition-duration: .01ms !important; }
+    *, *::before, *::after {
+      transition-duration: .01ms !important;
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+    }
   }
 `
 
@@ -340,10 +354,10 @@ export default async function LandingPage() {
 
         {/* ── CÓMO FUNCIONA ── */}
         <section aria-labelledby="pf-how-title" className="pf-section">
-          <div className="pf-section-header">
+          <MotionReveal className="pf-section-header">
             <p className="pf-label">CÓMO FUNCIONA</p>
             <h2 className="pf-h2" id="pf-how-title">Reservá en <em>3 pasos</em></h2>
-          </div>
+          </MotionReveal>
 
           <div className="pf-steps">
             {([
@@ -362,35 +376,35 @@ export default async function LandingPage() {
                 title: '3. Confirmás al instante',
                 desc: 'Recibí tu confirmación inmediata sin esperas. Tu cancha ya está lista para vos.',
               },
-            ] as const).map(({ Icon, title, desc }) => (
-              <div key={title} className="pf-glass" style={{ padding: '2.5rem', borderRadius: '1rem', position: 'relative', overflow: 'hidden' }}>
+            ] as const).map(({ Icon, title, desc }, i) => (
+              <MotionReveal key={title} className="pf-glass" style={{ padding: '2.5rem', borderRadius: '1rem', position: 'relative', overflow: 'hidden' }} delay={i * 0.10}>
                 <div className="pf-step-icon" aria-hidden="true">
                   <Icon size={24} weight="regular" />
                 </div>
                 <h3 className="pf-step-title">{title}</h3>
                 <p className="pf-step-desc">{desc}</p>
-              </div>
+              </MotionReveal>
             ))}
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: '3rem' }}>
+          <MotionReveal style={{ textAlign: 'center', marginTop: '3rem' }} delay={0.12}>
             <a href="/clubes" className="pf-btn-teal">Ver clubes disponibles</a>
-          </div>
+          </MotionReveal>
         </section>
 
         {/* ── PARA ADMINISTRADORES ── */}
         <section aria-labelledby="pf-admin-title" className="pf-features-wrap">
           <div className="pf-container">
-            <div className="pf-section-header">
+            <MotionReveal className="pf-section-header">
               <p className="pf-label">PARA ADMINISTRADORES</p>
               <h2 className="pf-h2" id="pf-admin-title">
                 Control total, <em>cero complicaciones</em>
               </h2>
-            </div>
+            </MotionReveal>
 
             <div className="pf-bento">
               {/* Large card — Calendario */}
-              <div className="pf-glass pf-bento-wide" style={{ padding: '2rem', borderRadius: '1rem' }}>
+              <MotionReveal className="pf-glass pf-bento-wide" style={{ padding: '2rem', borderRadius: '1rem' }} delay={0}>
                 <div className="pf-bento-content">
                   <div className="pf-bento-icon-bg" aria-hidden="true">
                     <CalendarCheck size={100} color="#b7c4ff" />
@@ -398,10 +412,10 @@ export default async function LandingPage() {
                   <h4 className="pf-bento-title">Calendario Inteligente</h4>
                   <p className="pf-bento-desc">Gestión de turnos dinámica con alertas automáticas y bloqueo de canchas.</p>
                 </div>
-              </div>
+              </MotionReveal>
 
               {/* Large card — Métricas */}
-              <div className="pf-glass pf-bento-wide" style={{ padding: '2rem', borderRadius: '1rem' }}>
+              <MotionReveal className="pf-glass pf-bento-wide" style={{ padding: '2rem', borderRadius: '1rem' }} delay={0.10}>
                 <div className="pf-bento-content">
                   <div className="pf-bento-icon-bg" aria-hidden="true">
                     <ChartLineUp size={100} color="#b7c4ff" />
@@ -409,44 +423,44 @@ export default async function LandingPage() {
                   <h4 className="pf-bento-title">Panel de métricas</h4>
                   <p className="pf-bento-desc">Análisis de ocupación y rendimiento financiero en tiempo real.</p>
                 </div>
-              </div>
+              </MotionReveal>
 
               {/* Small cards */}
-              <div className="pf-glass pf-bento-sm" style={{ padding: '2rem', borderRadius: '1rem' }}>
+              <MotionReveal className="pf-glass pf-bento-sm" style={{ padding: '2rem', borderRadius: '1rem' }} delay={0.06}>
                 <div className="pf-bento-content">
                   <TennisBall size={24} color="#00dbe9" aria-hidden="true" style={{ marginBottom: '1rem' }} />
                   <h4 className="pf-bento-title" style={{ fontSize: '1.25rem' }}>Gestión de canchas</h4>
                 </div>
-              </div>
+              </MotionReveal>
 
-              <div className="pf-glass pf-bento-sm" style={{ padding: '2rem', borderRadius: '1rem' }}>
+              <MotionReveal className="pf-glass pf-bento-sm" style={{ padding: '2rem', borderRadius: '1rem' }} delay={0.14}>
                 <div className="pf-bento-content">
                   <BellRinging size={24} color="#00dbe9" aria-hidden="true" style={{ marginBottom: '1rem' }} />
                   <h4 className="pf-bento-title" style={{ fontSize: '1.25rem' }}>Reservas 24/7</h4>
                 </div>
-              </div>
+              </MotionReveal>
 
-              <div className="pf-glass pf-bento-sm pf-bento-highlight" style={{ padding: '2rem', borderRadius: '1rem' }}>
+              <MotionReveal className="pf-glass pf-bento-sm pf-bento-highlight" style={{ padding: '2rem', borderRadius: '1rem' }} delay={0.22}>
                 <div className="pf-bento-content">
                   <Globe size={24} color="#b7c4ff" aria-hidden="true" style={{ marginBottom: '1rem' }} />
                   <h4 className="pf-bento-title" style={{ fontSize: '1.25rem' }}>Página pública</h4>
                 </div>
-              </div>
+              </MotionReveal>
             </div>
           </div>
         </section>
 
         {/* ── PRICING ── */}
         <section id="precios" aria-labelledby="pf-pricing-title" className="pf-section">
-          <div className="pf-section-header">
+          <MotionReveal className="pf-section-header">
             <h2 className="pf-h2" id="pf-pricing-title">
               Sin sorpresas.<br /><em>Sin comisiones.</em>
             </h2>
-          </div>
+          </MotionReveal>
 
           <div className="pf-plans">
             {/* Starter */}
-            <div className="pf-glass pf-plan" aria-label="Plan Starter">
+            <MotionReveal className="pf-glass pf-plan" aria-label="Plan Starter" delay={0}>
               <p className="pf-plan-name">STARTER</p>
               <div className="pf-plan-price">
                 <span className="pf-plan-price-num">$9.900</span>
@@ -468,36 +482,38 @@ export default async function LandingPage() {
               >
                 Empezar gratis 30 días
               </a>
-            </div>
+            </MotionReveal>
 
-            {/* Pro — destacado */}
-            <div className="pf-glass pf-plan pf-plan-featured" aria-label="Plan Pro — recomendado">
-              <span className="pf-plan-badge">RECOMENDADO</span>
-              <p className="pf-plan-name" style={{ color: '#b7c4ff' }}>PRO</p>
-              <div className="pf-plan-price">
-                <span className="pf-plan-price-num">$18.900</span>
-                <span className="pf-plan-price-per">/mes</span>
+            {/* Pro — destacado: variant="fadeIn" evita conflicto con transform:scale(1.05) del CSS */}
+            <MotionReveal variant="fadeIn" delay={0.12}>
+              <div className="pf-glass pf-plan pf-plan-featured" aria-label="Plan Pro — recomendado">
+                <span className="pf-plan-badge">RECOMENDADO</span>
+                <p className="pf-plan-name" style={{ color: '#b7c4ff' }}>PRO</p>
+                <div className="pf-plan-price">
+                  <span className="pf-plan-price-num">$18.900</span>
+                  <span className="pf-plan-price-per">/mes</span>
+                </div>
+                <ul className="pf-plan-features" aria-label="Características del plan Pro">
+                  {['12 canchas', 'Reportes avanzados', 'Pagos integrados', 'Marketing tools'].map(f => (
+                    <li key={f}>
+                      <Check size={14} color="#00dbe9" weight="bold" aria-hidden="true" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href="https://wa.me/5493510000000?text=Hola!%20Quiero%20info%20sobre%20el%20plan%20Pro"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pf-plan-btn pf-plan-btn-solid"
+                >
+                  Empezar gratis 30 días
+                </a>
               </div>
-              <ul className="pf-plan-features" aria-label="Características del plan Pro">
-                {['12 canchas', 'Reportes avanzados', 'Pagos integrados', 'Marketing tools'].map(f => (
-                  <li key={f}>
-                    <Check size={14} color="#00dbe9" weight="bold" aria-hidden="true" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <a
-                href="https://wa.me/5493510000000?text=Hola!%20Quiero%20info%20sobre%20el%20plan%20Pro"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pf-plan-btn pf-plan-btn-solid"
-              >
-                Empezar gratis 30 días
-              </a>
-            </div>
+            </MotionReveal>
 
             {/* Club */}
-            <div className="pf-glass pf-plan" aria-label="Plan Club">
+            <MotionReveal className="pf-glass pf-plan" aria-label="Plan Club" delay={0.24}>
               <p className="pf-plan-name">CLUB</p>
               <div className="pf-plan-price">
                 <span className="pf-plan-price-num">$29.900</span>
@@ -519,13 +535,15 @@ export default async function LandingPage() {
               >
                 Hablar con ventas
               </a>
-            </div>
+            </MotionReveal>
           </div>
         </section>
 
         {/* ── FAQ ── */}
         <section aria-labelledby="pf-faq-title" style={{ padding: '6rem 64px', maxWidth: '48rem', margin: '0 auto', boxSizing: 'border-box' }}>
-          <h2 className="pf-h2" id="pf-faq-title" style={{ textAlign: 'center', marginBottom: '4rem' }}>FAQ</h2>
+          <MotionReveal style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <h2 className="pf-h2" id="pf-faq-title">FAQ</h2>
+          </MotionReveal>
 
           <div className="pf-faq-list">
             {([
@@ -541,16 +559,18 @@ export default async function LandingPage() {
                 q: '¿Qué requisitos necesito para empezar?',
                 a: 'Solo necesitás una conexión a internet y los datos básicos de tu club. El proceso de configuración inicial lleva menos de 15 minutos.',
               },
-            ] as const).map(({ q, a }) => (
-              <details key={q} className="pf-faq-item pf-glass-static" style={{ borderRadius: '.75rem', padding: '1.5rem', border: '1px solid rgba(183,196,255,0.10)' }}>
-                <summary>
-                  {q}
-                  <span className="pf-faq-caret" aria-hidden="true">
-                    <CaretDown size={20} color="#c3c5d9" />
-                  </span>
-                </summary>
-                <p>{a}</p>
-              </details>
+            ] as const).map(({ q, a }, i) => (
+              <MotionReveal key={q} delay={i * 0.09}>
+                <details className="pf-faq-item pf-glass-static" style={{ borderRadius: '.75rem', padding: '1.5rem', border: '1px solid rgba(183,196,255,0.10)' }}>
+                  <summary>
+                    {q}
+                    <span className="pf-faq-caret" aria-hidden="true">
+                      <CaretDown size={20} color="#c3c5d9" />
+                    </span>
+                  </summary>
+                  <p>{a}</p>
+                </details>
+              </MotionReveal>
             ))}
           </div>
         </section>
@@ -559,17 +579,21 @@ export default async function LandingPage() {
         <section aria-labelledby="pf-cta-title" className="pf-cta-section">
           <div className="pf-cta-blur" aria-hidden="true" />
           <div className="pf-cta-inner">
-            <h2 className="pf-final-h2" id="pf-cta-title">
-              ¿Listo para digitalizar <br /> tu club?
-            </h2>
-            <div className="pf-ctas" style={{ justifyContent: 'center' }}>
-              <a href="/clubes" className="pf-btn-primary" style={{ padding: '1.25rem 3rem', fontSize: '1.125rem' }}>
-                Reservar cancha
-              </a>
-              <Link href="/register" className="pf-btn-outline" style={{ padding: '1.25rem 3rem', fontSize: '1.125rem' }}>
-                Registrar mi club
-              </Link>
-            </div>
+            <MotionReveal>
+              <h2 className="pf-final-h2" id="pf-cta-title">
+                ¿Listo para digitalizar <br /> tu club?
+              </h2>
+            </MotionReveal>
+            <MotionReveal delay={0.14}>
+              <div className="pf-ctas" style={{ justifyContent: 'center' }}>
+                <a href="/clubes" className="pf-btn-primary" style={{ padding: '1.25rem 3rem', fontSize: '1.125rem' }}>
+                  Reservar cancha
+                </a>
+                <Link href="/register" className="pf-btn-outline" style={{ padding: '1.25rem 3rem', fontSize: '1.125rem' }}>
+                  Registrar mi club
+                </Link>
+              </div>
+            </MotionReveal>
           </div>
         </section>
 

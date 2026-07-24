@@ -7,6 +7,11 @@ import type { ClubCardData } from './ClubCard'
 
 export const dynamic = 'force-dynamic'
 
+export const metadata = {
+  title: 'Clubes de Pádel',
+  description: 'Explorá los mejores clubes de pádel. Reservá tu cancha en tiempo real, sin llamadas ni esperas.',
+}
+
 const TZ_OFFSET = '-03:00'
 
 const cdCss = `

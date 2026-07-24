@@ -11,6 +11,11 @@ import { PlayerSidebar } from '@/components/features/player/PlayerSidebar'
 
 export const dynamic = 'force-dynamic'
 
+export const metadata = {
+  title: 'Mi Panel',
+  description: 'Panel del jugador: tus reservas, estadísticas y próximos partidos en AJClubPadel.',
+}
+
 function formatMatchDate(startTime: Date) {
   const tz = new Date(startTime.toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }))
   const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }))

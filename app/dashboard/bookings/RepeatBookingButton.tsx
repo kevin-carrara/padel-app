@@ -95,7 +95,12 @@ export default function RepeatBookingButton({
           }}
           onClick={e => { if (e.target === e.currentTarget) handleClose() }}
         >
-          <div className="card anim-up" style={{ maxWidth: '440px', width: '100%', padding: '2rem' }}>
+          <div style={{
+              maxWidth: '440px', width: '100%', padding: '2rem',
+              background: '#FFFFFF', border: '1px solid rgba(52,37,47,0.08)',
+              borderRadius: '1.25rem', animation: 'rb-slide-up 0.22s ease both',
+            }}>
+            <style dangerouslySetInnerHTML={{ __html: '@keyframes rb-slide-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}' }} />
 
             {result ? (
               /* ── Success state ── */
@@ -104,7 +109,7 @@ export default function RepeatBookingButton({
                   <CalendarCheck size={48} weight="duotone" color="#004740" />
                 </div>
                 <h2 style={{
-                  fontFamily: 'var(--font-playfair)', fontSize: '1.4rem', fontWeight: 700,
+                  fontFamily: 'var(--font-montserrat)', fontSize: '1.4rem', fontWeight: 700,
                   color: '#004740', marginBottom: '0.5rem',
                 }}>
                   ¡Reservas creadas!
@@ -121,8 +126,13 @@ export default function RepeatBookingButton({
                 </p>
                 <button
                   onClick={handleClose}
-                  className="btn btn-primary"
-                  style={{ width: '100%' }}
+                  style={{
+                    width: '100%', padding: '0.65rem 1rem',
+                    background: '#004740', color: '#FFFFFF',
+                    border: 'none', borderRadius: '8px',
+                    fontFamily: 'var(--font-montserrat)', fontWeight: 700,
+                    fontSize: '0.85rem', cursor: 'pointer',
+                  }}
                 >
                   Listo
                 </button>
@@ -131,7 +141,7 @@ export default function RepeatBookingButton({
               /* ── Form state ── */
               <>
                 <h2 style={{
-                  fontFamily: 'var(--font-playfair)', fontSize: '1.4rem', fontWeight: 700,
+                  fontFamily: 'var(--font-montserrat)', fontSize: '1.4rem', fontWeight: 700,
                   color: '#34252F', marginBottom: '0.25rem',
                 }}>
                   Fijar reserva semanal

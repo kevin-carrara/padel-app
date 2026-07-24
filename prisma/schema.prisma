@@ -26,6 +26,7 @@ model Club {
   bookings           Booking[]
   courts             Court[]
   profiles           Profile[]
+  bookingExpenses    BookingExpense[]
 
   @@map("clubs")
 }
@@ -107,6 +108,7 @@ model Booking {
   endTime       DateTime
   durationMin   Int
   amount        Decimal        @db.Decimal(10, 2)
+  paidAmount    Decimal?       @db.Decimal(10, 2)
   status        BookingStatus  @default(confirmed)
   paymentStatus PaymentStatus  @default(pending)
   paymentMethod PaymentMethod?
@@ -120,12 +122,31 @@ model Booking {
   court         Court          @relation(fields: [courtId], references: [id])
   createdBy     Profile?       @relation("CreatedByBookings", fields: [createdById], references: [id])
   player        Profile?       @relation("PlayerBookings", fields: [playerId], references: [id])
+  expenses      BookingExpense[]
 
   @@index([clubId, startTime])
   @@index([courtId, startTime])
   @@index([playerId])
   @@index([status])
   @@map("bookings")
+}
+
+model BookingExpense {
+  id             String   @id @default(uuid())
+  bookingId      String
+  clubId         String
+  concepto       String
+  categoria      String
+  cantidad       Int      @default(1)
+  precioUnitario Decimal  @db.Decimal(10, 2)
+  observaciones  String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  booking        Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  club           Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId])
+  @@map("booking_expenses")
 }
 
 enum SubscriptionStatus {
@@ -152,6 +173,7 @@ enum BookingStatus {
 
 enum PaymentStatus {
   pending
+  partial
   paid
   refunded
 }

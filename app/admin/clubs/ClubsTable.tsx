@@ -274,7 +274,7 @@ export default function ClubsTable({ clubs: initialClubs }: Props) {
           { label: 'En trial', value: stats.trial, icon: CalendarDots, color: '#d97706', bg: 'rgba(217,119,6,0.08)' },
           { label: 'Suspendidos', value: stats.suspended, icon: XCircle, color: '#dc2626', bg: 'rgba(220,38,38,0.08)' },
         ].map(({ label, value, icon: Icon, color, bg }) => (
-          <div key={label} className="card" style={{ padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div key={label} style={{ padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1rem', background: '#FFFFFF', border: '1px solid rgba(52,37,47,0.08)', borderRadius: '1rem' }}>
             <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <Icon size={22} weight="duotone" color={color} />
             </div>
@@ -295,8 +295,14 @@ export default function ClubsTable({ clubs: initialClubs }: Props) {
           placeholder="Buscar club..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="input"
-          style={{ maxWidth: '280px', flex: '1', minWidth: '0' }}
+          style={{
+            maxWidth: '280px', flex: '1', minWidth: '0',
+            display: 'block', background: '#FFFFFF',
+            border: '1.5px solid rgba(52,37,47,0.15)', borderRadius: '10px',
+            color: '#34252F', fontFamily: 'var(--font-inter),sans-serif',
+            fontSize: '0.875rem', padding: '0.5rem 0.875rem', outline: 'none',
+            boxSizing: 'border-box' as const,
+          }}
         />
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           {(['all', 'pending', 'active', 'trial', 'suspended', 'inactive'] as const).map(s => (
@@ -318,7 +324,7 @@ export default function ClubsTable({ clubs: initialClubs }: Props) {
       </div>
 
       {/* Table */}
-      <div className="card overflow-hidden overflow-x-auto">
+      <div style={{ background: '#FFFFFF', border: '1px solid rgba(52,37,47,0.08)', borderRadius: '1rem', overflow: 'hidden', overflowX: 'auto' }}>
         {/* Header */}
         <div className="clubs-header" style={{
           display: 'grid',

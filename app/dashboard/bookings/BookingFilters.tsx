@@ -32,7 +32,6 @@ export default function BookingFilters() {
           key={f.value}
           type="button"
           onClick={() => setFilter(f.value)}
-          className="btn btn-sm"
           style={{
             background: 'none',
             border: 'none',

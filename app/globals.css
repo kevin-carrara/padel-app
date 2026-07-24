@@ -108,6 +108,32 @@ html, body {
   --sidebar-ring:             var(--cognac);
 }
 
+/* ═══════════════════════════════════════
+   LUMINOUS VELOCITY — Design Tokens
+   Paleta: Navy / Indigo / Cyan / Action Blue
+═══════════════════════════════════════ */
+:root {
+  --lv-bg:            #051424;
+  --lv-bg-card:       rgba(18,33,49,0.55);
+  --lv-bg-card-deep:  rgba(5,20,36,0.60);
+  --lv-primary:       #b7c4ff;
+  --lv-accent:        #00dbe9;
+  --lv-action:        #0052ff;
+  --lv-action-dark:   #0041cc;
+  --lv-text:          #d4e4fa;
+  --lv-text-muted:    #c3c5d9;
+  --lv-text-dim:      rgba(195,197,217,0.55);
+  --lv-border:        rgba(183,196,255,0.09);
+  --lv-border-md:     rgba(183,196,255,0.15);
+  --lv-border-subtle: rgba(67,70,86,0.10);
+  --lv-glass:         blur(16px);
+  --lv-glass-heavy:   blur(20px);
+  --lv-glow-action:   0 0 20px rgba(0,82,255,0.35);
+  --lv-glow-accent:   0 0 16px rgba(0,219,233,0.12);
+  --lv-mesh-blue:     rgba(0,82,255,0.12);
+  --lv-mesh-cyan:     rgba(0,219,233,0.08);
+}
+
 /* ─── Base ─── */
 @layer base {
   * {
@@ -115,7 +141,7 @@ html, body {
   }
 
   body {
-    background-color: var(--sand);
+    background-color: #051424;
     color: var(--hickory);
     font-family: var(--font-inter), 'Helvetica Neue', sans-serif;
     font-size: 15px;
