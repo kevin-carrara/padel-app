@@ -592,7 +592,7 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
 
         {/* Section header */}
         <div className="cp-section-header">
-          <h3 className="cp-section-title">Gestión de Pistas</h3>
+          <h3 className="cp-section-title">Gestión de Canchas</h3>
           <div className="cp-header-right">
             <div className="cp-view-toggle">
               <button type="button" className="cp-view-btn cp-view-btn-active">GRID</button>
@@ -604,7 +604,7 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
               onClick={() => setShowCreate(v => !v)}
             >
               <Plus size={14} weight="bold" />
-              Añadir Pista
+              Añadir Cancha
             </button>
           </div>
         </div>
@@ -755,7 +755,7 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
             <div className="cp-new-card-icon">
               <Plus size={18} />
             </div>
-            <p className="cp-new-card-label">Nueva Pista</p>
+            <p className="cp-new-card-label">Nueva Cancha</p>
             <p className="cp-new-card-sub">Configurar especificaciones</p>
           </div>
         </div>
@@ -897,7 +897,7 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
               <TennisBall size={20} />
             </div>
             <div>
-              <p className="cp-stat-label">Pistas Totales</p>
+              <p className="cp-stat-label">Canchas Totales</p>
               <p className="cp-stat-value">{totalCourts}</p>
               <p className="cp-stat-sub">canchas registradas</p>
             </div>

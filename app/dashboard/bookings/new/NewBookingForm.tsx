@@ -11,20 +11,24 @@ import {
   CalendarBlank,
   Timer,
   Racquet,
+  Clock,
 } from '@phosphor-icons/react'
 
+// ── Types ─────────────────────────────────────────────────────────────────────
 type CourtOption = {
   id: string
   name: string
   pricePerHour: number
 }
 
+// ── Constants ─────────────────────────────────────────────────────────────────
 const DURATIONS = [
   { label: '60 min', value: 60 },
   { label: '90 min', value: 90 },
-  { label: '2 hs', value: 120 },
+  { label: '2 hs',  value: 120 },
 ]
 
+// ── Helpers (unchanged from original) ────────────────────────────────────────
 function todayStr() {
   return new Date().toISOString().slice(0, 10)
 }
@@ -37,8 +41,6 @@ function formatDateLabel(dateStr: string) {
   const d = new Date(dateStr + 'T12:00:00')
   return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })
 }
-
-// Check if N consecutive slots starting at index are all available
 function isRangeAvailable(slots: TimeSlot[], startIndex: number, durationMin: number): boolean {
   if (slots.length === 0) return false
   const slotMin = slots.length > 1
@@ -58,25 +60,95 @@ function minToTime(min: number) {
   return `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 }
 
+// ── Design tokens ─────────────────────────────────────────────────────────────
+const GLASS: React.CSSProperties = {
+  background: 'rgba(18,33,49,0.55)',
+  backdropFilter: 'blur(16px)',
+  WebkitBackdropFilter: 'blur(16px)',
+  border: '1px solid rgba(183,196,255,0.09)',
+  borderRadius: '1rem',
+  padding: '1.5rem',
+}
+
+const SECTION_HDR: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '0.625rem',
+  fontFamily: 'var(--font-montserrat), sans-serif',
+  fontWeight: 700,
+  fontSize: '0.8125rem',
+  letterSpacing: '0.08em',
+  textTransform: 'uppercase',
+  color: '#c3c5d9',
+  marginBottom: '1.25rem',
+}
+
+const SECTION_BADGE: React.CSSProperties = {
+  width: '28px',
+  height: '28px',
+  background: 'linear-gradient(135deg, #0052ff 0%, #0041cc 100%)',
+  borderRadius: '8px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  boxShadow: '0 0 12px rgba(0,82,255,0.28)',
+}
+
+const INPUT_BASE: React.CSSProperties = {
+  width: '100%',
+  padding: '0.65rem 0.875rem',
+  borderRadius: '8px',
+  border: '1px solid rgba(183,196,255,0.15)',
+  background: 'rgba(5,20,36,0.60)',
+  fontSize: '0.875rem',
+  fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+  color: '#d4e4fa',
+  outline: 'none',
+  boxSizing: 'border-box' as const,
+  transition: 'border-color 0.15s, box-shadow 0.15s',
+  colorScheme: 'dark' as const,
+}
+
+const FIELD_LABEL: React.CSSProperties = {
+  display: 'block',
+  fontFamily: 'var(--font-montserrat), sans-serif',
+  fontWeight: 700,
+  fontSize: '0.65rem',
+  letterSpacing: '0.12em',
+  textTransform: 'uppercase',
+  color: 'rgba(195,197,217,0.55)',
+  marginBottom: '0.5rem',
+}
+
+function onFocusInput(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  e.currentTarget.style.borderColor = 'rgba(0,219,233,0.45)'
+  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(0,219,233,0.09)'
+}
+function onBlurInput(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  e.currentTarget.style.borderColor = 'rgba(183,196,255,0.15)'
+  e.currentTarget.style.boxShadow = 'none'
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
 export default function NewBookingForm({ courts }: { courts: CourtOption[] }) {
   const router = useRouter()
 
-  const [courtId, setCourtId] = useState(courts[0]?.id ?? '')
-  const [date, setDate] = useState(todayStr())
-  const [durationMin, setDurationMin] = useState(60)
+  // ── State (identical to original) ──
+  const [courtId,      setCourtId]      = useState(courts[0]?.id ?? '')
+  const [date,         setDate]         = useState(todayStr())
+  const [durationMin,  setDurationMin]  = useState(60)
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null)
-  const [playerName, setPlayerName] = useState('')
-  const [playerPhone, setPlayerPhone] = useState('')
-  const [notes, setNotes] = useState('')
-
-  const [slots, setSlots] = useState<TimeSlot[]>([])
+  const [playerName,   setPlayerName]   = useState('')
+  const [playerPhone,  setPlayerPhone]  = useState('')
+  const [notes,        setNotes]        = useState('')
+  const [slots,        setSlots]        = useState<TimeSlot[]>([])
   const [slotsLoading, setSlotsLoading] = useState(false)
-
-  const [submitting, setSubmitting] = useState(false)
+  const [submitting,   setSubmitting]   = useState(false)
 
   const selectedCourt = courts.find(c => c.id === courtId)
 
-  // Load availability whenever court or date changes
+  // ── Availability fetch (unchanged) ──
   const loadSlots = useCallback(async (cId: string, d: string) => {
     if (!cId || !d) return
     setSlotsLoading(true)
@@ -92,27 +164,24 @@ export default function NewBookingForm({ courts }: { courts: CourtOption[] }) {
     }
   }, [])
 
-  useEffect(() => {
-    loadSlots(courtId, date)
-  }, [courtId, date, loadSlots])
+  useEffect(() => { loadSlots(courtId, date) }, [courtId, date, loadSlots])
+  useEffect(() => { setSelectedSlot(null) },    [durationMin])
 
-  // Reset slot selection when duration changes
-  useEffect(() => {
-    setSelectedSlot(null)
-  }, [durationMin])
-
+  // ── Derived values ──
   const selectedSlotIndex = slots.findIndex(s => s.start === selectedSlot)
-  const slotMin = slots.length > 1 ? timeToMin(slots[1].start) - timeToMin(slots[0].start) : 60
-  const endTime = selectedSlot ? minToTime(timeToMin(selectedSlot) + durationMin) : null
+  const slotMin  = slots.length > 1 ? timeToMin(slots[1].start) - timeToMin(slots[0].start) : 60
+  const endTime  = selectedSlot ? minToTime(timeToMin(selectedSlot) + durationMin) : null
   const totalPrice = selectedCourt ? selectedCourt.pricePerHour * (durationMin / 60) : 0
+  const canSubmit  = !submitting && !!selectedSlot && !!playerName.trim()
 
+  // ── Submit (unchanged) ──
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!courtId || !selectedSlot || !playerName.trim()) return
     setSubmitting(true)
 
     const start = new Date(`${date}T${selectedSlot}:00`)
-    const end = new Date(`${date}T${endTime}:00`)
+    const end   = new Date(`${date}T${endTime}:00`)
 
     const res = await fetch('/api/bookings', {
       method: 'POST',
@@ -139,18 +208,27 @@ export default function NewBookingForm({ courts }: { courts: CourtOption[] }) {
     router.refresh()
   }
 
+  // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <form
+      onSubmit={handleSubmit}
+      style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
+    >
 
-      {/* ── STEP 1: Court selector ── */}
-      <div className="card p-5">
-        <p className="label" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ background: '#004740', borderRadius: '8px', width: '26px', height: '26px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      {/* ── 1. Cancha ── */}
+      <div style={GLASS}>
+        <div style={SECTION_HDR}>
+          <span style={SECTION_BADGE} aria-hidden="true">
             <CourtBasketball size={14} color="#fff" weight="fill" />
           </span>
           Elegí la cancha
-        </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '0.75rem' }}>
+        </div>
+
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))',
+          gap: '0.625rem',
+        }}>
           {courts.map(c => {
             const active = courtId === c.id
             return (
@@ -158,18 +236,40 @@ export default function NewBookingForm({ courts }: { courts: CourtOption[] }) {
                 key={c.id}
                 type="button"
                 onClick={() => setCourtId(c.id)}
+                aria-pressed={active}
                 style={{
                   padding: '0.875rem 1rem',
                   borderRadius: '10px',
-                  border: active ? '2px solid #004740' : '2px solid rgba(52,37,47,0.12)',
-                  background: active ? '#004740' : '#fff',
+                  border: active
+                    ? '1.5px solid rgba(0,219,233,0.55)'
+                    : '1px solid rgba(183,196,255,0.10)',
+                  background: active
+                    ? 'rgba(0,219,233,0.07)'
+                    : 'rgba(5,20,36,0.45)',
                   cursor: 'pointer',
                   textAlign: 'left',
-                  transition: 'all 0.15s',
+                  transition: 'border-color 0.15s, background 0.15s, box-shadow 0.15s',
+                  boxShadow: active ? '0 0 16px rgba(0,219,233,0.12)' : 'none',
+                  outline: 'none',
                 }}
+                onFocus={e => { if (!active) e.currentTarget.style.borderColor = 'rgba(0,219,233,0.30)' }}
+                onBlur={e => { if (!active) e.currentTarget.style.borderColor = 'rgba(183,196,255,0.10)' }}
               >
-                <p style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 700, fontSize: '0.9rem', color: active ? '#fff' : '#34252F', marginBottom: '0.2rem' }}>{c.name}</p>
-                <p style={{ fontFamily: 'var(--font-inter)', fontSize: '0.75rem', color: active ? 'rgba(255,255,255,0.65)' : 'rgba(52,37,47,0.45)' }}>
+                <p style={{
+                  fontFamily: 'var(--font-montserrat), sans-serif',
+                  fontWeight: 700, fontSize: '0.875rem',
+                  color: active ? '#00dbe9' : '#d4e4fa',
+                  marginBottom: '0.25rem',
+                  transition: 'color 0.15s',
+                }}>
+                  {c.name}
+                </p>
+                <p style={{
+                  fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+                  fontSize: '0.75rem',
+                  color: active ? 'rgba(0,219,233,0.65)' : 'rgba(195,197,217,0.40)',
+                  transition: 'color 0.15s',
+                }}>
                   ${c.pricePerHour.toLocaleString('es-AR')}/h
                 </p>
               </button>
@@ -178,156 +278,219 @@ export default function NewBookingForm({ courts }: { courts: CourtOption[] }) {
         </div>
       </div>
 
-      {/* ── STEP 2: Date + Duration + Slots ── */}
-      <div className="card p-5">
-        <p className="label" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ background: '#004740', borderRadius: '8px', width: '26px', height: '26px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      {/* ── 2. Fecha y horario ── */}
+      <div style={GLASS}>
+        <div style={SECTION_HDR}>
+          <span style={SECTION_BADGE} aria-hidden="true">
             <CalendarDots size={14} color="#fff" weight="fill" />
           </span>
           Fecha y horario
-        </p>
+        </div>
 
-        {/* Date + duration row */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.25rem', alignItems: 'flex-end' }}>
-          <div className="form-group" style={{ margin: 0, flex: '1 1 180px' }}>
-            <label className="label" style={{ marginBottom: '0.4rem' }}>Fecha</label>
+        {/* Date + quick chips + duration chips */}
+        <div style={{
+          display: 'flex', flexWrap: 'wrap', gap: '0.75rem',
+          marginBottom: '1.25rem', alignItems: 'flex-end',
+        }}>
+          {/* Date input */}
+          <div style={{ flex: '1 1 160px' }}>
+            <label htmlFor="nb-date" style={FIELD_LABEL}>Fecha</label>
             <input
+              id="nb-date"
               type="date"
-              className="input"
               value={date}
               min={todayStr()}
               onChange={e => setDate(e.target.value)}
-              style={{ fontFamily: 'var(--font-inter)' }}
+              style={INPUT_BASE}
+              onFocus={onFocusInput}
+              onBlur={onBlurInput}
             />
           </div>
-          <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', paddingBottom: '2px' }}>
-            {[{ label: 'Hoy', val: todayStr() }, { label: 'Mañana', val: tomorrowStr() }].map(({ label, val }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setDate(val)}
-                style={{
-                  padding: '0.45rem 0.875rem',
-                  borderRadius: '99px',
-                  border: date === val ? '1.5px solid #004740' : '1.5px solid rgba(52,37,47,0.15)',
-                  background: date === val ? '#004740' : 'transparent',
-                  color: date === val ? '#fff' : 'rgba(52,37,47,0.55)',
-                  fontFamily: 'var(--font-inter)',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
-              >{label}</button>
-            ))}
+
+          {/* Quick date chips */}
+          <div style={{ display: 'flex', gap: '0.4rem', paddingBottom: '2px' }}>
+            {[{ label: 'Hoy', val: todayStr() }, { label: 'Mañana', val: tomorrowStr() }].map(({ label, val }) => {
+              const active = date === val
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setDate(val)}
+                  aria-pressed={active}
+                  style={{
+                    padding: '0.45rem 0.875rem', borderRadius: '99px',
+                    border: active ? '1.5px solid #0052ff' : '1px solid rgba(183,196,255,0.15)',
+                    background: active ? '#0052ff' : 'rgba(5,20,36,0.40)',
+                    color: active ? '#fff' : 'rgba(195,197,217,0.55)',
+                    fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+                    fontSize: '0.8rem', fontWeight: 600,
+                    cursor: 'pointer', whiteSpace: 'nowrap',
+                    transition: 'all 0.15s',
+                    boxShadow: active ? '0 0 10px rgba(0,82,255,0.28)' : 'none',
+                    outline: 'none',
+                  }}
+                >
+                  {label}
+                </button>
+              )
+            })}
           </div>
-          <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', paddingBottom: '2px' }}>
-            {DURATIONS.map(({ label, value }) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setDurationMin(value)}
-                style={{
-                  padding: '0.45rem 0.875rem',
-                  borderRadius: '99px',
-                  border: durationMin === value ? '1.5px solid #AE552D' : '1.5px solid rgba(52,37,47,0.15)',
-                  background: durationMin === value ? '#AE552D' : 'transparent',
-                  color: durationMin === value ? '#fff' : 'rgba(52,37,47,0.55)',
-                  fontFamily: 'var(--font-inter)',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >{label}</button>
-            ))}
+
+          {/* Duration chips */}
+          <div style={{ display: 'flex', gap: '0.4rem', paddingBottom: '2px' }}>
+            {DURATIONS.map(({ label, value }) => {
+              const active = durationMin === value
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setDurationMin(value)}
+                  aria-pressed={active}
+                  style={{
+                    padding: '0.45rem 0.875rem', borderRadius: '99px',
+                    border: active ? '1.5px solid #0052ff' : '1px solid rgba(183,196,255,0.15)',
+                    background: active ? '#0052ff' : 'rgba(5,20,36,0.40)',
+                    color: active ? '#fff' : 'rgba(195,197,217,0.55)',
+                    fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+                    fontSize: '0.8rem', fontWeight: 600,
+                    cursor: 'pointer',
+                    transition: 'all 0.15s',
+                    boxShadow: active ? '0 0 10px rgba(0,82,255,0.28)' : 'none',
+                    outline: 'none',
+                  }}
+                >
+                  {label}
+                </button>
+              )
+            })}
           </div>
         </div>
 
-        {/* Slots grid */}
+        {/* Slot states */}
         {slotsLoading ? (
-          <div style={{ padding: '2rem 0', textAlign: 'center' }}>
-            <div style={{ display: 'inline-block', width: '28px', height: '28px', border: '3px solid rgba(0,71,64,0.15)', borderTopColor: '#004740', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
-            <p style={{ fontFamily: 'var(--font-inter)', fontSize: '0.8rem', color: 'rgba(52,37,47,0.4)', marginTop: '0.5rem' }}>Cargando disponibilidad…</p>
-          </div>
-        ) : slots.length === 0 ? (
-          <div style={{ padding: '1.5rem', background: 'rgba(52,37,47,0.04)', borderRadius: '10px', textAlign: 'center' }}>
-            <p style={{ fontFamily: 'var(--font-inter)', fontSize: '0.875rem', color: 'rgba(52,37,47,0.4)' }}>
-              Sin horarios disponibles para {formatDateLabel(date)}.
+          <div style={{ padding: '2.5rem 0', textAlign: 'center' }}>
+            <div style={{
+              display: 'inline-block', width: '28px', height: '28px',
+              border: '3px solid rgba(183,196,255,0.09)',
+              borderTopColor: '#00dbe9',
+              borderRadius: '50%',
+              animation: 'nb-spin 0.7s linear infinite',
+            }} />
+            <p style={{
+              fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+              fontSize: '0.8rem', color: 'rgba(195,197,217,0.35)', marginTop: '0.75rem',
+            }}>
+              Cargando disponibilidad…
             </p>
           </div>
+
+        ) : slots.length === 0 ? (
+          <div style={{
+            padding: '2rem 1.5rem',
+            background: 'rgba(5,20,36,0.40)',
+            border: '1px solid rgba(183,196,255,0.07)',
+            borderRadius: '10px', textAlign: 'center',
+          }}>
+            <Clock
+              size={28}
+              color="rgba(195,197,217,0.20)"
+              weight="light"
+              style={{ display: 'block', margin: '0 auto 0.75rem' }}
+            />
+            <p style={{
+              fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+              fontSize: '0.875rem', color: 'rgba(195,197,217,0.40)', marginBottom: '0.25rem',
+            }}>
+              Sin horarios disponibles para{' '}
+              <strong style={{ color: 'rgba(195,197,217,0.60)' }}>{formatDateLabel(date)}</strong>.
+            </p>
+            <p style={{
+              fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+              fontSize: '0.8rem', color: 'rgba(195,197,217,0.28)',
+            }}>
+              Probá con otra fecha o duración.
+            </p>
+          </div>
+
         ) : (
           <>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            {/* Slot grid */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
               {slots.map((slot, i) => {
-                const canBook = isRangeAvailable(slots, i, durationMin)
+                const canBook   = isRangeAvailable(slots, i, durationMin)
                 const isSelected = selectedSlot === slot.start
-                const wouldCover = selectedSlot !== null &&
-                  i > selectedSlotIndex &&
-                  i < selectedSlotIndex + Math.ceil(durationMin / slotMin)
+                const wouldCover = selectedSlot !== null
+                  && i > selectedSlotIndex
+                  && i < selectedSlotIndex + Math.ceil(durationMin / slotMin)
 
-                let bg = '#fff'
-                let borderColor = 'rgba(52,37,47,0.12)'
-                let textColor = '#34252F'
-                let cursor = 'pointer'
+                // Determine visual state
+                let bg         = 'rgba(5,20,36,0.55)'
+                let borderClr  = 'rgba(183,196,255,0.15)'
+                let textClr    = '#c3c5d9'
+                let cursor     = 'pointer'
+                let shadow     = 'none'
+                let lineThru   = 'none'
 
                 if (!slot.available) {
-                  bg = 'rgba(52,37,47,0.05)'
-                  borderColor = 'transparent'
-                  textColor = 'rgba(52,37,47,0.25)'
-                  cursor = 'not-allowed'
+                  bg = 'rgba(183,196,255,0.03)'; borderClr = 'transparent'
+                  textClr = 'rgba(195,197,217,0.18)'; cursor = 'default'; lineThru = 'line-through'
                 } else if (isSelected) {
-                  bg = '#004740'
-                  borderColor = '#004740'
-                  textColor = '#fff'
+                  bg = '#0052ff'; borderClr = '#0052ff'; textClr = '#fff'
+                  shadow = '0 0 14px rgba(0,82,255,0.40)'
                 } else if (wouldCover) {
-                  bg = 'rgba(0,71,64,0.08)'
-                  borderColor = 'rgba(0,71,64,0.3)'
-                  textColor = '#004740'
+                  bg = 'rgba(0,82,255,0.12)'; borderClr = 'rgba(0,82,255,0.35)'; textClr = '#b7c4ff'
                 } else if (!canBook) {
-                  bg = 'rgba(52,37,47,0.05)'
-                  borderColor = 'transparent'
-                  textColor = 'rgba(52,37,47,0.25)'
-                  cursor = 'not-allowed'
+                  bg = 'rgba(183,196,255,0.03)'; borderClr = 'transparent'
+                  textClr = 'rgba(195,197,217,0.18)'; cursor = 'default'
                 }
 
                 return (
                   <button
                     key={slot.start}
                     type="button"
-                    disabled={!canBook}
-                    onClick={() => setSelectedSlot(isSelected ? null : slot.start)}
-                    title={!slot.available ? 'Ocupado' : !canBook ? `No hay ${durationMin} min disponibles desde aquí` : ''}
+                    disabled={!canBook && !slot.available}
+                    onClick={() => canBook && setSelectedSlot(isSelected ? null : slot.start)}
+                    title={
+                      !slot.available ? 'Ocupado'
+                      : !canBook ? `No hay ${durationMin} min disponibles desde aquí`
+                      : ''
+                    }
+                    aria-pressed={isSelected}
                     style={{
-                      padding: '0.45rem 0.75rem',
-                      borderRadius: '8px',
-                      border: `1.5px solid ${borderColor}`,
-                      background: bg,
-                      color: textColor,
-                      fontFamily: 'var(--font-montserrat)',
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      cursor,
-                      transition: 'all 0.12s',
-                      position: 'relative',
-                      minWidth: '70px',
+                      padding: '0.45rem 0.7rem', borderRadius: '7px',
+                      border: `1.5px solid ${borderClr}`,
+                      background: bg, color: textClr,
+                      fontFamily: 'var(--font-montserrat), sans-serif',
+                      fontWeight: 600, fontSize: '0.775rem',
+                      cursor, minWidth: '68px', textAlign: 'center',
+                      transition: 'all 0.12s', boxShadow: shadow,
+                      outline: 'none', textDecoration: lineThru,
                     }}
                   >
                     {slot.start}
-                    {!slot.available && (
-                      <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', color: 'rgba(52,37,47,0.3)', paddingTop: '14px' }}>●</span>
-                    )}
                   </button>
                 )
               })}
             </div>
-            <div style={{ marginTop: '0.75rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+
+            {/* Legend */}
+            <div style={{ marginTop: '0.875rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               {[
-                { bg: '#004740', label: 'Seleccionado' },
-                { bg: '#fff', border: 'rgba(52,37,47,0.12)', label: 'Disponible' },
-                { bg: 'rgba(52,37,47,0.05)', label: 'Ocupado' },
+                { bg: '#0052ff',                  border: 'none',                        label: 'Seleccionado' },
+                { bg: 'rgba(5,20,36,0.55)',        border: 'rgba(183,196,255,0.15)',      label: 'Disponible'   },
+                { bg: 'rgba(183,196,255,0.03)',    border: 'transparent',                 label: 'Ocupado'      },
               ].map(({ bg, border, label }) => (
-                <span key={label} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontFamily: 'var(--font-inter)', fontSize: '0.72rem', color: 'rgba(52,37,47,0.45)' }}>
-                  <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: bg, border: border ? `1.5px solid ${border}` : 'none', flexShrink: 0 }} />
+                <span key={label} style={{
+                  display: 'flex', alignItems: 'center', gap: '0.4rem',
+                  fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+                  fontSize: '0.70rem', color: 'rgba(195,197,217,0.35)',
+                }}>
+                  <span style={{
+                    width: '10px', height: '10px', borderRadius: '3px',
+                    background: bg,
+                    border: border !== 'none' ? `1.5px solid ${border}` : 'none',
+                    flexShrink: 0,
+                  }} />
                   {label}
                 </span>
               ))}
@@ -336,84 +499,148 @@ export default function NewBookingForm({ courts }: { courts: CourtOption[] }) {
         )}
       </div>
 
-      {/* ── STEP 3: Player info + summary ── */}
-      <div className="card p-5">
-        <p className="label" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ background: '#004740', borderRadius: '8px', width: '26px', height: '26px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      {/* ── 3. Datos del jugador ── */}
+      <div style={GLASS}>
+        <div style={SECTION_HDR}>
+          <span style={SECTION_BADGE} aria-hidden="true">
             <User size={14} color="#fff" weight="fill" />
           </span>
           Datos del jugador
-        </p>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div className="form-group" style={{ margin: 0 }}>
-            <label className="label">Nombre *</label>
+        {/* Name + Phone */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gap: '0.75rem', marginBottom: '0.75rem',
+        }}>
+          <div>
+            <label htmlFor="nb-player-name" style={FIELD_LABEL}>Nombre *</label>
             <input
+              id="nb-player-name"
               type="text"
-              className="input"
               required
               minLength={2}
               placeholder="Carlos García"
               value={playerName}
               onChange={e => setPlayerName(e.target.value)}
+              style={INPUT_BASE}
+              onFocus={onFocusInput}
+              onBlur={onBlurInput}
+              autoComplete="name"
             />
           </div>
-          <div className="form-group" style={{ margin: 0 }}>
-            <label className="label">Teléfono</label>
+          <div>
+            <label htmlFor="nb-player-phone" style={FIELD_LABEL}>Teléfono</label>
             <input
+              id="nb-player-phone"
               type="tel"
-              className="input"
               placeholder="351 000 0000"
               value={playerPhone}
               onChange={e => setPlayerPhone(e.target.value)}
+              style={INPUT_BASE}
+              onFocus={onFocusInput}
+              onBlur={onBlurInput}
+              autoComplete="tel"
             />
           </div>
         </div>
 
-        <div className="form-group" style={{ margin: '0 0 1.25rem' }}>
-          <label className="label">Notas</label>
+        {/* Notes */}
+        <div style={{ marginBottom: '1.25rem' }}>
+          <label htmlFor="nb-notes" style={FIELD_LABEL}>Notas</label>
           <textarea
-            className="input"
-            style={{ minHeight: '72px', resize: 'none' }}
+            id="nb-notes"
             placeholder="Info adicional…"
             value={notes}
             onChange={e => setNotes(e.target.value)}
+            style={{ ...INPUT_BASE, minHeight: '72px', resize: 'none', lineHeight: 1.5 }}
+            onFocus={onFocusInput}
+            onBlur={onBlurInput}
           />
         </div>
 
-        {/* Summary strip */}
+        {/* Summary strip — visible only when a slot is selected */}
         {selectedSlot && (
-          <div style={{ background: 'rgba(0,71,64,0.06)', border: '1px solid rgba(0,71,64,0.15)', borderRadius: '10px', padding: '0.875rem 1rem', display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1.5rem', marginBottom: '1.25rem', alignItems: 'center' }}>
-            <span style={{ fontFamily: 'var(--font-inter)', fontSize: '0.8rem', color: 'rgba(52,37,47,0.55)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <CalendarBlank size={14} color="#004740" weight="fill" />
-              <strong style={{ color: '#34252F' }}>{formatDateLabel(date)}</strong>
+          <div style={{
+            background: 'rgba(0,82,255,0.07)',
+            border: '1px solid rgba(0,82,255,0.20)',
+            borderRadius: '10px',
+            padding: '0.875rem 1rem',
+            marginBottom: '1.25rem',
+            display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1.5rem', alignItems: 'center',
+          }}>
+            <span style={{
+              display: 'flex', alignItems: 'center', gap: '0.35rem',
+              fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+              fontSize: '0.8rem',
+            }}>
+              <CalendarBlank size={14} color="#00dbe9" weight="fill" />
+              <strong style={{ color: '#d4e4fa', fontWeight: 600 }}>{formatDateLabel(date)}</strong>
             </span>
-            <span style={{ fontFamily: 'var(--font-inter)', fontSize: '0.8rem', color: 'rgba(52,37,47,0.55)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <Timer size={14} color="#004740" weight="fill" />
-              <strong style={{ color: '#34252F' }}>{selectedSlot} → {endTime}</strong>
-              <span style={{ color: 'rgba(52,37,47,0.4)' }}>({durationMin} min)</span>
+            <span style={{
+              display: 'flex', alignItems: 'center', gap: '0.35rem',
+              fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+              fontSize: '0.8rem',
+            }}>
+              <Timer size={14} color="#00dbe9" weight="fill" />
+              <strong style={{ color: '#d4e4fa', fontWeight: 600 }}>{selectedSlot} → {endTime}</strong>
+              <span style={{ color: 'rgba(195,197,217,0.38)' }}>({durationMin} min)</span>
             </span>
-            <span style={{ fontFamily: 'var(--font-inter)', fontSize: '0.8rem', color: 'rgba(52,37,47,0.55)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <Racquet size={14} color="#004740" weight="fill" />
-              <strong style={{ color: '#34252F' }}>{selectedCourt?.name}</strong>
+            <span style={{
+              display: 'flex', alignItems: 'center', gap: '0.35rem',
+              fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+              fontSize: '0.8rem',
+            }}>
+              <Racquet size={14} color="#00dbe9" weight="fill" />
+              <strong style={{ color: '#d4e4fa', fontWeight: 600 }}>{selectedCourt?.name}</strong>
             </span>
-            <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '1.05rem', color: '#004740' }}>
+            <span style={{
+              marginLeft: 'auto',
+              fontFamily: 'var(--font-montserrat), sans-serif',
+              fontWeight: 800, fontSize: '1.05rem', color: '#00dbe9',
+            }}>
               ${totalPrice.toLocaleString('es-AR')}
             </span>
           </div>
         )}
 
+        {/* CTA */}
         <button
           type="submit"
-          disabled={submitting || !selectedSlot || !playerName.trim()}
-          className="btn btn-primary btn-lg"
-          style={{ opacity: (!selectedSlot || !playerName.trim()) ? 0.5 : 1 }}
+          disabled={!canSubmit}
+          style={{
+            width: '100%', padding: '0.875rem', borderRadius: '10px',
+            background: canSubmit ? '#0052ff' : 'rgba(0,82,255,0.22)',
+            color: canSubmit ? '#fff' : 'rgba(255,255,255,0.30)',
+            fontFamily: 'var(--font-montserrat), sans-serif',
+            fontWeight: 700, fontSize: '0.9375rem', letterSpacing: '0.03em',
+            border: 'none',
+            cursor: canSubmit ? 'pointer' : 'not-allowed',
+            transition: 'background 0.15s, box-shadow 0.15s',
+            boxShadow: canSubmit ? '0 0 20px rgba(0,82,255,0.28)' : 'none',
+            outline: 'none',
+          }}
+          onMouseEnter={e => { if (canSubmit) e.currentTarget.style.background = 'rgba(0,82,255,0.85)' }}
+          onMouseLeave={e => { if (canSubmit) e.currentTarget.style.background = '#0052ff' }}
+          onFocus={e => {
+            if (canSubmit) {
+              e.currentTarget.style.outline = '2px solid #00dbe9'
+              e.currentTarget.style.outlineOffset = '2px'
+            }
+          }}
+          onBlur={e => { e.currentTarget.style.outline = 'none' }}
         >
-          {submitting ? 'Guardando…' : selectedSlot ? `Confirmar reserva · $${totalPrice.toLocaleString('es-AR')}` : 'Elegí un horario para continuar'}
+          {submitting
+            ? 'Guardando…'
+            : selectedSlot
+              ? `Confirmar reserva · $${totalPrice.toLocaleString('es-AR')}`
+              : 'Elegí un horario para continuar'
+          }
         </button>
       </div>
 
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <style>{`@keyframes nb-spin { to { transform: rotate(360deg); } }`}</style>
     </form>
   )
 }

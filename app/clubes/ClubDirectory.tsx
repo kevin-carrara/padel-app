@@ -32,13 +32,13 @@ export function ClubDirectory({ clubs, isPlayer }: Props) {
               lineHeight: 1.1, letterSpacing: '-.02em',
               color: '#b7c4ff', marginBottom: '1rem',
             }}>
-              Find Your Court.
+              Encontrá tu cancha.
             </h1>
             <p style={{
               fontFamily: 'var(--font-inter),sans-serif',
               fontSize: '1.125rem', lineHeight: 1.6, color: '#c3c5d9',
             }}>
-              Explore premium padel facilities engineered for peak performance and community spirit.{' '}
+              Explorá instalaciones premium de pádel diseñadas para el alto rendimiento y la comunidad.{' '}
               <span style={{ color: 'rgba(195,197,217,0.60)' }}>
                 ({clubs.length} club{clubs.length !== 1 ? 's' : ''})
               </span>
@@ -61,7 +61,7 @@ export function ClubDirectory({ clubs, isPlayer }: Props) {
                 type="search"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder="Club name, city, or zip..."
+                placeholder="Nombre de club, ciudad o barrio..."
                 aria-label="Buscar clubes"
                 style={{
                   background: 'transparent', border: 'none', outline: 'none',
@@ -85,7 +85,7 @@ export function ClubDirectory({ clubs, isPlayer }: Props) {
               onMouseLeave={e => (e.currentTarget.style.filter = 'brightness(1)')}
               aria-label="Explorar clubes"
             >
-              <span>EXPLORE</span>
+              <span>EXPLORAR</span>
             </button>
           </div>
         </div>
@@ -101,10 +101,10 @@ export function ClubDirectory({ clubs, isPlayer }: Props) {
           }}>
             <MapPin size={40} color="#c3c5d9" style={{ margin: '0 auto 1rem' }} aria-hidden="true" />
             <p style={{ fontFamily: 'var(--font-montserrat),sans-serif', fontSize: '1.25rem', fontWeight: 600, color: '#d4e4fa', marginBottom: '.5rem' }}>
-              No results for &ldquo;{query}&rdquo;
+              Sin resultados para &ldquo;{query}&rdquo;
             </p>
             <p style={{ fontFamily: 'var(--font-inter),sans-serif', color: '#c3c5d9' }}>
-              Try a different name or location.
+              Probá con otro nombre o ubicación.
             </p>
           </div>
         ) : (
@@ -128,13 +128,13 @@ export function ClubDirectory({ clubs, isPlayer }: Props) {
                 fontSize: '1.5rem', fontWeight: 600, lineHeight: 1.3,
                 color: '#d4e4fa', textAlign: 'center', marginBottom: '.5rem',
               }}>
-                Can&apos;t find your club?
+                ¿No encontrás tu club?
               </p>
               <p style={{
                 fontFamily: 'var(--font-inter),sans-serif',
                 fontSize: '1rem', color: '#c3c5d9', textAlign: 'center', marginBottom: '2rem',
               }}>
-                Suggest a new location to our network.
+                Sugerí una nueva ubicación a nuestra red.
               </p>
               <button
                 style={{
@@ -154,7 +154,7 @@ export function ClubDirectory({ clubs, isPlayer }: Props) {
                   e.currentTarget.style.color = '#b7c4ff'
                 }}
               >
-                SUGGEST LOCATION
+                SUGERIR UBICACIÓN
               </button>
             </div>
           </div>

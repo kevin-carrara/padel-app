@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/db/prisma'
 import { getAvailableSlots } from '@/lib/booking/availability'
@@ -341,7 +341,7 @@ export default async function PublicBookPage({
           <div className="pb-mnav-fab" aria-hidden="true">+</div>
           <div className="pb-mnav-item pb-mnav-active">
             <span className="pb-mnav-icon">📅</span>
-            <span className="pb-mnav-label">Mis Pistas</span>
+            <span className="pb-mnav-label">Mis Canchas</span>
           </div>
           <div className="pb-mnav-item pb-mnav-inactive">
             <span className="pb-mnav-icon">👤</span>

@@ -103,12 +103,12 @@ const psCss = `
 
 // ── Nav items ────────────────────────────────────────────────────────────────
 const NAV_ITEMS = [
-  { label: 'Dashboard',  href: '/jugador',           Icon: SquaresFour,    disabled: false },
-  { label: 'Clubs',      href: '/clubes',             Icon: Buildings,      disabled: false },
-  { label: 'Bookings',   href: '/jugador/reservas',   Icon: CalendarBlank,  disabled: false },
-  { label: 'Leagues',    href: '#',                   Icon: Users,          disabled: true  },
-  { label: 'Financials', href: '#',                   Icon: CurrencyDollar, disabled: true  },
-  { label: 'Settings',   href: '/profile',            Icon: Gear,           disabled: false },
+  { label: 'Panel',         href: '/jugador',           Icon: SquaresFour,    disabled: false },
+  { label: 'Clubes',        href: '/clubes',             Icon: Buildings,      disabled: false },
+  { label: 'Reservas',      href: '/jugador/reservas',   Icon: CalendarBlank,  disabled: false },
+  { label: 'Ligas',         href: '#',                   Icon: Users,          disabled: true  },
+  { label: 'Finanzas',      href: '#',                   Icon: CurrencyDollar, disabled: true  },
+  { label: 'Configuración', href: '/profile',            Icon: Gear,           disabled: false },
 ] as const
 
 function isActive(href: string, activePath: string): boolean {
@@ -137,7 +137,7 @@ export function PlayerSidebar({ activePath, displayName, initials, avatarUrl }: 
         {/* Brand */}
         <div>
           <Link href="/jugador" className="ps-brand">Ajpadelclub</Link>
-          <p className="ps-sublabel">Player Terminal</p>
+          <p className="ps-sublabel">Terminal del Jugador</p>
         </div>
 
         {/* Nav items */}

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
+import { NavScrollEffect } from '@/components/ui/NavScrollEffect'
 import {
   Lightning, Bell, User, MagnifyingGlass, CalendarBlank, SealCheck,
   CalendarCheck, ChartLineUp, TennisBall, BellRinging, Globe,
@@ -264,10 +265,10 @@ export default async function LandingPage() {
         </a>
 
         <nav className="pf-nav-links" aria-label="Navegación principal">
-          <a href="#pf-main" className="pf-active">Clubs</a>
-          <a href="#reservas">Bookings</a>
-          <a href="#ligas">Leagues</a>
-          <a href="#jugadores">Players</a>
+          <a href="#pf-main" className="pf-active">Clubes</a>
+          <a href="#reservas">Reservas</a>
+          <a href="#ligas">Ligas</a>
+          <a href="#jugadores">Jugadores</a>
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -584,16 +585,16 @@ export default async function LandingPage() {
 
           <div className="pf-footer-links">
             <div className="pf-footer-col">
-              <h5>Platform</h5>
-              <a href="#como-funciona">Features</a>
-              <a href="#precios">Pricing</a>
-              <a href="#">Integration</a>
+              <h5>Plataforma</h5>
+              <a href="#como-funciona">Funcionalidades</a>
+              <a href="#precios">Precios</a>
+              <a href="#">Integración</a>
             </div>
             <div className="pf-footer-col">
-              <h5>Company</h5>
-              <a href="#">Privacy</a>
-              <a href="#">Terms</a>
-              <a href="#">Support</a>
+              <h5>Empresa</h5>
+              <a href="#">Privacidad</a>
+              <a href="#">Términos</a>
+              <a href="#">Soporte</a>
             </div>
             <div className="pf-footer-col">
               <h5>Social</h5>
@@ -617,16 +618,7 @@ export default async function LandingPage() {
         </div>
       </footer>
 
-      {/* Scroll effect for header */}
-      <script dangerouslySetInnerHTML={{ __html: `
-        (function(){
-          var h = document.getElementById('pf-header');
-          if(!h) return;
-          window.addEventListener('scroll', function(){
-            h.classList.toggle('pf-scrolled', window.scrollY > 50);
-          }, { passive: true });
-        })();
-      `}} />
+      <NavScrollEffect headerId="pf-header" scrolledClass="pf-scrolled" />
     </div>
   )
 }

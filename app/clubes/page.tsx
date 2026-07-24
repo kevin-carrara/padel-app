@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { ClubDirectory } from './ClubDirectory'
+import { NavScrollEffect } from '@/components/ui/NavScrollEffect'
 import type { ClubCardData } from './ClubCard'
 
 export const dynamic = 'force-dynamic'
@@ -183,51 +184,12 @@ function getTodayART(): string {
   return `${y}-${m}-${d}`
 }
 
-async function clubHasAvailabilityToday(clubId: string, courtIds: string[], today: string): Promise<boolean> {
-  if (courtIds.length === 0) return false
+async function getActiveClubs(): Promise<ClubCardData[]> {
+  const today = getTodayART()
   const [y, m, d] = today.split('-').map(Number)
   const dayOfWeek = new Date(y, m - 1, d).getDay()
 
-  const [schedules, bookings] = await Promise.all([
-    prisma.courtSchedule.findMany({ where: { courtId: { in: courtIds }, dayOfWeek } }),
-    prisma.booking.findMany({
-      where: {
-        clubId, status: { not: 'cancelled' },
-        startTime: {
-          gte: new Date(`${today}T00:00:00${TZ_OFFSET}`),
-          lt: new Date(`${today}T23:59:59${TZ_OFFSET}`),
-        },
-      },
-      select: { courtId: true, startTime: true, endTime: true },
-    }),
-  ])
-
-  const now = new Date()
-  for (const sched of schedules) {
-    const [openH, openM] = sched.openTime.split(':').map(Number)
-    const [closeH, closeM] = sched.closeTime.split(':').map(Number)
-    const slotMin = sched.slotDuration
-    const courtBookings = bookings.filter(b => b.courtId === sched.courtId)
-    let curMin = openH * 60 + openM
-    const closeMin = closeH * 60 + closeM
-    while (curMin + slotMin <= closeMin) {
-      const slotH = Math.floor(curMin / 60)
-      const slotM = curMin % 60
-      const slotStart = new Date(`${today}T${String(slotH).padStart(2,'0')}:${String(slotM).padStart(2,'0')}:00${TZ_OFFSET}`)
-      if (slotStart > now) {
-        const endMin = curMin + slotMin
-        const slotEnd = new Date(`${today}T${String(Math.floor(endMin/60)).padStart(2,'0')}:${String(endMin%60).padStart(2,'0')}:00${TZ_OFFSET}`)
-        const isTaken = courtBookings.some(b => new Date(b.startTime) < slotEnd && new Date(b.endTime) > slotStart)
-        if (!isTaken) return true
-      }
-      curMin += slotMin
-    }
-  }
-  return false
-}
-
-async function getActiveClubs(): Promise<ClubCardData[]> {
-  const today = getTodayART()
+  // ── 1 query: clubs ────────────────────────────────────────────────────────
   const clubs = await prisma.club.findMany({
     where: { subscriptionStatus: { in: ['active', 'trial'] } },
     select: {
@@ -236,12 +198,61 @@ async function getActiveClubs(): Promise<ClubCardData[]> {
     },
     orderBy: { name: 'asc' },
   })
-  return Promise.all(
-    clubs.map(async club => ({
-      ...club,
-      hasAvailabilityToday: await clubHasAvailabilityToday(club.id, club.courts.map(c => c.id), today),
-    }))
-  )
+
+  const allCourtIds = clubs.flatMap(c => c.courts.map(ct => ct.id))
+  if (allCourtIds.length === 0) {
+    return clubs.map(club => ({ ...club, hasAvailabilityToday: false }))
+  }
+
+  // ── 2 queries batched for ALL clubs at once (was N×2 queries in parallel) ─
+  const [allSchedules, allBookings] = await Promise.all([
+    prisma.courtSchedule.findMany({
+      where: { courtId: { in: allCourtIds }, dayOfWeek },
+    }),
+    prisma.booking.findMany({
+      where: {
+        courtId: { in: allCourtIds },
+        status: { not: 'cancelled' },
+        startTime: {
+          gte: new Date(`${today}T00:00:00${TZ_OFFSET}`),
+          lt:  new Date(`${today}T23:59:59${TZ_OFFSET}`),
+        },
+      },
+      select: { courtId: true, startTime: true, endTime: true },
+    }),
+  ])
+
+  // ── Compute availability in-memory per court ──────────────────────────────
+  const now = new Date()
+
+  function courtHasSlot(courtId: string): boolean {
+    const schedules = allSchedules.filter(s => s.courtId === courtId)
+    const bookings  = allBookings.filter(b => b.courtId === courtId)
+    for (const sched of schedules) {
+      const [openH, openM]   = sched.openTime.split(':').map(Number)
+      const [closeH, closeM] = sched.closeTime.split(':').map(Number)
+      const slotMin  = sched.slotDuration
+      const closeMin = closeH * 60 + closeM
+      let curMin = openH * 60 + openM
+      while (curMin + slotMin <= closeMin) {
+        const sh = Math.floor(curMin / 60), sm = curMin % 60
+        const slotStart = new Date(`${today}T${String(sh).padStart(2,'0')}:${String(sm).padStart(2,'0')}:00${TZ_OFFSET}`)
+        if (slotStart > now) {
+          const em = curMin + slotMin
+          const slotEnd = new Date(`${today}T${String(Math.floor(em/60)).padStart(2,'0')}:${String(em%60).padStart(2,'0')}:00${TZ_OFFSET}`)
+          const taken = bookings.some(b => new Date(b.startTime) < slotEnd && new Date(b.endTime) > slotStart)
+          if (!taken) return true
+        }
+        curMin += slotMin
+      }
+    }
+    return false
+  }
+
+  return clubs.map(club => ({
+    ...club,
+    hasAvailabilityToday: club.courts.some(ct => courtHasSlot(ct.id)),
+  }))
 }
 
 export default async function ClubesPage() {
@@ -268,10 +279,10 @@ export default async function ClubesPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '3rem' }}>
           <Link href="/" className="cd-logo">Ajpadelclub</Link>
           <nav className="cd-nav-links" aria-label="Navegación principal">
-            <a href="/clubes" className="cd-active">Clubs</a>
-            <a href="#">Bookings</a>
-            <a href="#">Leagues</a>
-            <a href="#">Players</a>
+            <a href="/clubes" className="cd-active">Clubes</a>
+            <a href="#">Reservas</a>
+            <a href="#">Ligas</a>
+            <a href="#">Jugadores</a>
           </nav>
         </div>
 
@@ -280,7 +291,7 @@ export default async function ClubesPage() {
             <input
               type="search"
               className="cd-search-input"
-              placeholder="Search clubs..."
+              placeholder="Buscar clubes..."
               aria-label="Buscar clubes en el header"
             />
             <span className="cd-search-icon" aria-hidden="true">
@@ -317,24 +328,15 @@ export default async function ClubesPage() {
             <p className="cd-footer-copy">© {new Date().getFullYear()} Ajpadelclub. Hecho para el alto rendimiento.</p>
           </div>
           <nav className="cd-footer-links" aria-label="Footer">
-            <a href="#">Privacy</a>
-            <a href="#">Terms</a>
-            <a href="#">Support</a>
+            <a href="#">Privacidad</a>
+            <a href="#">Términos</a>
+            <a href="#">Soporte</a>
             <a href="#">API</a>
           </nav>
         </div>
       </footer>
 
-      {/* Scroll effect */}
-      <script dangerouslySetInnerHTML={{ __html: `
-        (function(){
-          var h = document.getElementById('cd-header');
-          if (!h) return;
-          window.addEventListener('scroll', function(){
-            h.classList.toggle('cd-scrolled', window.scrollY > 50);
-          }, { passive: true });
-        })();
-      `}} />
+      <NavScrollEffect headerId="cd-header" scrolledClass="cd-scrolled" />
     </div>
   )
 }

@@ -3,17 +3,18 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
+// ── Types ─────────────────────────────────────────────────────────────────────
 type Position = 'drive' | 'reves' | 'ambas'
 type Level = 'avanzado' | 'cuarta' | 'quinta' | 'sexta_mas' | 'sexta' | 'septima_mas' | 'septima' | 'octava'
 
-// Full top-down court — player shown as top-down paddle+hand
+// ── Court SVG (Luminous Velocity palette) ─────────────────────────────────────
 function CourtView({ side, active }: { side: 'right' | 'left' | 'both'; active: boolean }) {
-  const courtFill   = active ? 'rgba(0,71,64,0.10)' : 'rgba(52,37,47,0.04)'
-  const lineColor   = active ? 'rgba(0,71,64,0.45)' : 'rgba(52,37,47,0.22)'
-  const netColor    = active ? 'rgba(0,71,64,0.7)'  : 'rgba(52,37,47,0.35)'
-  const playerColor = active ? '#004740'             : 'rgba(52,37,47,0.4)'
-  const arrowColor  = active ? '#AE552D'             : 'rgba(52,37,47,0.25)'
-  const zoneFill    = active ? 'rgba(0,71,64,0.08)'  : 'transparent'
+  const courtFill   = active ? 'rgba(0,82,255,0.12)'  : 'rgba(183,196,255,0.04)'
+  const lineColor   = active ? 'rgba(0,219,233,0.40)' : 'rgba(183,196,255,0.15)'
+  const netColor    = active ? 'rgba(0,219,233,0.70)' : 'rgba(183,196,255,0.25)'
+  const playerColor = active ? '#00dbe9'              : 'rgba(183,196,255,0.30)'
+  const arrowColor  = active ? '#0052ff'              : 'rgba(183,196,255,0.18)'
+  const zoneFill    = active ? 'rgba(0,219,233,0.07)' : 'transparent'
 
   const W = 76, H = 106, X = 2, Y = 2
   const midY   = Y + H / 2
@@ -33,7 +34,7 @@ function CourtView({ side, active }: { side: 'right' | 'left' | 'both'; active: 
     return (
       <line
         x1={from.x + ux * 9} y1={from.y + uy * 9}
-        x2={to.x   - ux * 5}  y2={to.y   - uy * 5}
+        x2={to.x   - ux * 5} y2={to.y   - uy * 5}
         stroke={arrowColor} strokeWidth="1.8" strokeLinecap="round"
         strokeDasharray="4 3" markerEnd={`url(#ah-${side})`}
       />
@@ -41,7 +42,7 @@ function CourtView({ side, active }: { side: 'right' | 'left' | 'both'; active: 
   }
 
   return (
-    <svg width="80" height="110" viewBox="0 0 80 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg width="64" height="88" viewBox="0 0 80 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <marker id={`ah-${side}`} markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
           <path d="M0,0 L6,3 L0,6 Z" fill={arrowColor} />
@@ -64,6 +65,7 @@ function CourtView({ side, active }: { side: 'right' | 'left' | 'both'; active: 
       <line x1={midX} y1={Y} x2={midX} y2={Y + H} stroke={lineColor} strokeWidth="0.8" strokeDasharray="4 2" />
       <line x1={X} y1={svcTop} x2={X + W} y2={svcTop} stroke={lineColor} strokeWidth="0.8" />
       <line x1={X} y1={svcBot} x2={X + W} y2={svcBot} stroke={lineColor} strokeWidth="0.8" />
+
       {/* Net */}
       <rect x={X} y={midY - 2} width={W} height="4" rx="1" fill={netColor} />
 
@@ -71,31 +73,36 @@ function CourtView({ side, active }: { side: 'right' | 'left' | 'both'; active: 
       {(side === 'right' || side === 'both') && <Arrow from={playerR} to={targetL} />}
       {(side === 'left'  || side === 'both') && <Arrow from={playerL} to={targetR} />}
 
-      {/* Players — clean dot with paddle hint */}
+      {/* Players */}
       {(side === 'right' || side === 'both') && (
         <g>
           <circle cx={playerR.x} cy={playerR.y} r="6" fill={playerColor} />
-          <circle cx={playerR.x} cy={playerR.y} r="3" fill="white" opacity="0.25" />
+          <circle cx={playerR.x} cy={playerR.y} r="3" fill="white" opacity="0.20" />
         </g>
       )}
       {(side === 'left' || side === 'both') && (
         <g>
           <circle cx={playerL.x} cy={playerL.y} r="6" fill={playerColor} />
-          <circle cx={playerL.x} cy={playerL.y} r="3" fill="white" opacity="0.25" />
+          <circle cx={playerL.x} cy={playerL.y} r="3" fill="white" opacity="0.20" />
         </g>
       )}
 
-      {/* Target dots */}
-      {(side === 'right' || side === 'both') && <circle cx={targetL.x} cy={targetL.y} r="2.5" fill={arrowColor} opacity="0.7" />}
-      {(side === 'left'  || side === 'both') && <circle cx={targetR.x} cy={targetR.y} r="2.5" fill={arrowColor} opacity="0.7" />}
+      {/* Targets */}
+      {(side === 'right' || side === 'both') && (
+        <circle cx={targetL.x} cy={targetL.y} r="2.5" fill={active ? '#00dbe9' : arrowColor} opacity="0.70" />
+      )}
+      {(side === 'left'  || side === 'both') && (
+        <circle cx={targetR.x} cy={targetR.y} r="2.5" fill={active ? '#00dbe9' : arrowColor} opacity="0.70" />
+      )}
     </svg>
   )
 }
 
+// ── Data ──────────────────────────────────────────────────────────────────────
 const POSITIONS: { value: Position; label: string; sublabel: string; side: 'right' | 'left' | 'both' }[] = [
-  { value: 'drive', label: 'Drive',  sublabel: 'lado derecho',   side: 'right' },
-  { value: 'reves', label: 'Revés',  sublabel: 'lado izquierdo', side: 'left'  },
-  { value: 'ambas', label: 'Ambas',  sublabel: 'los dos lados',  side: 'both'  },
+  { value: 'drive', label: 'Drive', sublabel: 'lado derecho',   side: 'right' },
+  { value: 'reves', label: 'Revés', sublabel: 'lado izquierdo', side: 'left'  },
+  { value: 'ambas', label: 'Ambas', sublabel: 'los dos lados',  side: 'both'  },
 ]
 
 const LEVELS: { value: Level; label: string }[] = [
@@ -109,50 +116,57 @@ const LEVELS: { value: Level; label: string }[] = [
   { value: 'octava',      label: '8va' },
 ]
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '0.7rem 1rem',
-  borderRadius: '10px',
-  border: '1.5px solid rgba(52,37,47,0.18)',
-  background: '#FFFFFF',
-  fontSize: '0.95rem',
-  fontFamily: 'var(--font-inter)',
-  color: '#34252F',
-  outline: 'none',
-  boxSizing: 'border-box',
-  transition: 'border-color 0.15s',
-}
-
-const labelStyle: React.CSSProperties = {
+// ── Shared style tokens ───────────────────────────────────────────────────────
+const FONT_LABEL: React.CSSProperties = {
   display: 'block',
-  fontFamily: 'var(--font-montserrat)',
+  fontFamily: 'var(--font-montserrat), sans-serif',
   fontWeight: 700,
-  fontSize: '0.78rem',
-  letterSpacing: '0.07em',
+  fontSize: '0.70rem',
+  letterSpacing: '0.12em',
   textTransform: 'uppercase',
-  color: 'rgba(52,37,47,0.55)',
-  marginBottom: '0.5rem',
+  color: 'rgba(195,197,217,0.70)',
+  marginBottom: '0.625rem',
 }
 
+const INPUT_BASE: React.CSSProperties = {
+  width: '100%',
+  padding: '0.625rem 0.875rem',
+  borderRadius: '8px',
+  border: '1px solid rgba(183,196,255,0.15)',
+  background: 'rgba(5,20,36,0.60)',
+  fontSize: '0.875rem',
+  fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+  color: '#d4e4fa',
+  outline: 'none',
+  boxSizing: 'border-box' as const,
+  transition: 'border-color 0.15s, box-shadow 0.15s',
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
 export function OnboardingForm({ defaultName }: { defaultName: string }) {
   const router = useRouter()
   const [nickname, setNickname] = useState(defaultName)
-  const [phone, setPhone] = useState('')
+  const [phone,    setPhone]    = useState('')
   const [position, setPosition] = useState<Position | null>(null)
-  const [level, setLevel] = useState<Level | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [level,    setLevel]    = useState<Level | null>(null)
+  const [loading,  setLoading]  = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!nickname.trim()) return toast.error('Ingresá tu nombre o apodo')
-    if (!position) return toast.error('Elegí tu posición en cancha')
-    if (!level) return toast.error('Elegí tu nivel')
+    if (!position)        return toast.error('Elegí tu posición en cancha')
+    if (!level)           return toast.error('Elegí tu nivel')
 
     setLoading(true)
     const res = await fetch('/api/jugador/onboarding', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname: nickname.trim(), phone: phone.trim() || null, courtPosition: position, playerLevel: level }),
+      body: JSON.stringify({
+        nickname: nickname.trim(),
+        phone: phone.trim() || null,
+        courtPosition: position,
+        playerLevel: level,
+      }),
     })
     setLoading(false)
 
@@ -165,132 +179,193 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      {/* Nombre / Apodo */}
+    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.125rem' }}>
+
+      {/* ── Nombre / Apodo ─── */}
       <div>
-        <label style={labelStyle}>Nombre o apodo</label>
+        <label htmlFor="ob-nickname" style={FONT_LABEL}>Nombre o apodo</label>
         <input
+          id="ob-nickname"
           type="text"
           value={nickname}
           onChange={e => setNickname(e.target.value)}
           placeholder="¿Cómo te conocen en la cancha?"
           maxLength={40}
-          style={inputStyle}
-          onFocus={e => (e.currentTarget.style.borderColor = '#004740')}
-          onBlur={e => (e.currentTarget.style.borderColor = 'rgba(52,37,47,0.18)')}
+          style={INPUT_BASE}
+          onFocus={e => {
+            e.currentTarget.style.borderColor = 'rgba(0,219,233,0.50)'
+            e.currentTarget.style.boxShadow = '0 0 0 3px rgba(0,219,233,0.10)'
+          }}
+          onBlur={e => {
+            e.currentTarget.style.borderColor = 'rgba(183,196,255,0.15)'
+            e.currentTarget.style.boxShadow = 'none'
+          }}
           required
+          autoComplete="name"
         />
       </div>
 
-      {/* Teléfono */}
+      {/* ── Teléfono ─── */}
       <div>
-        <label style={labelStyle}>Teléfono <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0, color: 'rgba(52,37,47,0.35)', fontSize: '0.7rem' }}>(opcional)</span></label>
+        <label htmlFor="ob-phone" style={FONT_LABEL}>
+          Teléfono{' '}
+          <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0, color: 'rgba(195,197,217,0.40)', fontSize: '0.65rem' }}>
+            (opcional)
+          </span>
+        </label>
         <input
+          id="ob-phone"
           type="tel"
           value={phone}
           onChange={e => setPhone(e.target.value)}
           placeholder="+54 9 351 000 0000"
           maxLength={25}
-          style={inputStyle}
-          onFocus={e => (e.currentTarget.style.borderColor = '#004740')}
-          onBlur={e => (e.currentTarget.style.borderColor = 'rgba(52,37,47,0.18)')}
+          style={INPUT_BASE}
+          onFocus={e => {
+            e.currentTarget.style.borderColor = 'rgba(0,219,233,0.50)'
+            e.currentTarget.style.boxShadow = '0 0 0 3px rgba(0,219,233,0.10)'
+          }}
+          onBlur={e => {
+            e.currentTarget.style.borderColor = 'rgba(183,196,255,0.15)'
+            e.currentTarget.style.boxShadow = 'none'
+          }}
+          autoComplete="tel"
         />
       </div>
 
-      {/* Posición */}
-      <div>
-        <label style={labelStyle}>Posición en cancha</label>
+      {/* ── Posición en cancha ─── */}
+      <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+        <legend style={FONT_LABEL}>Posición en cancha</legend>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.625rem' }}>
-          {POSITIONS.map(p => (
-            <button
-              key={p.value}
-              type="button"
-              onClick={() => setPosition(p.value)}
-              style={{
-                padding: '0.75rem 0.5rem',
-                borderRadius: '12px',
-                border: position === p.value ? '2px solid #004740' : '1.5px solid rgba(52,37,47,0.15)',
-                background: position === p.value ? 'rgba(0,71,64,0.06)' : '#FFFFFF',
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '0.5rem',
-                transition: 'all 0.15s',
-                flex: 1,
-              }}
-            >
-              <CourtView side={p.side} active={position === p.value} />
-              <span style={{
-                fontSize: '0.82rem',
-                fontWeight: 700,
-                fontFamily: 'var(--font-montserrat)',
-                color: position === p.value ? '#004740' : '#34252F',
-              }}>{p.label}</span>
-              <span style={{
-                fontSize: '0.63rem',
-                color: position === p.value ? 'rgba(0,71,64,0.6)' : 'rgba(52,37,47,0.4)',
-                fontFamily: 'var(--font-inter)',
-                textAlign: 'center',
-                lineHeight: 1.3,
-              }}>{p.sublabel}</span>
-            </button>
-          ))}
+          {POSITIONS.map(p => {
+            const active = position === p.value
+            return (
+              <button
+                key={p.value}
+                type="button"
+                onClick={() => setPosition(p.value)}
+                aria-pressed={active}
+                style={{
+                  padding: '0.625rem 0.375rem',
+                  borderRadius: '10px',
+                  border: active
+                    ? '1.5px solid rgba(0,219,233,0.60)'
+                    : '1px solid rgba(183,196,255,0.12)',
+                  background: active
+                    ? 'rgba(0,219,233,0.07)'
+                    : 'rgba(5,20,36,0.40)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  transition: 'border-color 0.15s, background 0.15s, box-shadow 0.15s',
+                  boxShadow: active ? '0 0 16px rgba(0,219,233,0.15)' : 'none',
+                  outline: 'none',
+                }}
+                onFocus={e => { if (!active) e.currentTarget.style.borderColor = 'rgba(0,219,233,0.30)' }}
+                onBlur={e => { if (!active) e.currentTarget.style.borderColor = 'rgba(183,196,255,0.12)' }}
+              >
+                <CourtView side={p.side} active={active} />
+                <span style={{
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  fontFamily: 'var(--font-montserrat), sans-serif',
+                  color: active ? '#00dbe9' : '#c3c5d9',
+                  transition: 'color 0.15s',
+                }}>
+                  {p.label}
+                </span>
+                <span style={{
+                  fontSize: '0.60rem',
+                  lineHeight: 1.3,
+                  textAlign: 'center',
+                  fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+                  color: active ? 'rgba(0,219,233,0.65)' : 'rgba(195,197,217,0.45)',
+                  transition: 'color 0.15s',
+                }}>
+                  {p.sublabel}
+                </span>
+              </button>
+            )
+          })}
         </div>
-      </div>
+      </fieldset>
 
-      {/* Nivel */}
-      <div>
-        <label style={labelStyle}>Nivel / Categoría</label>
+      {/* ── Nivel / Categoría ─── */}
+      <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+        <legend style={FONT_LABEL}>Nivel / Categoría</legend>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '0.5rem' }}>
-          {LEVELS.map(l => (
-            <button
-              key={l.value}
-              type="button"
-              onClick={() => setLevel(l.value)}
-              style={{
-                padding: '0.6rem 0.25rem',
-                borderRadius: '10px',
-                border: level === l.value ? '2px solid #AE552D' : '1.5px solid rgba(52,37,47,0.15)',
-                background: level === l.value ? 'rgba(174,85,45,0.08)' : '#FFFFFF',
-                cursor: 'pointer',
-                textAlign: 'center',
-                transition: 'all 0.15s',
-              }}
-            >
-              <span style={{
-                fontSize: '0.82rem',
-                fontWeight: 700,
-                fontFamily: 'var(--font-montserrat)',
-                color: level === l.value ? '#AE552D' : '#34252F',
-              }}>{l.label}</span>
-            </button>
-          ))}
+          {LEVELS.map(l => {
+            const active = level === l.value
+            return (
+              <button
+                key={l.value}
+                type="button"
+                onClick={() => setLevel(l.value)}
+                aria-pressed={active}
+                style={{
+                  padding: '0.5rem 0.25rem',
+                  borderRadius: '8px',
+                  border: active
+                    ? '1.5px solid rgba(0,82,255,0.70)'
+                    : '1px solid rgba(183,196,255,0.12)',
+                  background: active
+                    ? '#0052ff'
+                    : 'rgba(5,20,36,0.40)',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  transition: 'background 0.15s, border-color 0.15s, box-shadow 0.15s',
+                  boxShadow: active ? '0 0 12px rgba(0,82,255,0.35)' : 'none',
+                  outline: 'none',
+                }}
+                onFocus={e => { if (!active) e.currentTarget.style.borderColor = 'rgba(0,82,255,0.40)' }}
+                onBlur={e => { if (!active) e.currentTarget.style.borderColor = 'rgba(183,196,255,0.12)' }}
+              >
+                <span style={{
+                  fontSize: '0.8125rem',
+                  fontWeight: 700,
+                  fontFamily: 'var(--font-montserrat), sans-serif',
+                  color: active ? '#ffffff' : '#c3c5d9',
+                  transition: 'color 0.15s',
+                }}>
+                  {l.label}
+                </span>
+              </button>
+            )
+          })}
         </div>
-      </div>
+      </fieldset>
 
-      {/* Submit */}
+      {/* ── CTA ─── */}
       <button
         type="submit"
         disabled={loading}
         style={{
           marginTop: '0.5rem',
           width: '100%',
-          padding: '0.85rem',
-          borderRadius: '10px',
-          background: loading ? 'rgba(0,71,64,0.5)' : '#004740',
-          color: '#FFFFFF',
-          fontFamily: 'var(--font-montserrat)',
+          padding: '0.75rem',
+          borderRadius: '8px',
+          background: loading ? 'rgba(0,82,255,0.38)' : '#0052ff',
+          color: '#ffffff',
+          fontFamily: 'var(--font-montserrat), sans-serif',
           fontWeight: 700,
-          fontSize: '0.95rem',
+          fontSize: '0.9375rem',
+          letterSpacing: '0.04em',
           border: 'none',
           cursor: loading ? 'not-allowed' : 'pointer',
-          transition: 'background 0.15s',
-          letterSpacing: '0.03em',
+          transition: 'background 0.15s, box-shadow 0.15s',
+          boxShadow: loading ? 'none' : '0 0 20px rgba(0,82,255,0.35)',
+          outline: 'none',
         }}
+        onMouseEnter={e => { if (!loading) e.currentTarget.style.background = 'rgba(0,82,255,0.85)' }}
+        onMouseLeave={e => { if (!loading) e.currentTarget.style.background = '#0052ff' }}
+        onFocus={e => { e.currentTarget.style.outline = '2px solid #00dbe9'; e.currentTarget.style.outlineOffset = '2px' }}
+        onBlur={e => { e.currentTarget.style.outline = 'none' }}
       >
         {loading ? 'Guardando…' : 'Empezar a jugar →'}
       </button>
+
     </form>
   )
 }

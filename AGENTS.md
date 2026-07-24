@@ -9,4 +9,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **NUNCA crear `middleware.ts`** — está deprecado y causa un error fatal de arranque.
 - El único interceptor de requests es `proxy.ts` en la raíz. Ya existe. No crear otro.
 - Si necesitás lógica de middleware, editá `proxy.ts` directamente.
+- Siempre hablarme en español latam.
 <!-- END:nextjs-agent-rules -->

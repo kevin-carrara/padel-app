@@ -448,7 +448,7 @@ export default async function JugadorPage({
                 <span style={{ display: 'inline-block' }} aria-hidden="true">{greetingEmoji}</span>
               </h1>
               <p className="pd-subtitle">
-                Bienvenido a tu panel de alto rendimiento. ¿Qué pista vamos a conquistar hoy?
+                Bienvenido a tu panel de alto rendimiento. ¿Qué Cancha vamos a conquistar hoy?
               </p>
             </div>
             <Link href="/clubes" className="pd-quick-btn">
