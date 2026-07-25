@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import {
   SquaresFour, Buildings, CalendarBlank, Users, CurrencyDollar, Gear,
-  CalendarCheck, MapPin, UserCircle, Lightning, Bell, SignOut, ArrowRight,
+  CalendarCheck, MapPin, UserCircle, Lightning, SignOut, ArrowRight,
   TennisBall,
 } from '@phosphor-icons/react/dist/ssr'
 import { PlayerSidebar } from '@/components/features/player/PlayerSidebar'
@@ -418,13 +418,7 @@ export default async function JugadorPage({
         >
           Ajpadelclub
         </Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <button
-            style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#b7c4ff', padding: '.25rem', display: 'flex', alignItems: 'center', minHeight: '44px', minWidth: '44px', justifyContent: 'center' }}
-            aria-label="Notificaciones"
-          >
-            <Bell size={22} aria-hidden="true" />
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem' }}>
           <div className="pd-avatar pd-avatar-sm">
             {profile.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -438,6 +432,27 @@ export default async function JugadorPage({
               <span>{initials}</span>
             )}
           </div>
+          <form action="/api/auth/signout" method="POST">
+            <button
+              type="submit"
+              aria-label="Cerrar sesión"
+              style={{
+                background: 'transparent',
+                border: '1px solid rgba(183,196,255,0.15)',
+                borderRadius: '.5rem',
+                cursor: 'pointer',
+                color: 'rgba(195,197,217,0.60)',
+                display: 'flex', alignItems: 'center', gap: '.35rem',
+                minHeight: '36px', padding: '0 .625rem',
+                fontFamily: 'var(--font-geist-sans), sans-serif',
+                fontSize: '.625rem', fontWeight: 700,
+                letterSpacing: '.08em', textTransform: 'uppercase',
+              }}
+            >
+              <SignOut size={16} aria-hidden="true" />
+              <span>Salir</span>
+            </button>
+          </form>
         </div>
       </header>
 
