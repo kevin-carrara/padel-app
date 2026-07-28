@@ -39,9 +39,17 @@ export default async function OnboardingPage() {
   return (
     <div>
       <div className="mb-6 text-center">
-        <div className="section-label">Configuración inicial</div>
-        <h1 style={{ fontFamily: 'var(--font-montserrat)', fontSize: '2rem', fontWeight: 800, color: '#34252F' }}>
-          Bienvenido a AJClubPadel
+        <div style={{
+          fontFamily: 'var(--font-montserrat), sans-serif', fontWeight: 700,
+          fontSize: '0.65rem', letterSpacing: '0.12em', textTransform: 'uppercase',
+          color: '#b7c4ff', display: 'flex', alignItems: 'center', gap: '0.5rem',
+          marginBottom: '0.75rem', justifyContent: 'center',
+        }}>
+          <span style={{ display: 'inline-block', width: 3, height: '1em', background: '#0052ff', borderRadius: 2, flexShrink: 0 }} />
+          Configuración inicial
+        </div>
+        <h1 style={{ fontFamily: 'var(--font-montserrat)', fontSize: '2rem', fontWeight: 800, color: '#d4e4fa' }}>
+          Bienvenido a AJ Padel Club
         </h1>
       </div>
       <OnboardingWizard

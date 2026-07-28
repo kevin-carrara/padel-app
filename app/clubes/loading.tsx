@@ -30,7 +30,7 @@ export default function ClubesLoading() {
               borderRadius: '1.5rem', overflow: 'hidden',
               border: '1px solid var(--lv-border)',
               background: 'rgba(39,54,71,0.30)',
-              animation: `lv-pulse 1.8s ease-in-out ${i * 100}ms infinite`,
+              animation: `lv-pulse 1.8s ease-in-out ${i * 100}ms infinite`, /* defined in globals.css */
             }}>
               <div style={{ height: '256px', background: 'rgba(183,196,255,0.05)' }} />
               <div style={{ padding: '2rem' }}>
@@ -42,18 +42,6 @@ export default function ClubesLoading() {
         </div>
       </div>
 
-      <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes lv-pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.5; }
-        }
-        @media (max-width: 1023px) {
-          .cl-grid { grid-template-columns: repeat(2,1fr) !important; }
-        }
-        @media (max-width: 767px) {
-          .cl-grid { grid-template-columns: 1fr !important; }
-        }
-      `}} />
     </div>
   )
 }

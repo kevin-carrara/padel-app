@@ -1,7 +1,12 @@
-import { redirect } from 'next/navigation'
+﻿import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import Link from 'next/link'
+
+export const metadata = {
+  title: 'Bienvenido — AJ Padel Club',
+  description: 'Reservá tu turno de pádel de forma rápida y sencilla.',
+}
 
 export const dynamic = 'force-dynamic'
 
@@ -31,7 +36,7 @@ export default async function BienvenidoPage() {
   const contactName = profile.fullName ?? user.email ?? ''
 
   const waMessage = encodeURIComponent(
-    `Hola! Me registré en AJClubPadel como administrador de *${clubName}*. Mi nombre es ${contactName}. Quisiera solicitar más información.`
+    `Hola! Me registré en AJ Padel Club como administrador de *${clubName}*. Mi nombre es ${contactName}. Quisiera solicitar más información.`
   )
   const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${waMessage}`
 
@@ -46,7 +51,7 @@ export default async function BienvenidoPage() {
       {/* Nav */}
       <nav style={{ position: 'relative', zIndex: 10, borderBottom: '1px solid rgba(255,255,255,0.07)', padding: '1rem 1.5rem' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span className="logo text-xl" style={{ color: '#FFFFFF' }}>AJClubPadel</span>
+          <span className="logo text-xl" style={{ color: '#FFFFFF' }}>AJ Padel Club</span>
           <form action="/api/auth/signout" method="post">
             <button type="submit" style={{
               background: 'transparent', border: '1px solid rgba(255,255,255,0.15)',
@@ -84,7 +89,7 @@ export default async function BienvenidoPage() {
             fontFamily: 'var(--font-montserrat)', fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
             fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.02em', lineHeight: 1.15, marginBottom: '1.25rem',
           }}>
-            ¡Bienvenido a<br />AJClubPadel!
+            ¡Bienvenido a<br />AJ Padel Club!
           </h1>
 
           <p style={{

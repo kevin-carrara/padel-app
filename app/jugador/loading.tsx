@@ -31,9 +31,6 @@ export default function JugadorLoading() {
         <div style={{ height: '300px', borderRadius: '1rem', background: 'rgba(18,33,49,0.55)', border: '1px solid var(--lv-border)', animation: 'lv-pulse 1.8s ease-in-out infinite' }} />
       </div>
 
-      <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes lv-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-      `}} />
     </div>
   )
 }

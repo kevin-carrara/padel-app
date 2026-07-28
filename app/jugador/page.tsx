@@ -1,9 +1,10 @@
-import { redirect } from 'next/navigation'
+﻿import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import {
-  SquaresFour, Buildings, CalendarBlank, Users, CurrencyDollar, Gear,
+  SquaresFour, Buildings, CalendarBlank,
   CalendarCheck, MapPin, UserCircle, Lightning, SignOut, ArrowRight,
   TennisBall,
 } from '@phosphor-icons/react/dist/ssr'
@@ -13,7 +14,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata = {
   title: 'Mi Panel',
-  description: 'Panel del jugador: tus reservas, estadísticas y próximos partidos en AJClubPadel.',
+  description: 'Panel del jugador: tus reservas, estadísticas y próximos partidos en AJ Padel Club.',
 }
 
 function formatMatchDate(startTime: Date) {
@@ -416,16 +417,17 @@ export default async function JugadorPage({
             color: '#b7c4ff', textDecoration: 'none',
           }}
         >
-          Ajpadelclub
+          AJ Padel Club
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem' }}>
           <div className="pd-avatar pd-avatar-sm">
             {profile.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 src={profile.avatarUrl}
                 alt={displayName}
                 referrerPolicy="no-referrer"
+                width={32}
+                height={32}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             ) : (
@@ -634,8 +636,8 @@ export default async function JugadorPage({
       <footer className="pd-footer" role="contentinfo">
         <div className="pd-footer-inner">
           <div>
-            <p className="pd-footer-brand">Ajpadelclub</p>
-            <p className="pd-footer-copy">© {new Date().getFullYear()} Ajpadelclub. Hecho para el alto rendimiento.</p>
+            <p className="pd-footer-brand">AJ Padel Club</p>
+            <p className="pd-footer-copy">© {new Date().getFullYear()} AJ Padel Club. Hecho para el alto rendimiento.</p>
           </div>
           <nav className="pd-footer-links" aria-label="Footer">
             <a href="#">Privacy</a>

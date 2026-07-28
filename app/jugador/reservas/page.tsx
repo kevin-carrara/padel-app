@@ -1,5 +1,11 @@
-import { redirect } from 'next/navigation'
+﻿import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
+
+export const metadata = {
+  title: 'Mis reservas — AJ Padel Club',
+  description: 'Consultá el historial y estado de todas tus reservas de pádel.',
+}
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import { canCancel } from '@/lib/booking/rules'
@@ -441,7 +447,7 @@ export default async function MisReservasPage() {
             color: '#fff', flexShrink: 0,
           }}>AJ</span>
           <span style={{ fontFamily: 'var(--font-montserrat)', fontSize: '1.125rem', fontWeight: 700, color: '#b7c4ff' }}>
-            Ajpadelclub
+            AJ Padel Club
           </span>
         </div>
         <form action="/api/auth/signout" method="POST">
@@ -517,8 +523,7 @@ export default async function MisReservasPage() {
                       {/* Background image */}
                       <div className="mr-card-img">
                         {b.club.coverUrl
-                          // eslint-disable-next-line @next/next/no-img-element
-                          ? <img src={b.club.coverUrl} alt={b.club.name} referrerPolicy="no-referrer" />
+                          ? <Image src={b.club.coverUrl} alt={b.club.name} referrerPolicy="no-referrer" width={260} height={200} sizes="(max-width: 768px) 100vw, 260px" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                           : <div className="mr-card-img-fallback" />}
                         <div className="mr-card-scrim" />
                       </div>

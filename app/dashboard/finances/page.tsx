@@ -1,7 +1,9 @@
-import { prisma } from '@/lib/db/prisma'
+﻿import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { TrendUp, TrendDown, DownloadSimple } from '@phosphor-icons/react/dist/ssr'
+import FinancesPeriodControls from './FinancesPeriodControls'
+import FinancesTableFilters from './FinancesTableFilters'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,6 +29,8 @@ const fnCss = `
     font-size: .6125rem; font-weight: 700; letter-spacing: .08em;
     background: transparent; color: rgba(195,197,217,0.40); white-space: nowrap;
   }
+  .fn-period-btn-active { cursor: pointer; transition: color .15s; }
+  .fn-period-btn-active:hover:not(.fn-period-active) { color: rgba(195,197,217,0.70); }
   .fn-period-active {
     background: rgba(0,82,255,0.22); color: #b7c4ff;
     box-shadow: 0 0 12px rgba(0,82,255,0.18);
@@ -38,6 +42,55 @@ const fnCss = `
     color: rgba(195,197,217,0.45); cursor: default; outline: none;
     font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
     font-size: .6125rem; font-weight: 600;
+  }
+  .fn-select-active { cursor: pointer; color: rgba(195,197,217,0.70); }
+  .fn-input {
+    padding: .375rem .875rem; border-radius: .875rem;
+    background: rgba(39,54,71,0.40); border: 1px solid rgba(183,196,255,0.09);
+    color: #d4e4fa; outline: none; min-width: 180px;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .6125rem; font-weight: 600;
+    transition: border-color .15s;
+  }
+  .fn-input::placeholder { color: rgba(195,197,217,0.30); }
+  .fn-input:focus { border-color: rgba(183,196,255,0.25); }
+  .fn-filter-row {
+    display: flex; align-items: flex-start; gap: 1.25rem; flex-wrap: wrap;
+    padding: 1.25rem 1.75rem 1.25rem;
+    border-bottom: 1px solid rgba(183,196,255,0.06);
+  }
+
+  /* Mini calendar */
+  .fn-cal { display: flex; flex-direction: column; gap: 4px; }
+  .fn-cal-header { display: grid; grid-template-columns: repeat(7, 28px); gap: 2px; }
+  .fn-cal-dow {
+    text-align: center; padding: 2px 0;
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .4375rem; font-weight: 700; letter-spacing: .10em;
+    text-transform: uppercase; color: rgba(195,197,217,0.28);
+  }
+  .fn-cal-grid { display: grid; grid-template-columns: repeat(7, 28px); gap: 2px; }
+  .fn-cal-cell {
+    width: 28px; height: 28px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-radius: 6px; position: relative; border: none;
+    font-family: var(--font-montserrat), sans-serif;
+    font-size: .6875rem; font-weight: 700;
+  }
+  .fn-cal-empty { background: transparent; }
+  .fn-cal-none { background: transparent; color: rgba(195,197,217,0.14); cursor: default; }
+  .fn-cal-has {
+    background: rgba(39,54,71,0.55); color: rgba(195,197,217,0.75);
+    cursor: pointer; transition: background .15s, color .15s;
+  }
+  .fn-cal-has:hover { background: rgba(183,196,255,0.12); color: #d4e4fa; }
+  .fn-cal-sel {
+    background: rgba(0,82,255,0.30) !important; color: #b7c4ff !important;
+    box-shadow: 0 0 10px rgba(0,82,255,0.22);
+  }
+  .fn-cal-dot {
+    width: 3px; height: 3px; border-radius: 9999px;
+    background: #00dbe9; position: absolute; bottom: 3px;
   }
   .fn-export-btn {
     margin-left: auto; display: inline-flex; align-items: center; gap: .4rem;
@@ -194,6 +247,13 @@ const fnCss = `
     white-space: nowrap;
   }
   .fn-pay-dot { width: 5px; height: 5px; border-radius: 9999px; flex-shrink: 0; }
+  .fn-detail-link {
+    font-family: var(--font-montserrat), sans-serif;
+    font-size: .75rem; font-weight: 700; color: #b7c4ff;
+    text-decoration: none; white-space: nowrap;
+    transition: color .15s;
+  }
+  .fn-detail-link:hover { color: #00dbe9; }
   .fn-empty {
     padding: 3.5rem 2rem; text-align: center;
     font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
@@ -201,7 +261,11 @@ const fnCss = `
   }
 `
 
-export default async function FinancesPage() {
+export default async function FinancesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string; day?: string; name?: string }>
+}) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -209,33 +273,79 @@ export default async function FinancesPage() {
   const profile = await prisma.profile.findUnique({ where: { id: user.id } })
   if (!profile?.clubId) redirect('/dashboard')
 
-  const now = new Date()
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
-  const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-  const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0)
+  const { month: monthParam = '' } = await searchParams
 
-  const [thisMonth, lastMonth, allTime, bookingsByDay] = await Promise.all([
-    prisma.booking.aggregate({ where: { clubId: profile.clubId, status: 'confirmed', startTime: { gte: monthStart } }, _sum: { amount: true }, _count: true }),
-    prisma.booking.aggregate({ where: { clubId: profile.clubId, status: 'confirmed', startTime: { gte: lastMonthStart, lte: lastMonthEnd } }, _sum: { amount: true }, _count: true }),
+  const now = new Date()
+  let selectedYear = now.getFullYear()
+  let selectedMonthIndex = now.getMonth()
+  if (monthParam && /^\d{4}-\d{2}$/.test(monthParam)) {
+    const [y, m] = monthParam.split('-').map(Number)
+    selectedYear = y
+    selectedMonthIndex = m - 1
+  }
+
+  const isCurrentMonth = selectedYear === now.getFullYear() && selectedMonthIndex === now.getMonth()
+  const monthStart    = new Date(selectedYear, selectedMonthIndex, 1)
+  const monthNextStart = new Date(selectedYear, selectedMonthIndex + 1, 1)
+  const lastMonthStart = new Date(selectedYear, selectedMonthIndex - 1, 1)
+
+  // "Mes anterior" shortcut always refers to the month before today's month
+  const prevMonthDate  = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  const prevMonthParam = `${prevMonthDate.getFullYear()}-${String(prevMonthDate.getMonth() + 1).padStart(2, '0')}`
+  const isPrevMonth    = !isCurrentMonth && monthParam === prevMonthParam
+
+  // Available months: last 6 months of current year, before current month
+  const availableMonths = Array.from(
+    { length: Math.min(6, now.getMonth()) },
+    (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - 1 - i, 1)
+      return {
+        value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
+        label: d.toLocaleDateString('es-AR', { month: 'long', year: 'numeric', timeZone: 'America/Argentina/Buenos_Aires' }),
+      }
+    }
+  ).reverse()
+
+  const [thisMonth, lastMonth, allTime, bookingsDetail] = await Promise.all([
+    prisma.booking.aggregate({ where: { clubId: profile.clubId, status: 'confirmed', startTime: { gte: monthStart, lt: monthNextStart } }, _sum: { amount: true }, _count: true }),
+    prisma.booking.aggregate({ where: { clubId: profile.clubId, status: 'confirmed', startTime: { gte: lastMonthStart, lt: monthStart } }, _sum: { amount: true }, _count: true }),
     prisma.booking.aggregate({ where: { clubId: profile.clubId, status: 'confirmed' }, _sum: { amount: true }, _count: true }),
-    prisma.booking.groupBy({
-      by: ['startTime'],
-      where: { clubId: profile.clubId, status: 'confirmed', startTime: { gte: monthStart } },
-      _sum: { amount: true },
-      orderBy: { startTime: 'asc' },
+    prisma.booking.findMany({
+      where: { clubId: profile.clubId, paymentStatus: 'paid', startTime: { gte: monthStart, lt: monthNextStart } },
+      select: { id: true, startTime: true, amount: true, paidAmount: true, playerName: true },
+      orderBy: { startTime: 'desc' },
     }),
   ])
 
+  // Serialize for client component (Prisma Decimal → number, Date → ms)
+  const serializedBookings = bookingsDetail.map(b => ({
+    id: b.id,
+    startTimeMs: b.startTime.getTime(),
+    amount: Number(b.amount),
+    paidAmount: b.paidAmount != null ? Number(b.paidAmount) : null,
+    playerName: b.playerName,
+  }))
+
+  // Group paid bookings by day (asc) for the chart
+  const dailyMap: Record<string, { label: string; total: number }> = {}
+  for (const b of bookingsDetail) {
+    const key = new Date(b.startTime).toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' })
+    const label = new Date(b.startTime).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', timeZone: 'America/Argentina/Buenos_Aires' })
+    if (!dailyMap[key]) dailyMap[key] = { label, total: 0 }
+    dailyMap[key].total += Number(b.paidAmount ?? b.amount ?? 0)
+  }
+  const chartDays = Object.entries(dailyMap)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, v]) => v)
+
   const thisMonthRevenue = Number(thisMonth._sum.amount ?? 0)
   const lastMonthRevenue = Number(lastMonth._sum.amount ?? 0)
-  const allTimeRevenue = Number(allTime._sum.amount ?? 0)
+  const allTimeRevenue   = Number(allTime._sum.amount ?? 0)
   const growth = lastMonthRevenue > 0 ? ((thisMonthRevenue - lastMonthRevenue) / lastMonthRevenue) * 100 : 0
 
-  const maxAmount = bookingsByDay.length > 0
-    ? Math.max(...bookingsByDay.map(r => Number(r._sum.amount ?? 0)))
-    : 0
+  const maxAmount = chartDays.length > 0 ? Math.max(...chartDays.map(d => d.total)) : 0
 
-  const monthLabel = now.toLocaleDateString('es-AR', {
+  const monthLabel = new Date(selectedYear, selectedMonthIndex, 1).toLocaleDateString('es-AR', {
     month: 'long', year: 'numeric', timeZone: 'America/Argentina/Buenos_Aires',
   })
 
@@ -270,15 +380,13 @@ export default async function FinancesPage() {
 
           {/* Controls */}
           <div className="fn-controls">
-            <div className="fn-period-group">
-              <button className="fn-period-btn fn-period-active">Este mes</button>
-              <button className="fn-period-btn">Mes anterior</button>
-              <button className="fn-period-btn">Rango</button>
-            </div>
-            <div className="fn-vdiv" />
-            <select className="fn-select" disabled>
-              <option>Todas las canchas</option>
-            </select>
+            <FinancesPeriodControls
+              isCurrentMonth={isCurrentMonth}
+              isPrevMonth={isPrevMonth}
+              prevMonthParam={prevMonthParam}
+              currentMonthParam={monthParam}
+              availableMonths={availableMonths}
+            />
             <button className="fn-export-btn" disabled title="Próximamente">
               <DownloadSimple size={12} weight="bold" />
               Exportar
@@ -372,17 +480,17 @@ export default async function FinancesPage() {
         <div className="fn-chart-wrap">
           <div className="fn-chart-top">
             <h2 className="fn-chart-title">Ingresos del mes</h2>
-            <span className="fn-chart-meta">{bookingsByDay.length} turnos</span>
+            <span className="fn-chart-meta">{bookingsDetail.length} turnos pagos</span>
           </div>
-          {bookingsByDay.length > 0 ? (
+          {chartDays.length > 0 ? (
             <div className="fn-chart-area">
-              {bookingsByDay.map((row, i) => {
-                const h = maxAmount > 0 ? (Number(row._sum.amount ?? 0) / maxAmount) * 100 : 0
+              {chartDays.map((day, i) => {
+                const h = maxAmount > 0 ? (day.total / maxAmount) * 100 : 0
                 return (
                   <div
                     key={i}
                     className="fn-bar"
-                    title={`$${Number(row._sum.amount ?? 0).toLocaleString('es-AR')}`}
+                    title={`${day.label} · $${day.total.toLocaleString('es-AR')}`}
                     style={{ height: `${Math.max(h, 3)}%` }}
                   />
                 )
@@ -399,54 +507,11 @@ export default async function FinancesPage() {
             <h2 className="fn-table-title">Detalle de turnos</h2>
             <span className="fn-table-meta" style={{ textTransform: 'capitalize' }}>{monthLabel}</span>
           </div>
-          {bookingsByDay.length === 0 ? (
-            <div className="fn-empty">Sin ingresos registrados este mes.</div>
-          ) : (
-            <table className="fn-table">
-              <thead className="fn-thead">
-                <tr>
-                  <th className="fn-th">Fecha</th>
-                  <th className="fn-th">Horario</th>
-                  <th className="fn-th">Ingreso base</th>
-                  <th className="fn-th">Estado</th>
-                  <th className="fn-th">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bookingsByDay.map((row, i) => {
-                  const d = new Date(row.startTime)
-                  const dateStr = d.toLocaleDateString('es-AR', {
-                    weekday: 'short', day: '2-digit', month: 'short',
-                    timeZone: 'America/Argentina/Buenos_Aires',
-                  })
-                  const timeStr = d.toLocaleTimeString('es-AR', {
-                    hour: '2-digit', minute: '2-digit', hour12: false,
-                    timeZone: 'America/Argentina/Buenos_Aires',
-                  })
-                  const amt = Number(row._sum.amount ?? 0)
-                  const amtStr = `$${amt.toLocaleString('es-AR')}`
-                  return (
-                    <tr key={i} className="fn-tr">
-                      <td className="fn-td fn-td-date">{dateStr}</td>
-                      <td className="fn-td fn-td-mono">{timeStr}</td>
-                      <td className="fn-td fn-td-amount">{amtStr}</td>
-                      <td className="fn-td">
-                        <span className="fn-pay-badge" style={{
-                          background: 'rgba(0,219,233,0.10)',
-                          color: '#00dbe9',
-                          borderColor: 'rgba(0,219,233,0.22)',
-                        }}>
-                          <span className="fn-pay-dot" style={{ background: '#00dbe9' }} />
-                          Pagado
-                        </span>
-                      </td>
-                      <td className="fn-td fn-td-amount">{amtStr}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          )}
+          <FinancesTableFilters
+            bookings={serializedBookings}
+            year={selectedYear}
+            monthIndex={selectedMonthIndex}
+          />
         </div>
 
       </div>

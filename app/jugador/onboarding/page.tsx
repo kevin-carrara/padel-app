@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+﻿import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
@@ -118,7 +118,7 @@ export default async function OnboardingPage() {
       <div className="ob-mesh" aria-hidden="true" />
 
       <header className="ob-header">
-        <Link href="/" className="ob-brand">Ajpadelclub</Link>
+        <Link href="/" className="ob-brand">AJ Padel Club</Link>
       </header>
 
       <main className="ob-main" id="main-content">

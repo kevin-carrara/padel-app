@@ -158,7 +158,7 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
     if (!level)           return toast.error('Elegí tu nivel')
 
     setLoading(true)
-    const res = await fetch('/api/jugador/onboarding', {
+    const res = await fetch('/api/player/onboarding', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

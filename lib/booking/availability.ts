@@ -39,24 +39,41 @@ export async function getAvailableSlots(courtId: string, date: string): Promise<
 
   if (!schedule || !court) return []
 
-  const slots: TimeSlot[] = []
   const [openH, openM] = schedule.openTime.split(':').map(Number)
   const [closeH, closeM] = schedule.closeTime.split(':').map(Number)
   const slotMin = schedule.slotDuration
 
-  let currentH = openH
-  let currentM = openM
+  const openMinutes = openH * 60 + openM
+  let closeMinutes = closeH * 60 + closeM
+  // Handle midnight-crossing schedules (e.g. open 08:00, close 01:00 next day)
+  if (closeMinutes <= openMinutes) closeMinutes += 24 * 60
 
-  while (currentH * 60 + currentM + slotMin <= closeH * 60 + closeM) {
-    const startStr = `${String(currentH).padStart(2, '0')}:${String(currentM).padStart(2, '0')}`
-    const endMin = currentH * 60 + currentM + slotMin
-    const endH = Math.floor(endMin / 60)
-    const endMins = endMin % 60
-    const endStr = `${String(endH).padStart(2, '0')}:${String(endMins).padStart(2, '0')}`
+  // Pre-compute next-day date string for slots that cross midnight
+  const [ny, nm, nd] = date.split('-').map(Number)
+  const nextDate = new Date(ny, nm - 1, nd + 1).toISOString().slice(0, 10)
 
-    // Interpret slot times in Argentina timezone (UTC-3) so isPast is correct
-    const slotStart = new Date(`${date}T${startStr}:00${TZ_OFFSET}`)
-    const slotEnd = new Date(`${date}T${endStr}:00${TZ_OFFSET}`)
+  function minToDate(totalMin: number): Date {
+    const h = Math.floor(totalMin / 60) % 24
+    const m = totalMin % 60
+    const t = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+    return new Date(`${totalMin >= 24 * 60 ? nextDate : date}T${t}:00${TZ_OFFSET}`)
+  }
+
+  const slots: TimeSlot[] = []
+  let cursor = openMinutes
+
+  while (cursor + slotMin <= closeMinutes) {
+    const startH = Math.floor(cursor / 60) % 24
+    const startM = cursor % 60
+    const endCursor = cursor + slotMin
+    const endH = Math.floor(endCursor / 60) % 24
+    const endM = endCursor % 60
+
+    const startStr = `${String(startH).padStart(2, '0')}:${String(startM).padStart(2, '0')}`
+    const endStr = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`
+
+    const slotStart = minToDate(cursor)
+    const slotEnd = minToDate(endCursor)
 
     const isBooked = typedBookings.some(
       (b: TimeRange) => b.startTime < slotEnd && b.endTime > slotStart
@@ -64,18 +81,16 @@ export async function getAvailableSlots(courtId: string, date: string): Promise<
     const isBlocked = typedBlocks.some(
       (b: TimeRange) => b.startTime < slotEnd && b.endTime > slotStart
     )
-
     const isPast = slotStart < new Date()
 
     slots.push({
       start: startStr,
       end: endStr,
       available: !isBooked && !isBlocked && !isPast,
-      price: Number(court.pricePerHour) * (slotMin / 60),
+      price: Number(court.pricePerHour),
     })
 
-    currentH = endH
-    currentM = endMins
+    cursor = endCursor
   }
 
   return slots

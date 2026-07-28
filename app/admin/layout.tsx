@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
@@ -53,7 +53,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               </div>
               <div>
                 <p style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '0.85rem', color: '#EBE9DF', lineHeight: 1.1 }}>
-                  AJClubPadel
+                  AJ Padel Club
                 </p>
                 <p style={{ fontSize: '0.58rem', color: '#AE552D', fontFamily: 'var(--font-inter)', letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700, marginTop: '0.1rem' }}>
                   Superadmin

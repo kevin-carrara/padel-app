@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/db/prisma'
+﻿import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
@@ -347,7 +347,7 @@ export default async function DashboardPage() {
               fontFamily: 'var(--font-montserrat)', fontWeight: 800,
               fontSize: '1.5rem', color: '#d4e4fa', marginBottom: '.75rem',
             }}>
-              ¡Bienvenido a Ajpadelclub!
+              ¡Bienvenido a AJ Padel Club!
             </h2>
             <p style={{
               fontFamily: 'var(--font-inter), sans-serif',

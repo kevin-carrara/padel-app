@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import {
   PencilSimple, Check, X, TennisBall, User, ShieldCheck,
   CalendarBlank, Phone, EnvelopeSimple, Warning,
@@ -99,11 +100,12 @@ export function ProfileClient({ profile, email }: Props) {
           {/* Avatar */}
           <div className="pp-avatar-xl" aria-label={`Avatar de ${displayName}`}>
             {profile.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 src={profile.avatarUrl}
                 alt={displayName}
                 referrerPolicy="no-referrer"
+                width={140}
+                height={140}
                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '9999px' }}
               />
             ) : (

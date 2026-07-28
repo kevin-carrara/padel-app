@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { ClubDirectory } from './ClubDirectory'
@@ -282,7 +282,7 @@ export default async function ClubesPage() {
       {/* ── NAVBAR ── */}
       <header className="cd-nav" id="cd-header" role="banner">
         <div style={{ display: 'flex', alignItems: 'center', gap: '3rem' }}>
-          <Link href="/" className="cd-logo">Ajpadelclub</Link>
+          <Link href="/" className="cd-logo">AJ Padel Club</Link>
           <nav className="cd-nav-links" aria-label="Navegación principal">
             <a href="/clubes" className="cd-active">Clubes</a>
             <a href="#">Reservas</a>
@@ -329,8 +329,8 @@ export default async function ClubesPage() {
       <footer className="cd-footer" role="contentinfo">
         <div className="cd-footer-inner">
           <div>
-            <p className="cd-footer-brand">Ajpadelclub</p>
-            <p className="cd-footer-copy">© {new Date().getFullYear()} Ajpadelclub. Hecho para el alto rendimiento.</p>
+            <p className="cd-footer-brand">AJ Padel Club</p>
+            <p className="cd-footer-copy">© {new Date().getFullYear()} AJ Padel Club. Hecho para el alto rendimiento.</p>
           </div>
           <nav className="cd-footer-links" aria-label="Footer">
             <a href="#">Privacidad</a>

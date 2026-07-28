@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
@@ -170,7 +170,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="ad-sidebar-head">
           <Link href="/" className="ad-brand-link">
             <TennisBall size={20} color="#00dbe9" aria-hidden="true" />
-            Ajpadelclub
+            AJ Padel Club
           </Link>
           <p className="ad-brand-sub">Admin Terminal</p>
         </div>

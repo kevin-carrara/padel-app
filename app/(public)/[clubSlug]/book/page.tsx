@@ -4,8 +4,28 @@ import { prisma } from '@/lib/db/prisma'
 import { getAvailableSlots } from '@/lib/booking/availability'
 import PublicBookingForm from './PublicBookingForm'
 import {
-  MapPin, WifiHigh, TennisBall,
+  MapPin,
+  House, MagnifyingGlass, Plus, CalendarBlank, User, Question,
+  Wine, Drop, Door, Television, DropSimple, Car, WifiHigh, Key, Storefront, Student, Lamp,
 } from '@phosphor-icons/react/dist/ssr'
+import type { ComponentType } from 'react'
+
+type PhosphorIconSSR = ComponentType<{ size?: number; color?: string; weight?: string }>
+
+const AMENITY_MAP: Record<string, { label: string; Icon: PhosphorIconSSR }> = {
+  bar:         { label: 'Bar / Cantina',        Icon: Wine as PhosphorIconSSR },
+  showers:     { label: 'Duchas',               Icon: Drop as PhosphorIconSSR },
+  vestuarios:  { label: 'Vestuarios',           Icon: Door as PhosphorIconSSR },
+  tv:          { label: 'TV / Pantallas',       Icon: Television as PhosphorIconSSR },
+  free_water:  { label: 'Agua gratis',          Icon: DropSimple as PhosphorIconSSR },
+  parking:     { label: 'Estacionamiento',      Icon: Car as PhosphorIconSSR },
+  wifi:        { label: 'Wi-Fi',                Icon: WifiHigh as PhosphorIconSSR },
+  locker_room: { label: 'Casilleros',           Icon: Key as PhosphorIconSSR },
+  pro_shop:    { label: 'Tienda de equipos',    Icon: Storefront as PhosphorIconSSR },
+  coaching:    { label: 'Clases / Coaching',    Icon: Student as PhosphorIconSSR },
+  lighting:    { label: 'Iluminación nocturna', Icon: Lamp as PhosphorIconSSR },
+}
+
 
 export const dynamic = 'force-dynamic'
 
@@ -90,12 +110,44 @@ const pbCss = `
     color: #d4e4fa; letter-spacing: -.02em; line-height: 1.1;
     margin: 0 0 .625rem;
   }
+  .pb-hero-desc {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: 1rem; color: rgba(195,197,217,0.65); line-height: 1.55;
+    margin: 0 0 .75rem; max-width: 600px;
+  }
+  @media (max-width: 767px) { .pb-hero-desc { font-size: .875rem; } }
+
   .pb-hero-meta {
     display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
     font-family: var(--font-montserrat), sans-serif; font-size: 1rem;
     color: rgba(195,197,217,0.65);
   }
   .pb-hero-meta-item { display: flex; align-items: center; gap: .5rem; }
+  /* Amenities in hero: hidden on mobile */
+  .pb-hero-meta-amenities { display: contents; }
+  @media (max-width: 767px) {
+    .pb-hero-meta-amenities { display: none; }
+  }
+
+  /* Mobile-only amenities strip — below the hero */
+  .pb-amenities-mobile {
+    display: none;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(183,196,255,0.07);
+  }
+  @media (max-width: 767px) {
+    .pb-amenities-mobile {
+      display: flex; flex-wrap: wrap; gap: .5rem;
+      font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+      font-size: .75rem; color: rgba(183,196,255,0.65);
+    }
+  }
+  .pb-amenity-mobile-item {
+    display: flex; align-items: center; gap: .375rem;
+    padding: .3rem .75rem; border-radius: 9999px;
+    background: rgba(18,33,49,0.60);
+    border: 1px solid rgba(183,196,255,0.10);
+  }
 
   /* Main container */
   .pb-main {
@@ -196,6 +248,7 @@ export default async function PublicBookPage({
     select: {
       id: true, name: true, slug: true,
       address: true, coverUrl: true, amenities: true,
+      description: true,
       subscriptionStatus: true,
       courts: {
         where: { isActive: true },
@@ -215,10 +268,11 @@ export default async function PublicBookPage({
 
   const selectedDate = query.date ?? new Date().toISOString().slice(0, 10)
 
-  // Fetch slot availability for all courts in parallel
-  const allCourtSlots = await Promise.all(
-    courts.map(c => getAvailableSlots(c.id, selectedDate))
-  )
+  // Sequential fetch to avoid exhausting the single Prisma connection pool slot
+  const allCourtSlots: Awaited<ReturnType<typeof getAvailableSlots>>[] = []
+  for (const court of courts) {
+    allCourtSlots.push(await getAvailableSlots(court.id, selectedDate))
+  }
 
   const selectedCourtIndex = courts.findIndex(c => c.id === selectedCourtId)
   const slots = selectedCourtIndex >= 0 ? allCourtSlots[selectedCourtIndex] : []
@@ -233,7 +287,6 @@ export default async function PublicBookPage({
   }))
 
   const selectedCourt = courts.find(c => c.id === selectedCourtId) ?? null
-  const hasWifi = club.amenities.includes('wifi')
 
   return (
     <>
@@ -243,7 +296,7 @@ export default async function PublicBookPage({
         {/* TopNav */}
         <nav className="pb-topnav" aria-label="Top navigation">
           <div style={{ display: 'flex', alignItems: 'center', gap: '3rem' }}>
-            <Link href="/" className="pb-logo">Ajpadelclub</Link>
+            <Link href="/" className="pb-logo">AJ Padel Club</Link>
             <div className="pb-nav-links">
               <Link href="/clubes" className="pb-nav-link">Clubes</Link>
               <Link href="#" className="pb-nav-link pb-nav-link-active">Reservas</Link>
@@ -280,6 +333,9 @@ export default async function PublicBookPage({
               </div>
             )}
             <h1 className="pb-hero-title">{club.name}</h1>
+            {club.description && (
+              <p className="pb-hero-desc">{club.description}</p>
+            )}
             <div className="pb-hero-meta">
               {club.address && (
                 <div className="pb-hero-meta-item">
@@ -287,21 +343,39 @@ export default async function PublicBookPage({
                   <span>{club.address}</span>
                 </div>
               )}
-              {selectedCourt && (
-                <div className="pb-hero-meta-item">
-                  <TennisBall size={18} color="#b7c4ff" />
-                  <span>{selectedCourt.name}</span>
-                </div>
-              )}
-              {hasWifi && (
-                <div className="pb-hero-meta-item">
-                  <WifiHigh size={18} color="#b7c4ff" />
-                  <span>WiFi Gratis</span>
-                </div>
-              )}
+              <div className="pb-hero-meta-amenities">
+                {club.amenities.map(key => {
+                  const amenity = AMENITY_MAP[key]
+                  if (!amenity) return null
+                  const { label, Icon } = amenity
+                  return (
+                    <div key={key} className="pb-hero-meta-item">
+                      <Icon size={18} color="#b7c4ff" />
+                      <span>{label}</span>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
           </div>
         </section>
+
+        {/* Mobile amenities strip — below hero, hidden on desktop */}
+        {club.amenities.length > 0 && (
+          <div className="pb-amenities-mobile" aria-label="Servicios e instalaciones">
+            {club.amenities.map(key => {
+              const amenity = AMENITY_MAP[key]
+              if (!amenity) return null
+              const { label, Icon } = amenity
+              return (
+                <span key={key} className="pb-amenity-mobile-item">
+                  <Icon size={13} color="rgba(183,196,255,0.65)" />
+                  {label}
+                </span>
+              )
+            })}
+          </div>
+        )}
 
         {/* Main booking section */}
         <main className="pb-main">
@@ -331,27 +405,29 @@ export default async function PublicBookPage({
         {/* Mobile bottom nav */}
         <div className="pb-mobile-nav" aria-label="Mobile navigation">
           <div className="pb-mnav-item pb-mnav-inactive">
-            <span className="pb-mnav-icon">🏠</span>
+            <House size={22} aria-hidden="true" />
             <span className="pb-mnav-label">Inicio</span>
           </div>
           <div className="pb-mnav-item pb-mnav-inactive">
-            <span className="pb-mnav-icon">🔍</span>
+            <MagnifyingGlass size={22} aria-hidden="true" />
             <span className="pb-mnav-label">Explorar</span>
           </div>
-          <div className="pb-mnav-fab" aria-hidden="true">+</div>
+          <div className="pb-mnav-fab" aria-hidden="true">
+            <Plus size={28} />
+          </div>
           <div className="pb-mnav-item pb-mnav-active">
-            <span className="pb-mnav-icon">📅</span>
+            <CalendarBlank size={22} aria-hidden="true" />
             <span className="pb-mnav-label">Mis Canchas</span>
           </div>
           <div className="pb-mnav-item pb-mnav-inactive">
-            <span className="pb-mnav-icon">👤</span>
+            <User size={22} aria-hidden="true" />
             <span className="pb-mnav-label">Perfil</span>
           </div>
         </div>
 
         {/* Desktop floating help */}
         <a href={`/${clubSlug}`} className="pb-fab">
-          <span>❓</span>
+          <Question size={18} aria-hidden="true" />
           <span>¿Necesitas ayuda?</span>
         </a>
 
@@ -359,8 +435,8 @@ export default async function PublicBookPage({
         <footer className="pb-footer">
           <div className="pb-footer-inner">
             <div>
-              <p className="pb-footer-logo">Ajpadelclub</p>
-              <p className="pb-footer-copy">© 2024 Ajpadelclub. Hecho para el alto rendimiento.</p>
+              <p className="pb-footer-logo">AJ Padel Club</p>
+              <p className="pb-footer-copy">© 2024 AJ Padel Club. Hecho para el alto rendimiento.</p>
             </div>
             <div className="pb-footer-links">
               <Link href="#" className="pb-footer-link">Privacidad</Link>

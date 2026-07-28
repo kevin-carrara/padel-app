@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -121,7 +121,7 @@ export default function RegisterPage() {
             fontFamily: 'var(--font-montserrat),sans-serif', fontWeight: 800,
             fontSize: '1.5rem', color: '#FFFFFF', textDecoration: 'none', letterSpacing: '-0.02em',
           }}>
-            AJClubPadel
+            AJ Padel Club
           </Link>
         </div>
 
@@ -176,7 +176,7 @@ export default function RegisterPage() {
             fontSize: '1.5rem', color: AH.green, textDecoration: 'none',
             letterSpacing: '-0.02em', display: 'block', marginBottom: '2.5rem',
           }} className="rg-mobile-logo">
-            AJClubPadel
+            AJ Padel Club
           </Link>
 
           <div style={{ marginBottom: '2rem' }}>

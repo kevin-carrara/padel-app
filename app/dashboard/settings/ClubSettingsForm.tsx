@@ -203,11 +203,6 @@ const ciCss = `
     font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
     font-size: .5625rem; color: rgba(195,197,217,0.22); margin: 0;
   }
-  .ci-url-error {
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .6875rem; color: #ff6b6b; margin-top: .3rem;
-  }
-
   /* Amenities */
   .ci-amenities-grid {
     display: grid; grid-template-columns: 1fr 1fr; gap: .3125rem;
@@ -313,7 +308,6 @@ export default function ClubSettingsForm({ club }: { club: Club }) {
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [previewError, setPreviewError] = useState(false)
-  const [uploadedFromFile, setUploadedFromFile] = useState(false)
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -345,7 +339,6 @@ export default function ClubSettingsForm({ club }: { club: Club }) {
 
       const { data } = supabase.storage.from('padel-app').getPublicUrl(path)
       setForm(p => ({ ...p, coverUrl: data.publicUrl }))
-      setUploadedFromFile(true)
       setPreviewError(false)
       toast.success(`Imagen lista · ${originalKB}KB → ${compressedKB}KB. Guardá los cambios.`)
     } catch {
@@ -480,7 +473,7 @@ export default function ClubSettingsForm({ club }: { club: Club }) {
                 <button
                   type="button"
                   className="ci-cover-remove"
-                  onClick={() => { setForm(p => ({ ...p, coverUrl: '' })); setPreviewError(false); setUploadedFromFile(false) }}
+                  onClick={() => { setForm(p => ({ ...p, coverUrl: '' })); setPreviewError(false) }}
                 >
                   ✕ Quitar
                 </button>
@@ -506,22 +499,6 @@ export default function ClubSettingsForm({ club }: { club: Club }) {
               onChange={handleFileChange}
               disabled={uploading}
             />
-
-            {!uploadedFromFile && (
-              <div style={{ marginTop: '.625rem' }}>
-                <label className="ci-field-label">O pegá una URL</label>
-                <input
-                  type="url"
-                  className="ci-input"
-                  placeholder="https://images.unsplash.com/…"
-                  value={form.coverUrl}
-                  onChange={e => { setForm(p => ({ ...p, coverUrl: e.target.value })); setPreviewError(false) }}
-                />
-                {previewError && form.coverUrl && (
-                  <p className="ci-url-error">No se pudo cargar la imagen. Verificá la URL.</p>
-                )}
-              </div>
-            )}
           </div>
 
           <hr className="ci-sep" />

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import Image from 'next/image'
 import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
@@ -17,7 +17,7 @@ async function getClubCount(): Promise<number> {
 }
 
 const pfCss = `
-  /* ── Ajpadelclub · Luminous Velocity ── */
+  /* ── AJ Padel Club · Luminous Velocity ── */
   .pf-root {
     background: #051424;
     color: #d4e4fa;
@@ -273,9 +273,9 @@ export default async function LandingPage() {
 
       {/* ── NAVBAR ── */}
       <header className="pf-nav" id="pf-header" role="banner">
-        <a href="/" className="pf-logo" aria-label="Ajpadelclub — inicio">
+        <a href="/" className="pf-logo" aria-label="AJ Padel Club — inicio">
           <Lightning size={20} weight="fill" color="#00dbe9" aria-hidden="true" />
-          Ajpadelclub
+          AJ Padel Club
         </a>
 
         <nav className="pf-nav-links" aria-label="Navegación principal">
@@ -549,7 +549,7 @@ export default async function LandingPage() {
             {([
               {
                 q: '¿Cómo funciona la digitalización del club?',
-                a: 'Ajpadelclub provee una interfaz intuitiva donde podés cargar tus canchas, horarios y tarifas. Tus clientes podrán reservar directamente desde un link personalizado de tu club.',
+                a: 'AJ Padel Club provee una interfaz intuitiva donde podés cargar tus canchas, horarios y tarifas. Tus clientes podrán reservar directamente desde un link personalizado de tu club.',
               },
               {
                 q: '¿Tiene costo de mantenimiento?',
@@ -603,7 +603,7 @@ export default async function LandingPage() {
       <footer className="pf-footer" role="contentinfo">
         <div className="pf-footer-inner">
           <div className="pf-footer-brand">
-            <p className="pf-footer-brand-name">Ajpadelclub</p>
+            <p className="pf-footer-brand-name">AJ Padel Club</p>
             <p>La plataforma definitiva para la gestión de clubes y reservas de padel de alto rendimiento.</p>
           </div>
 
@@ -638,7 +638,7 @@ export default async function LandingPage() {
         </div>
 
         <div className="pf-footer-bottom">
-          <p>© {new Date().getFullYear()} Ajpadelclub. Hecho para el alto rendimiento.</p>
+          <p>© {new Date().getFullYear()} AJ Padel Club. Hecho para el alto rendimiento.</p>
         </div>
       </footer>
 

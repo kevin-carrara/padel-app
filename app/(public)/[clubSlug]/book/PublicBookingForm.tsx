@@ -1,8 +1,15 @@
 'use client'
 
 import { useState, useMemo, useCallback, useRef } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
+import {
+  TennisBall, CalendarBlank, SquaresFour, List,
+  SlidersHorizontal, CheckCircle, Warning, Check, Plus,
+  CreditCard, Buildings, X, ArrowRight,
+} from '@phosphor-icons/react'
+import { PadelCourtIcon } from '@/components/ui/PadelCourtIcon'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 type TimeSlot = { start: string; end: string; available: boolean; price: number }
@@ -348,6 +355,30 @@ const css = `
 
   /* bottom spacing for filter bar */
   .ucv-bottom-pad { padding-bottom:7rem; }
+
+  /* List view */
+  .pbf-slot-list { display:flex; flex-direction:column; gap:.5rem; }
+  .pbf-list-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:.875rem 1.25rem; border-radius:.875rem; border:1px solid;
+    cursor:pointer; transition:all .15s; gap:1rem;
+  }
+  .pbf-list-row-free { background:rgba(18,33,49,.60); border-color:rgba(67,70,86,.10); }
+  .pbf-list-row-free:hover { border-color:rgba(183,196,255,.28); background:rgba(22,40,60,.70); }
+  .pbf-list-row-popular { background:linear-gradient(135deg,rgba(0,30,80,.70),rgba(0,80,160,.45)); border-color:rgba(0,100,220,.35); }
+  .pbf-list-row-sel { background:linear-gradient(135deg,rgba(0,64,160,.65),rgba(0,180,240,.40)); border-color:rgba(0,190,240,.60); box-shadow:0 0 0 3px rgba(0,190,240,.15); }
+  .pbf-list-time { font-family:var(--font-montserrat),sans-serif; font-size:1.125rem; font-weight:800; color:#d4e4fa; letter-spacing:-.01em; min-width:3.5rem; }
+  .pbf-list-range { font-family:var(--font-montserrat),sans-serif; font-size:.8125rem; color:rgba(195,197,217,.50); flex:1; }
+  .pbf-list-price { font-family:var(--font-montserrat),sans-serif; font-size:1rem; font-weight:700; color:#b7c4ff; white-space:nowrap; }
+  .pbf-list-btn {
+    padding:.5rem 1.25rem; border-radius:.625rem; border:none; cursor:pointer;
+    font-family:var(--font-montserrat),sans-serif; font-size:.8125rem; font-weight:700;
+    background:linear-gradient(135deg,#0064c8,#0098d8); color:#fff;
+    transition:opacity .15s; white-space:nowrap; flex-shrink:0;
+  }
+  .pbf-list-btn:hover { opacity:.88; }
+  .pbf-list-btn-sel { background:linear-gradient(135deg,#00b4e6,#00dbe9); color:#002682; }
+  .pbf-list-popular-dot { width:6px; height:6px; border-radius:50%; background:#a8c0ff; flex-shrink:0; }
 `
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -386,7 +417,7 @@ const SURFACE_LABEL: Record<string, string> = {
 
 // ── GlassCard with spotlight ──────────────────────────────────────────────────
 function GlassCard({ className = '', style = {}, children, onClick }: {
-  className?: string; style?: React.CSSProperties; children: React.ReactNode; onClick?: () => void
+  className?: string; style?: CSSProperties; children: ReactNode; onClick?: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
 
@@ -423,6 +454,9 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
   const selectedCourtId = searchParams.get('courtId') ?? courtsWithAvailability[0]?.id ?? ''
   const selectedDate = searchParams.get('date') ?? getToday()
 
+  // ── ui state ─────────────────────────────────────────────────────────────
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+
   // ── booking state ────────────────────────────────────────────────────────
   const [loading, setLoading] = useState(false)
   const [selectedSlot, setSelectedSlot] = useState('')
@@ -440,7 +474,8 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
   // ── computed ─────────────────────────────────────────────────────────────
   const slotMap = useMemo(() => new Map(slots.map(s => [s.start, s])), [slots])
   const slotDuration = useMemo(() => slots.length ? computeDurMin(slots[0].start, slots[0].end) : 90, [slots])
-  const availableCount = useMemo(() => slots.filter(s => s.available).length, [slots])
+  const availableSlots = useMemo(() => slots.filter(s => s.available), [slots])
+  const availableCount = availableSlots.length
   const selectedSlotObj = useMemo(() => slotMap.get(selectedSlot) ?? null, [slotMap, selectedSlot])
 
   const totalPrice = useMemo(() => {
@@ -529,12 +564,16 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
       <>
         <style dangerouslySetInnerHTML={{ __html: css }} />
         <div className="pbf-success">
-          <div className="pbf-success-icon">✓</div>
+          <div className="pbf-success-icon">
+            <CheckCircle size={40} color="#00dbe9" weight="light" />
+          </div>
           <p className="pbf-success-tag">Reserva confirmada</p>
           <h2 className="pbf-success-title">¡Hasta la cancha!</h2>
           <div className="pbf-success-ref">Ref: #{createdRef}</div>
           <p className="pbf-success-desc">Tu reserva fue procesada exitosamente. ¡Te esperamos!</p>
-          <button className="pbf-success-cta" onClick={resetForm}>Reservar otro horario →</button>
+          <button className="pbf-success-cta" onClick={resetForm} style={{ display: 'inline-flex', alignItems: 'center', gap: '.5rem' }}>
+            Reservar otro horario <ArrowRight size={16} />
+          </button>
         </div>
       </>
     )
@@ -573,7 +612,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
 
               <div className="ucv-featured-top">
                 <div className="ucv-featured-court-label">
-                  <span className="ucv-featured-court-icon" aria-hidden="true">🎾</span>
+                  <PadelCourtIcon size={20} color="#b7c4ff" aria-hidden="true" />
                   <span className="ucv-featured-court-tag">{featuredCourt.name}</span>
                 </div>
                 <span className={`ucv-avail-badge ${featuredCourt.hasAvailable ? 'ucv-avail-now' : 'ucv-avail-none'}`}>
@@ -627,7 +666,9 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                 >
                   <div className="ucv-mini-top">
                     <div className="ucv-mini-left">
-                      <div className="ucv-mini-icon" aria-hidden="true">🎾</div>
+                      <div className="ucv-mini-icon" aria-hidden="true">
+                        <PadelCourtIcon size={20} color="#b7c4ff" />
+                      </div>
                       <span className="ucv-mini-name">{court.name}</span>
                     </div>
                     <span
@@ -664,7 +705,9 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
               onClick={() => handleCourtSelect(court.id)}
             >
               <div className="ucv-horiz-left">
-                <div className="ucv-horiz-icon" aria-hidden="true">🎾</div>
+                <div className="ucv-horiz-icon" aria-hidden="true">
+                  <PadelCourtIcon size={28} color="#b7c4ff" />
+                </div>
                 <div>
                   <p className="ucv-horiz-name">{court.name}</p>
                   <p className="ucv-horiz-sub">
@@ -677,7 +720,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                 onClick={e => { e.stopPropagation(); handleCourtSelect(court.id) }}
                 aria-label={`Ver horarios de ${court.name}`}
               >
-                📅
+                <CalendarBlank size={20} />
               </button>
             </GlassCard>
           ))}
@@ -707,67 +750,121 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
             {' '}horario{availableCount !== 1 ? 's' : ''} disponible{availableCount !== 1 ? 's' : ''}
           </p>
           <div className="pbf-view-toggle">
-            <button className="pbf-view-btn pbf-view-on" aria-label="Vista cuadrícula">⊞</button>
-            <button className="pbf-view-btn pbf-view-off" aria-label="Vista lista">☰</button>
+            <button
+              className={`pbf-view-btn ${viewMode === 'grid' ? 'pbf-view-on' : 'pbf-view-off'}`}
+              aria-label="Vista cuadrícula"
+              aria-pressed={viewMode === 'grid'}
+              onClick={() => setViewMode('grid')}
+            >
+              <SquaresFour size={18} />
+            </button>
+            <button
+              className={`pbf-view-btn ${viewMode === 'list' ? 'pbf-view-on' : 'pbf-view-off'}`}
+              aria-label="Vista lista"
+              aria-pressed={viewMode === 'list'}
+              onClick={() => setViewMode('list')}
+            >
+              <List size={18} />
+            </button>
           </div>
         </div>
 
-        {/* Slot grid */}
-        <div className="pbf-slot-grid">
-          {slots.length === 0 && (
+        {/* Empty state */}
+        {availableSlots.length === 0 && (
+          <div className="pbf-slot-grid">
             <div className="pbf-empty">
-              <div className="pbf-empty-icon">🎾</div>
+              <div className="pbf-empty-icon">
+                <TennisBall size={40} color="rgba(183,196,255,0.30)" weight="duotone" />
+              </div>
               <h3 className="pbf-empty-title">Sin horarios para este día</h3>
               <p className="pbf-empty-desc">Usá los botones Hoy / Mañana para ver disponibilidad.</p>
             </div>
-          )}
-          {slots.map(slot => {
-            const popular = slot.available && isPopularHour(slot.start)
-            const isSel = slot.start === selectedSlot
-            const dur = computeDurMin(slot.start, slot.end)
+          </div>
+        )}
 
-            const cardClass = `pbf-slot ${!slot.available ? 'pbf-slot-busy' : isSel ? 'pbf-slot-selected' : popular ? 'pbf-slot-popular' : 'pbf-slot-free'}`
-            const badgeClass = `pbf-badge ${!slot.available ? 'pbf-badge-busy' : popular ? 'pbf-badge-popular' : 'pbf-badge-free'}`
-            const badgeLabel = !slot.available ? 'Ocupado' : popular ? 'Más Popular' : 'Libre'
-            const ctaClass = `pbf-cta ${!slot.available ? 'pbf-cta-busy' : isSel ? 'pbf-cta-sel' : 'pbf-cta-free'}`
-
-            return (
-              <div
-                key={slot.start}
-                className={cardClass}
-                onClick={() => slot.available && handleSlotSelect(slot.start)}
-                role={slot.available ? 'button' : undefined}
-                tabIndex={slot.available ? 0 : undefined}
-                aria-label={slot.available ? `Reservar ${fmt(slot.start)} – ${fmt(slot.end)}` : `Ocupado: ${fmt(slot.start)}`}
-                onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && slot.available) handleSlotSelect(slot.start) }}
-              >
-                {(popular || isSel) && <div className="pbf-glow" aria-hidden="true" />}
-                <div>
-                  <div className={badgeClass}>
-                    <span className="pbf-badge-dot" aria-hidden="true" />
-                    {badgeLabel}
-                  </div>
-                </div>
-                <div>
-                  <div className="pbf-time">{fmt(slot.start)}</div>
-                  <div className="pbf-time-range">{fmt(slot.start)} – {fmt(slot.end)}</div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: '.25rem' }}>
-                  <span className="pbf-price">{fmtARS(slot.price)}</span>
-                  <span className="pbf-price-dur">/ {dur} min</span>
-                </div>
-                <button
-                  className={ctaClass}
-                  disabled={!slot.available}
-                  onClick={e => { e.stopPropagation(); if (slot.available) handleSlotSelect(slot.start) }}
-                  tabIndex={-1}
+        {/* Grid view */}
+        {viewMode === 'grid' && availableSlots.length > 0 && (
+          <div className="pbf-slot-grid">
+            {availableSlots.map(slot => {
+              const popular = isPopularHour(slot.start)
+              const isSel = slot.start === selectedSlot
+              const dur = computeDurMin(slot.start, slot.end)
+              const cardClass = `pbf-slot ${isSel ? 'pbf-slot-selected' : popular ? 'pbf-slot-popular' : 'pbf-slot-free'}`
+              const badgeClass = `pbf-badge ${popular ? 'pbf-badge-popular' : 'pbf-badge-free'}`
+              const badgeLabel = popular ? 'Más Popular' : 'Libre'
+              const ctaClass = `pbf-cta ${isSel ? 'pbf-cta-sel' : 'pbf-cta-free'}`
+              return (
+                <div
+                  key={slot.start}
+                  className={cardClass}
+                  onClick={() => handleSlotSelect(slot.start)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Reservar ${fmt(slot.start)} – ${fmt(slot.end)}`}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleSlotSelect(slot.start) }}
                 >
-                  {!slot.available ? 'No Disponible' : isSel ? 'Confirmar Selección' : 'Reservar Ahora'}
-                </button>
-              </div>
-            )
-          })}
-        </div>
+                  {(popular || isSel) && <div className="pbf-glow" aria-hidden="true" />}
+                  <div>
+                    <div className={badgeClass}>
+                      <span className="pbf-badge-dot" aria-hidden="true" />
+                      {badgeLabel}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="pbf-time">{fmt(slot.start)}</div>
+                    <div className="pbf-time-range">{fmt(slot.start)} – {fmt(slot.end)}</div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '.25rem' }}>
+                    <span className="pbf-price">{fmtARS(slot.price)}</span>
+                    <span className="pbf-price-dur">/ {dur} min</span>
+                  </div>
+                  <button
+                    className={ctaClass}
+                    onClick={e => { e.stopPropagation(); handleSlotSelect(slot.start) }}
+                    tabIndex={-1}
+                  >
+                    {isSel ? 'Confirmar Selección' : 'Reservar Ahora'}
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {/* List view */}
+        {viewMode === 'list' && availableSlots.length > 0 && (
+          <div className="pbf-slot-list" role="list">
+            {availableSlots.map(slot => {
+              const popular = isPopularHour(slot.start)
+              const isSel = slot.start === selectedSlot
+              const dur = computeDurMin(slot.start, slot.end)
+              const rowClass = `pbf-list-row ${isSel ? 'pbf-list-row-sel' : popular ? 'pbf-list-row-popular' : 'pbf-list-row-free'}`
+              return (
+                <div
+                  key={slot.start}
+                  className={rowClass}
+                  onClick={() => handleSlotSelect(slot.start)}
+                  role="listitem"
+                  tabIndex={0}
+                  aria-label={`Reservar ${fmt(slot.start)} – ${fmt(slot.end)}`}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleSlotSelect(slot.start) }}
+                >
+                  <span className="pbf-list-time">{fmt(slot.start)}</span>
+                  <span className="pbf-list-range">{fmt(slot.start)} – {fmt(slot.end)} · {dur} min</span>
+                  {popular && <span className="pbf-list-popular-dot" aria-label="Horario popular" />}
+                  <span className="pbf-list-price">{fmtARS(slot.price)}</span>
+                  <button
+                    className={`pbf-list-btn ${isSel ? 'pbf-list-btn-sel' : ''}`}
+                    onClick={e => { e.stopPropagation(); handleSlotSelect(slot.start) }}
+                    tabIndex={-1}
+                  >
+                    {isSel ? 'Seleccionado' : 'Reservar'}
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* ── STICKY FILTER BAR ── */}
@@ -795,7 +892,9 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
               <span className="sfb-filter-tag">Filter</span>
               <span className="sfb-filter-val">Duración: {slotDuration}min</span>
             </div>
-            <button className="sfb-tune-btn" aria-label="Más filtros">⚙</button>
+            <button className="sfb-tune-btn" aria-label="Más filtros">
+              <SlidersHorizontal size={18} />
+            </button>
           </div>
         </div>
       </div>
@@ -814,7 +913,9 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                 <p className="pbf-mtime">{fmt(selectedSlotObj.start)} – {fmt(selectedSlotObj.end)}</p>
                 <p className="pbf-mprice">{fmtARS(selectedSlotObj.price)} base</p>
               </div>
-              <button className="pbf-mclose" onClick={() => setShowModal(false)} aria-label="Cerrar">×</button>
+              <button className="pbf-mclose" onClick={() => setShowModal(false)} aria-label="Cerrar">
+                <X size={16} />
+              </button>
             </div>
             <div className="pbf-mdivider" />
             <div className="pbf-mbody">
@@ -831,16 +932,18 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
               <p className="pbf-label" style={{ marginBottom: '.75rem' }}>Equipamiento adicional</p>
               <div className="pbf-addon">
                 <div className="pbf-addon-info">
-                  <span className="pbf-addon-name">🎾 Pelotas</span>
+                  <span className="pbf-addon-name">Pelotas</span>
                   <span className="pbf-addon-price">+$500</span>
                 </div>
                 <div className="pbf-addon-ctrl">
-                  <button className={`pbf-chk-btn ${ballsSelected ? 'pbf-chk-on' : 'pbf-chk-off'}`} onClick={() => setBallsSelected(v => !v)} aria-pressed={ballsSelected} aria-label="Agregar pelotas">{ballsSelected ? '✓' : '+'}</button>
+                  <button className={`pbf-chk-btn ${ballsSelected ? 'pbf-chk-on' : 'pbf-chk-off'}`} onClick={() => setBallsSelected(v => !v)} aria-pressed={ballsSelected} aria-label="Agregar pelotas">
+                    {ballsSelected ? <Check size={14} /> : <Plus size={14} />}
+                  </button>
                 </div>
               </div>
               <div className="pbf-addon">
                 <div className="pbf-addon-info">
-                  <span className="pbf-addon-name">🏏 Paletas</span>
+                  <span className="pbf-addon-name">Paletas</span>
                   <span className="pbf-addon-price">+$1.500 / unidad</span>
                 </div>
                 <div className="pbf-addon-ctrl">
@@ -851,17 +954,25 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                       <button className="pbf-qty-btn" onClick={() => setRacketCount(v => Math.min(4, v + 1))} disabled={racketCount >= 4} aria-label="Más">+</button>
                     </>
                   )}
-                  <button className={`pbf-chk-btn ${racketsSelected ? 'pbf-chk-on' : 'pbf-chk-off'}`} onClick={() => setRacketsSelected(v => !v)} aria-pressed={racketsSelected} aria-label="Agregar paletas">{racketsSelected ? '✓' : '+'}</button>
+                  <button className={`pbf-chk-btn ${racketsSelected ? 'pbf-chk-on' : 'pbf-chk-off'}`} onClick={() => setRacketsSelected(v => !v)} aria-pressed={racketsSelected} aria-label="Agregar paletas">
+                    {racketsSelected ? <Check size={14} /> : <Plus size={14} />}
+                  </button>
                 </div>
               </div>
 
               <p className="pbf-label" style={{ margin: '1.25rem 0 .75rem' }}>Método de pago</p>
               <div className="pbf-pay-row">
                 <button className={`pbf-pay-btn ${paymentMethod === 'card' ? 'pbf-pay-on' : 'pbf-pay-off'}`} onClick={() => setPaymentMethod('card')} aria-pressed={paymentMethod === 'card'}>
-                  <span className="pbf-pay-icon">💳</span>Tarjeta
+                  <span className="pbf-pay-icon" style={{ display: 'flex', justifyContent: 'center', marginBottom: '.25rem' }}>
+                    <CreditCard size={20} />
+                  </span>
+                  Tarjeta
                 </button>
                 <button className={`pbf-pay-btn ${paymentMethod === 'at_club' ? 'pbf-pay-on' : 'pbf-pay-off'}`} onClick={() => setPaymentMethod('at_club')} aria-pressed={paymentMethod === 'at_club'}>
-                  <span className="pbf-pay-icon">🏛️</span>En el club
+                  <span className="pbf-pay-icon" style={{ display: 'flex', justifyContent: 'center', marginBottom: '.25rem' }}>
+                    <Buildings size={20} />
+                  </span>
+                  En el club
                 </button>
               </div>
 
@@ -879,10 +990,15 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                 </div>
               </div>
 
-              {bookingError && <div className="pbf-err"><span>⚠</span><span>{bookingError}</span></div>}
+              {bookingError && (
+                <div className="pbf-err">
+                  <Warning size={16} weight="fill" aria-hidden="true" />
+                  <span>{bookingError}</span>
+                </div>
+              )}
 
               <button className="pbf-confirm" onClick={doBooking} disabled={loading}>
-                {loading ? '⌛ Procesando…' : `Confirmar Reserva · ${fmtARS(totalPrice)}`}
+                {loading ? 'Procesando…' : `Confirmar Reserva · ${fmtARS(totalPrice)}`}
               </button>
             </div>
           </div>

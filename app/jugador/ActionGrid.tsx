@@ -157,7 +157,7 @@ export function ActionGrid() {
         </Link>
 
         {/* Mi perfil */}
-        <Link href="/jugador/perfil" className="aj-card aj-card-secondary">
+        <Link href="/profile" className="aj-card aj-card-secondary">
           <UserCircle
             size={28}
             color="#AE552D"

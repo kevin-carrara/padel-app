@@ -3,6 +3,7 @@ import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import { z } from 'zod'
+import { rateLimit, rateLimitExceeded } from '@/lib/rate-limit'
 
 const schema = z.object({
   name: z.string().min(2),
@@ -22,6 +23,9 @@ function slugify(text: string) {
 }
 
 export async function POST(request: NextRequest) {
+  const rl = rateLimit(request, 'auth:register', { limit: 5, windowMs: 15 * 60 * 1000 })
+  if (!rl.success) return rateLimitExceeded(rl.resetAt)
+
   const body = await request.json()
   const parsed = schema.safeParse(body)
   if (!parsed.success) {

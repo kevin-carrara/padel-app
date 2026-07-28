@@ -1,9 +1,12 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import { CourtPosition, PlayerLevel } from '@prisma/client'
+import { rateLimit, rateLimitExceeded } from '@/lib/rate-limit'
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  const rl = rateLimit(request, 'player:onboarding', { limit: 5, windowMs: 15 * 60 * 1000 })
+  if (!rl.success) return rateLimitExceeded(rl.resetAt)
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 

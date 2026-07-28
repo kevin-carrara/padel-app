@@ -1,10 +1,11 @@
-'use client'
+﻿'use client'
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   SquaresFour, CalendarDots, ChartLineUp, Gear, TennisBall,
 } from '@phosphor-icons/react'
+
 
 const msCss = `
   /* ── MobileSidebar · Luminous Velocity ── */
@@ -88,7 +89,7 @@ export default function MobileSidebar({ userName }: { userName: string }) {
       <header className="ms-topbar" aria-label="Admin mobile nav">
         <Link href="/" className="ms-brand">
           <TennisBall size={18} color="#00dbe9" aria-hidden="true" />
-          <span className="ms-brand-name">Ajpadelclub</span>
+          <span className="ms-brand-name">AJ Padel Club</span>
         </Link>
 
         <div className="ms-user-pill">

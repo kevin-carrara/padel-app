@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -365,7 +365,7 @@ export default function LoginPage() {
 
           <div className="lf-env-line">
             <div className="lf-env-bar" />
-            <span className="lf-env-text">Ajpadelclub · Entorno Digital</span>
+            <span className="lf-env-text">AJ Padel Club · Entorno Digital</span>
           </div>
         </div>
       </section>
@@ -380,7 +380,7 @@ export default function LoginPage() {
         <div className="lf-form-wrap">
           {/* Brand anchor */}
           <div className="lf-brand">
-            <Link href="/" className="lf-brand-name">Ajpadelclub</Link>
+            <Link href="/" className="lf-brand-name">AJ Padel Club</Link>
             <div className="lf-brand-bar" />
           </div>
 

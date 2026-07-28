@@ -32,7 +32,7 @@ export default function AdminMobileSidebar({ userEmail }: { userEmail: string })
           </div>
           <div>
             <p style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '0.85rem', color: '#EBE9DF', lineHeight: 1 }}>
-              AJClubPadel
+              AJ Padel Club
             </p>
             <p style={{ fontSize: '0.55rem', color: '#AE552D', fontFamily: 'var(--font-inter)', letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700 }}>
               Superadmin

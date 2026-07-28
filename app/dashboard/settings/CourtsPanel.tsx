@@ -82,19 +82,6 @@ const cpCss = `
     font-weight: 800; font-size: 1.125rem; color: #d4e4fa; margin: 0;
   }
   .cp-header-right { display: flex; align-items: center; gap: .625rem; }
-  .cp-view-toggle {
-    display: flex; border-radius: 8px; overflow: hidden;
-    border: 1px solid rgba(183,196,255,0.12);
-    background: rgba(39,54,71,0.20);
-  }
-  .cp-view-btn {
-    padding: 5px 10px; border: none; background: transparent; cursor: pointer;
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .625rem; font-weight: 700; letter-spacing: .10em;
-    text-transform: uppercase; color: rgba(195,197,217,0.40);
-    transition: all .15s;
-  }
-  .cp-view-btn-active { background: rgba(183,196,255,0.12); color: #b7c4ff; }
   .cp-add-btn {
     display: inline-flex; align-items: center; gap: .375rem;
     padding: .5rem 1.125rem; border-radius: .625rem; border: none; cursor: pointer;
@@ -483,6 +470,9 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
   const [expandedCourtId, setExpandedCourtId] = useState<string | null>(null)
   const [savingSchedule, setSavingSchedule] = useState(false)
   const [editSchedules, setEditSchedules] = useState<Record<string, DaySchedule[]>>({})
+  const [editingCourtId, setEditingCourtId] = useState<string | null>(null)
+  const [editForm, setEditForm] = useState({ name: '', surface: 'cristal', pricePerHour: '', isIndoor: false })
+  const [savingEdit, setSavingEdit] = useState(false)
 
   function setF(field: string) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -498,6 +488,7 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
     if (expandedCourtId === court.id) {
       setExpandedCourtId(null)
     } else {
+      setEditingCourtId(null)
       setExpandedCourtId(court.id)
       if (!editSchedules[court.id]) {
         setEditSchedules(prev => ({ ...prev, [court.id]: initDaySchedules(court.schedules) }))
@@ -547,6 +538,38 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
     setCourts(prev => prev.map(c => c.id === courtId ? { ...c, isActive: !current } : c))
   }
 
+  function openEdit(court: Court) {
+    setExpandedCourtId(null)
+    setEditingCourtId(court.id)
+    setEditForm({
+      name: court.name,
+      surface: court.surface,
+      pricePerHour: String(Number(court.pricePerHour)),
+      isIndoor: court.isIndoor,
+    })
+  }
+
+  async function handleEditSave() {
+    if (!editingCourtId) return
+    setSavingEdit(true)
+    const res = await fetch(`/api/courts/${editingCourtId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: editForm.name,
+        surface: editForm.surface,
+        pricePerHour: Number(editForm.pricePerHour),
+        isIndoor: editForm.isIndoor,
+      }),
+    })
+    if (!res.ok) { toast.error('Error al guardar'); setSavingEdit(false); return }
+    const { court } = await res.json()
+    setCourts(prev => prev.map(c => c.id === editingCourtId ? { ...c, ...court } : c))
+    setEditingCourtId(null)
+    setSavingEdit(false)
+    toast.success('Cancha actualizada')
+  }
+
   async function saveSchedules(courtId: string) {
     const days = editSchedules[courtId]
     if (!days) return
@@ -594,10 +617,6 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
         <div className="cp-section-header">
           <h3 className="cp-section-title">Gestión de Canchas</h3>
           <div className="cp-header-right">
-            <div className="cp-view-toggle">
-              <button type="button" className="cp-view-btn cp-view-btn-active">GRID</button>
-              <button type="button" className="cp-view-btn">LISTA</button>
-            </div>
             <button
               type="button"
               className="cp-add-btn"
@@ -609,8 +628,8 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
           </div>
         </div>
 
-        {/* Create form (slide down) */}
-        {showCreate && (
+        {/* Create form + grid: hidden when a panel is open */}
+        {showCreate && !editingCourtId && !expandedCourtId && (
           <div className="cp-create-form">
             <p className="cp-form-title">Nueva cancha</p>
             <form onSubmit={handleCreate}>
@@ -624,7 +643,7 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
                   />
                 </div>
                 <div>
-                  <label className="cp-form-label">Precio/hora ($)</label>
+                  <label className="cp-form-label">Precio por turno ($)</label>
                   <input
                     required type="number" className="cp-form-input"
                     value={form.pricePerHour} onChange={setF('pricePerHour')}
@@ -662,8 +681,8 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
           </div>
         )}
 
-        {/* Courts grid */}
-        <div className="cp-courts-grid">
+        {/* Courts grid: hidden when a panel is open */}
+        {!editingCourtId && !expandedCourtId && <div className="cp-courts-grid">
           {courts.map(court => {
             const isExpanded = expandedCourtId === court.id
             const grad = SURFACE_GRADIENT[court.surface] ?? SURFACE_GRADIENT.cemento
@@ -702,7 +721,7 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
 
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span className="cp-court-price">
-                      ${Number(court.pricePerHour).toLocaleString('es-AR')}/h
+                      ${Number(court.pricePerHour).toLocaleString('es-AR')}/turno
                     </span>
                     <span className="cp-court-bookings">
                       {court._count.bookings} reservas
@@ -723,7 +742,11 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
                       </button>
                     )}
                     <div className="cp-btns-row">
-                      <button type="button" className="cp-btn-ghost-sm">
+                      <button
+                        type="button"
+                        className="cp-btn-ghost-sm"
+                        onClick={() => openEdit(court)}
+                      >
                         <PencilSimple size={12} /> Editar
                       </button>
                       {court.isActive ? (
@@ -758,7 +781,88 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
             <p className="cp-new-card-label">Nueva Cancha</p>
             <p className="cp-new-card-sub">Configurar especificaciones</p>
           </div>
-        </div>
+        </div>}
+
+        {/* Edit panel */}
+        {editingCourtId && (() => {
+          const ec = courts.find(c => c.id === editingCourtId)
+          if (!ec) return null
+          return (
+            <div className="cp-schedule-panel">
+              <div className="cp-sch-header">
+                <div>
+                  <h4 className="cp-sch-title">Editar Cancha</h4>
+                  <p className="cp-sch-subtitle">{ec.name}</p>
+                </div>
+                <button type="button" className="cp-sch-close" onClick={() => setEditingCourtId(null)}>
+                  <X size={14} />
+                </button>
+              </div>
+              <div className="cp-sch-body">
+                <div className="cp-form-grid">
+                  <div>
+                    <label className="cp-form-label">Nombre</label>
+                    <input
+                      required
+                      className="cp-form-input"
+                      value={editForm.name}
+                      onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <label className="cp-form-label">Precio por turno ($)</label>
+                    <input
+                      required
+                      type="number"
+                      className="cp-form-input"
+                      value={editForm.pricePerHour}
+                      onChange={e => setEditForm(f => ({ ...f, pricePerHour: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <label className="cp-form-label">Superficie</label>
+                    <select
+                      className="cp-form-input"
+                      value={editForm.surface}
+                      onChange={e => setEditForm(f => ({ ...f, surface: e.target.value }))}
+                    >
+                      <option value="cristal">Cristal</option>
+                      <option value="moqueta">Moqueta</option>
+                      <option value="cemento">Cemento</option>
+                    </select>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'flex-end', paddingBottom: '.125rem' }}>
+                    <label className="cp-form-checkbox-row">
+                      <input
+                        type="checkbox"
+                        checked={editForm.isIndoor}
+                        onChange={e => setEditForm(f => ({ ...f, isIndoor: e.target.checked }))}
+                      />
+                      Techada (interior)
+                    </label>
+                  </div>
+                </div>
+                <div className="cp-sch-footer">
+                  <button
+                    type="button"
+                    className="cp-sch-save-btn"
+                    disabled={savingEdit}
+                    onClick={handleEditSave}
+                  >
+                    {savingEdit ? 'Guardando…' : 'Guardar cambios'}
+                  </button>
+                  <button
+                    type="button"
+                    className="cp-sch-cancel-btn"
+                    onClick={() => setEditingCourtId(null)}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            </div>
+          )
+        })()}
 
         {/* Schedule config panel */}
         {expandedCourt && (

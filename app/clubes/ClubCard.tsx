@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation'
 import { MapPin, Star } from '@phosphor-icons/react'
 import { getClubCover, CLUB_LOGO_STYLE } from '@/lib/club-image'
+import Image from 'next/image'
 
 export type ClubCardData = {
   id: string
@@ -87,12 +88,11 @@ export function ClubCard({ club, index, isPlayer }: Props) {
     >
       {/* Cover image */}
       <div className="cd-cover" style={{ background: logoStyle?.bg ?? '#0d1c2d' }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={coverUrl}
           alt={club.name}
           referrerPolicy="no-referrer"
-          loading="lazy"
+          fill
           className="cd-cover-img"
           style={{
             objectFit: logoStyle?.fit ?? 'cover',

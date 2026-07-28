@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   CalendarBlank, Clock, TennisBall,
   Note, Buildings, User, Phone,
@@ -433,7 +434,7 @@ export default async function BookingDetailPage({
               <div className="bd-player-card">
                 <div className="bd-player-avatar">
                   {playerAvatar
-                    ? <img src={playerAvatar} alt={playerDisplayName} />
+                    ? <Image src={playerAvatar} alt={playerDisplayName} width={46} height={46} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     : playerInitial
                   }
                 </div>

@@ -17,13 +17,13 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: { default: 'AJClubPadel', template: '%s | AJClubPadel' },
+  title: { default: 'AJ Padel Club', template: '%s | AJ Padel Club' },
   description: 'Reserva tu cancha de padel en segundos.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'AJClubPadel',
+    title: 'AJ Padel Club',
   },
   formatDetection: { telephone: false },
   themeColor: '#004740',

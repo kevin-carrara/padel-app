@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useTransition } from 'react'
 import {
@@ -381,11 +381,11 @@ export default function ClubsTable({ clubs: initialClubs }: Props) {
                   {club.admin.email && (() => {
                     const isPending = club.subscriptionStatus === 'pending'
                     const subject = isPending
-                      ? encodeURIComponent(`Bienvenido a AJClubPadel - ${club.name}`)
-                      : encodeURIComponent(`AJClubPadel - ${club.name}`)
+                      ? encodeURIComponent(`Bienvenido a AJ Padel Club - ${club.name}`)
+                      : encodeURIComponent(`AJ Padel Club - ${club.name}`)
                     const body = isPending
                       ? encodeURIComponent(
-                          `Hola ${club.admin.fullName ?? ''}!\n\nSoy Kevin de AJClubPadel. Recibimos la solicitud de ${club.name} y nos pone muy contentos tenerte.\n\nQuería contactarte para conocer un poco más tu club y contarte cómo podemos ayudarte a digitalizar tus reservas de pádel.\n\n¿Tenés unos minutos para conversar esta semana?\n\nSaludos,\nKevin — AJClubPadel`
+                          `Hola ${club.admin.fullName ?? ''}!\n\nSoy Kevin de AJ Padel Club. Recibimos la solicitud de ${club.name} y nos pone muy contentos tenerte.\n\nQuería contactarte para conocer un poco más tu club y contarte cómo podemos ayudarte a digitalizar tus reservas de pádel.\n\n¿Tenés unos minutos para conversar esta semana?\n\nSaludos,\nKevin — AJ Padel Club`
                         )
                       : ''
                     const href = isPending
@@ -402,9 +402,9 @@ export default function ClubsTable({ clubs: initialClubs }: Props) {
                     const digits = club.admin.phone.replace(/\D/g, '')
                     const waMsg = isPending
                       ? encodeURIComponent(
-                          `Hola ${club.admin.fullName ?? ''}! Soy Kevin de *AJClubPadel* 👋\n\nRecibimos la solicitud de *${club.name}* y nos pone muy contentos tenerte.\n\nQuería contactarte para conocer tu club y mostrarte cómo podemos ayudarte a gestionar tus reservas de pádel de forma más fácil y profesional.\n\n¿Tenés un momento para charlar? 🎾`
+                          `Hola ${club.admin.fullName ?? ''}! Soy Kevin de *AJ Padel Club* 👋\n\nRecibimos la solicitud de *${club.name}* y nos pone muy contentos tenerte.\n\nQuería contactarte para conocer tu club y mostrarte cómo podemos ayudarte a gestionar tus reservas de pádel de forma más fácil y profesional.\n\n¿Tenés un momento para charlar? 🎾`
                         )
-                      : encodeURIComponent(`Hola ${club.admin.fullName ?? ''}, te contacto de AJClubPadel.`)
+                      : encodeURIComponent(`Hola ${club.admin.fullName ?? ''}, te contacto de AJ Padel Club.`)
                     return (
                       <a
                         href={`https://wa.me/${digits}?text=${waMsg}`}

@@ -1,7 +1,8 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
+import { rateLimit, rateLimitExceeded } from '@/lib/rate-limit'
 
 const createBookingSchema = z.object({
   courtId: z.string().min(1),
@@ -12,7 +13,10 @@ const createBookingSchema = z.object({
   notes: z.string().optional(),
 })
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  const rl = rateLimit(request, 'bookings:create', { limit: 20, windowMs: 60 * 1000 })
+  if (!rl.success) return rateLimitExceeded(rl.resetAt)
+
   const body = await request.json()
   const parsed = createBookingSchema.safeParse(body)
 
@@ -89,7 +93,7 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const clubId = searchParams.get('clubId')
   const date = searchParams.get('date')

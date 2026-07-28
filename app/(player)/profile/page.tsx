@@ -1,5 +1,11 @@
-import { redirect } from 'next/navigation'
+﻿import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
+
+export const metadata = {
+  title: 'Mi perfil — AJ Padel Club',
+  description: 'Administrá tu perfil, nivel de juego y preferencias de pádel.',
+}
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import {
@@ -434,7 +440,7 @@ export default async function PlayerProfilePage() {
             color: '#b7c4ff', textDecoration: 'none',
           }}
         >
-          Ajpadelclub
+          AJ Padel Club
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <button
@@ -450,11 +456,12 @@ export default async function PlayerProfilePage() {
           </button>
           <div className="pp-avatar pp-avatar-sm">
             {profile.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 src={profile.avatarUrl}
                 alt={displayName}
                 referrerPolicy="no-referrer"
+                width={32}
+                height={32}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             ) : (
@@ -491,8 +498,8 @@ export default async function PlayerProfilePage() {
       <footer className="pp-footer" role="contentinfo">
         <div className="pp-footer-inner">
           <div>
-            <p className="pp-footer-brand">Ajpadelclub</p>
-            <p className="pp-footer-copy">© {new Date().getFullYear()} Ajpadelclub. Hecho para el alto rendimiento.</p>
+            <p className="pp-footer-brand">AJ Padel Club</p>
+            <p className="pp-footer-copy">© {new Date().getFullYear()} AJ Padel Club. Hecho para el alto rendimiento.</p>
           </div>
           <nav className="pp-footer-links" aria-label="Footer">
             <a href="#">Privacy</a>

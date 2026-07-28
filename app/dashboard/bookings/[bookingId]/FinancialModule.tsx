@@ -112,7 +112,7 @@ export function FinancialModule({
     if (grandTotal > paid) {
       setLocalPayStatus('partial')
     }
-  }, [grandTotal]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [grandTotal, localPayStatus, paidAmount])
 
   // ─── Expense CRUD ────────────────────────────────────────────────────────────
   const openAdd = () => {
