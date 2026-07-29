@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback, useMemo } from 'react'
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
@@ -16,8 +16,7 @@ interface DayData { date: string; label: string; bookings: BookingWithCourt[] }
 interface WeekData { weekStart: string; days: DayData[] }
 interface MonthBookingSummary { id: string; playerName: string; startTime: string; status: string; courtName: string }
 interface MonthData { year: number; month: number; byDate: Record<string, { count: number; bookings: MonthBookingSummary[] }> }
-interface Props { courts: Court[]; todayStr: string }
-type StatusFilter = 'all' | 'confirmed' | 'cancelled' | 'no_show' | 'completed'
+interface Props { courts: Court[]; todayStr: string; clubSlug: string }
 type ViewMode = 'week' | 'day' | 'month'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -39,13 +38,6 @@ const STATUS_LABELS: Record<string, string> = {
 const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
 const SHORT_MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
 const DAY_LABELS = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']
-const FILTERS: { key: StatusFilter; label: string }[] = [
-  { key: 'all',       label: 'Todas'       },
-  { key: 'confirmed', label: 'Confirmadas' },
-  { key: 'cancelled', label: 'Canceladas'  },
-  { key: 'no_show',   label: 'No show'     },
-  { key: 'completed', label: 'Completadas' },
-]
 
 // ─── Helpers (all UTC-safe for ART UTC-3) ────────────────────────────────────
 function getMondayStr(dateStr: string): string {
@@ -113,6 +105,133 @@ function getTopPx(isoStr: string, gStart: number): number {
 
 function getHeightPx(durationMin: number): number {
   return Math.max((durationMin / 60) * HOUR_PX, 24)
+}
+
+function layoutBookings(bookings: BookingWithCourt[]) {
+  if (!bookings.length) return []
+  const sorted = [...bookings].sort(
+    (a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
+  )
+  const laneEnds: number[] = []
+  const assigned: { booking: BookingWithCourt; lane: number }[] = []
+  for (const b of sorted) {
+    const startMs = new Date(b.startTime).getTime()
+    const endMs   = new Date(b.endTime).getTime()
+    let lane = laneEnds.findIndex(end => end <= startMs)
+    if (lane === -1) lane = laneEnds.length
+    laneEnds[lane] = endMs
+    assigned.push({ booking: b, lane })
+  }
+  return assigned.map(({ booking, lane }) => {
+    const startMs = new Date(booking.startTime).getTime()
+    const endMs   = new Date(booking.endTime).getTime()
+    const concurrent = assigned.filter(({ booking: b2 }) => {
+      const s2 = new Date(b2.startTime).getTime()
+      const e2 = new Date(b2.endTime).getTime()
+      return s2 < endMs && e2 > startMs
+    })
+    const totalCols = concurrent.reduce((mx, { lane: l }) => Math.max(mx, l + 1), 1)
+    return { booking, lane, totalCols }
+  })
+}
+
+const MIN_LANE_PX = 42
+
+interface DayColProps {
+  bookings: BookingWithCourt[]
+  isToday: boolean
+  gridHeight: number
+  totalHours: number
+  gridStart: number
+  nowPx: number
+  courtColorMap: Record<string, { bg: string; border: string }>
+  onBookingClick: (id: string) => void
+}
+
+function DayCol({ bookings, isToday, gridHeight, totalHours, gridStart, nowPx, courtColorMap, onBookingClick }: DayColProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [colWidth, setColWidth] = useState(80)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => setColWidth(entry.contentRect.width))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const maxLanes = Math.max(1, Math.floor(colWidth / MIN_LANE_PX))
+  const laid = layoutBookings(bookings)
+
+  return (
+    <div ref={ref} style={{
+      position: 'relative', height: `${gridHeight}px`,
+      background: isToday ? 'rgba(0,82,255,0.03)' : 'transparent',
+      borderLeft: '1px solid rgba(183,196,255,0.05)',
+      overflow: 'hidden',
+    }}>
+      {Array.from({ length: totalHours }).map((_, i) => (
+        <div key={`h${i}`} className="wc-hour-line" style={{ top: `${i * HOUR_PX}px` }} />
+      ))}
+      {Array.from({ length: totalHours }).map((_, i) => (
+        <div key={`hf${i}`} className="wc-half-line" style={{ top: `${i * HOUR_PX + HOUR_PX / 2}px` }} />
+      ))}
+
+      {laid.map(({ booking: b, lane, totalCols }) => {
+        if (lane >= maxLanes) return null
+        const top = getTopPx(b.startTime, gridStart)
+        const ht  = getHeightPx(b.durationMin)
+        if (top + ht < 0 || top > gridHeight) return null
+        const isCancelled = b.status === 'cancelled'
+        const isNoShow    = b.status === 'no_show'
+        const isActive    = !isCancelled && !isNoShow
+        const cc          = courtColorMap[b.court.name] ?? COURT_COLORS[0]
+        const isLive      = nowPx >= top && nowPx <= top + ht
+        const visibleCols = Math.min(totalCols, maxLanes)
+        const pct         = 100 / visibleCols
+        const hiddenCount = (totalCols > maxLanes && lane === maxLanes - 1) ? totalCols - maxLanes : 0
+
+        return (
+          <button
+            key={b.id}
+            className="wc-booking"
+            onClick={() => onBookingClick(b.id)}
+            style={{
+              top: `${top + 2}px`,
+              height: `${ht - 4}px`,
+              left: `calc(${lane * pct}% + 2px)`,
+              width: `calc(${pct}% - 4px)`,
+              right: 'auto',
+              background: isActive ? cc.bg : isCancelled ? STATUS_BG.cancelled : STATUS_BG.no_show,
+              borderColor: isActive ? 'transparent' : isNoShow ? 'rgba(0,219,233,0.35)' : 'rgba(183,196,255,0.10)',
+              borderStyle: isNoShow ? 'dashed' : 'solid',
+              opacity: isCancelled ? 0.35 : 1,
+              zIndex: 5,
+              boxShadow: isLive && isActive ? '0 0 12px rgba(0,219,233,0.40)' : 'none',
+            }}
+          >
+            <div className="wc-booking-time">
+              {isLive && isActive && <span className="wc-live-dot" />}
+              {isLive && isActive && <span style={{ fontSize: '.55rem', fontWeight: 800, letterSpacing: '.06em', color: '#fff' }}>LIVE</span>}
+              {!isLive && formatHM(b.startTime)}
+            </div>
+            <div className="wc-booking-name">{b.playerName}</div>
+            {ht > 48 && <div className="wc-booking-court">{b.court.name}</div>}
+            {hiddenCount > 0 && (
+              <span style={{
+                position: 'absolute', top: '3px', right: '3px',
+                background: 'rgba(0,0,0,0.50)', color: '#fff',
+                fontSize: '.5rem', fontWeight: 800,
+                padding: '1px 4px', borderRadius: '4px', lineHeight: 1.5,
+              }}>
+                +{hiddenCount}
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
 }
 
 function getMonthCells(year: number, month: number) {
@@ -206,23 +325,9 @@ const wcCss = `
   }
   .wc-today-btn:hover { background: rgba(0,219,233,0.18); }
 
-  /* ── Filters ── */
-  .wc-filters { display: flex; gap: .375rem; flex-wrap: wrap; margin-bottom: 1rem; }
-  .wc-filter-btn {
-    padding: 5px 14px; border-radius: 9999px; cursor: pointer; transition: all .15s;
-    border: 1px solid rgba(183,196,255,0.12);
-    background: transparent; color: rgba(195,197,217,0.50);
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif; font-size: .78rem; font-weight: 600;
-  }
-  .wc-filter-btn:hover { border-color: rgba(183,196,255,0.25); color: rgba(195,197,217,0.80); }
-  .wc-filter-btn-active {
-    background: #0052ff; border-color: #0052ff; color: #fff;
-    box-shadow: 0 0 10px rgba(0,82,255,0.30);
-  }
 
   /* ── Calendar grid ── */
   .wc-grid-wrap { overflow-x: auto; overflow-y: auto; max-height: 66vh; }
-  .wc-grid-min { min-width: 520px; }
   .wc-day-header-row {
     position: sticky; top: 0; z-index: 30;
     background: rgba(5,20,36,0.92); backdrop-filter: blur(12px);
@@ -236,10 +341,18 @@ const wcCss = `
   .wc-day-header-cell:hover { background: rgba(183,196,255,0.05); }
   .wc-day-label { font-family: var(--font-geist-sans), var(--font-inter), sans-serif; font-weight: 700; font-size: .625rem; letter-spacing: .10em; text-transform: uppercase; }
   .wc-day-num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px; font-family: var(--font-montserrat), sans-serif; font-weight: 800; font-size: 1.1rem; }
+  @media (max-width: 640px) {
+    .wc-day-label { font-size: .5rem; letter-spacing: .04em; }
+    .wc-day-num { width: 24px; height: 24px; font-size: .85rem; }
+    .wc-day-header-cell { padding: 8px 2px; }
+    .wc-booking { left: 1px; right: 1px; padding: 3px 4px; }
+    .wc-booking-time { font-size: .5rem; }
+    .wc-booking-name { font-size: .625rem; }
+  }
 
   /* ── Booking blocks ── */
   .wc-booking {
-    position: absolute; left: 3px; right: 3px;
+    position: absolute;
     border-radius: 10px; padding: 5px 7px; text-align: left;
     cursor: pointer; overflow: hidden; z-index: 5;
     transition: all .15s;
@@ -318,12 +431,12 @@ const wcCss = `
 `
 
 // ─── Component ────────────────────────────────────────────────────────────────
-export default function WeeklyCalendar({ courts, todayStr }: Props) {
+export default function WeeklyCalendar({ courts, todayStr, clubSlug }: Props) {
   const [gridStart] = useState(() => Math.max(getARTNow().hour - 1, 8))
   const totalHours = GRID_END_HOUR - gridStart
   const gridHeight = totalHours * HOUR_PX
 
-  const [viewMode, setViewMode]     = useState<ViewMode>('week')
+  const [viewMode, setViewMode]     = useState<ViewMode>('day')
   const [weekMonday, setWeekMonday] = useState<string>(() => getMondayStr(todayStr))
   const [selDay, setSelDay]         = useState<string>(todayStr)
   const [monthView, setMonthView]   = useState(() => {
@@ -333,9 +446,8 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
   const [weekData, setWeekData]   = useState<WeekData | null>(null)
   const [dayData, setDayData]     = useState<DayData | null>(null)
   const [monthData, setMonthData] = useState<MonthData | null>(null)
-  const [loading, setLoading]     = useState(true)
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
-  const [nowTime, setNowTime]           = useState(() => getARTNow())
+  const [loading, setLoading] = useState(true)
+  const [nowTime, setNowTime] = useState(() => getARTNow())
   const router = useRouter()
 
   const nowPx    = (nowTime.hour - gridStart + nowTime.min / 60) * HOUR_PX
@@ -383,12 +495,12 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
 
   const goToDay = (day: string) => { setSelDay(day); setViewMode('day') }
   const weekContainsToday = weekMonday <= todayStr && shiftDate(weekMonday, 6) >= todayStr
-  const applyFilter = (bks: BookingWithCourt[]) =>
-    statusFilter === 'all' ? bks : bks.filter(b => b.status === statusFilter)
-
-  const filteredDays   = weekData?.days.map(d => ({ ...d, bookings: applyFilter(d.bookings) }))
-  const filteredDayBks = applyFilter(dayData?.bookings ?? [])
-  const displayDays    = filteredDays ?? []
+  const displayDays    = weekData?.days ?? []
+  const displayDayBks  = dayData?.bookings ?? []
+  const nWeekCourts    = Math.max(courts.length, 1)
+  const weekTotalCols  = displayDays.length * nWeekCourts
+  const weekGridCols   = `44px repeat(${weekTotalCols}, 1fr)`
+  const weekMinWidth   = 44 + weekTotalCols * 52
 
   // Derived stats from week data
   const weekStats = useMemo(() => {
@@ -431,65 +543,19 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
           ))}
         </div>
 
-        {/* Day/court columns */}
+        {/* Day/court columns — each measures its own width to compute maxLanes */}
         {cols.map(col => (
-          <div key={col.id} style={{
-            position: 'relative', height: `${gridHeight}px`,
-            background: col.isToday ? 'rgba(0,82,255,0.03)' : 'transparent',
-            borderLeft: '1px solid rgba(183,196,255,0.05)',
-          }}>
-            {Array.from({ length: totalHours }).map((_, i) => (
-              <div key={`h${i}`} className="wc-hour-line" style={{ top: `${i * HOUR_PX}px` }} />
-            ))}
-            {Array.from({ length: totalHours }).map((_, i) => (
-              <div key={`hf${i}`} className="wc-half-line" style={{ top: `${i * HOUR_PX + HOUR_PX / 2}px` }} />
-            ))}
-
-            {col.bookings.map(b => {
-              const top   = getTopPx(b.startTime, gridStart)
-              const ht    = getHeightPx(b.durationMin)
-              if (top + ht < 0 || top > gridHeight) return null
-              const isCancelled = b.status === 'cancelled'
-              const isNoShow    = b.status === 'no_show'
-              const isActive    = !isCancelled && !isNoShow
-              const cc          = courtColorMap[b.court.name] ?? COURT_COLORS[0]
-              const isLive      = nowPx >= top && nowPx <= top + ht
-
-              return (
-                <button
-                  key={b.id}
-                  className="wc-booking"
-                  onClick={() => router.push(`/dashboard/bookings/${b.id}`)}
-                  style={{
-                    top: `${top + 2}px`,
-                    height: `${ht - 4}px`,
-                    background: isActive
-                      ? cc.bg
-                      : isCancelled
-                        ? STATUS_BG.cancelled
-                        : STATUS_BG.no_show,
-                    borderColor: isActive
-                      ? 'transparent'
-                      : isNoShow
-                        ? 'rgba(0,219,233,0.35)'
-                        : 'rgba(183,196,255,0.10)',
-                    borderStyle: isNoShow ? 'dashed' : 'solid',
-                    opacity: isCancelled ? 0.35 : 1,
-                    zIndex: 5,
-                    boxShadow: isLive && isActive ? '0 0 12px rgba(0,219,233,0.40)' : 'none',
-                  }}
-                >
-                  <div className="wc-booking-time">
-                    {isLive && isActive && <span className="wc-live-dot" />}
-                    {isLive && isActive && <span style={{ fontSize: '.55rem', fontWeight: 800, letterSpacing: '.06em', color: '#fff' }}>LIVE</span>}
-                    {!isLive && formatHM(b.startTime)}
-                  </div>
-                  <div className="wc-booking-name">{b.playerName}</div>
-                  {ht > 48 && <div className="wc-booking-court">{b.court.name}</div>}
-                </button>
-              )
-            })}
-          </div>
+          <DayCol
+            key={col.id}
+            bookings={col.bookings}
+            isToday={col.isToday}
+            gridHeight={gridHeight}
+            totalHours={totalHours}
+            gridStart={gridStart}
+            nowPx={nowPx}
+            courtColorMap={courtColorMap}
+            onBookingClick={id => router.push(`/dashboard/bookings/${id}`)}
+          />
         ))}
       </div>
 
@@ -550,6 +616,20 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
             ))}
           </div>
 
+          {clubSlug && (
+            <Link
+              href={`/${clubSlug}/book`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="wc-new-btn"
+              style={{ background: 'rgba(0,219,233,0.15)', boxShadow: '0 0 20px rgba(0,219,233,0.15)', color: '#00dbe9', border: '1px solid rgba(0,219,233,0.25)' }}
+            >
+              <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M224 104a8 8 0 0 1-16 0V59.32l-82.34 82.34a8 8 0 0 1-11.32-11.32L196.68 48H152a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8Zm-40 24a8 8 0 0 0-8 8v72H48V80h72a8 8 0 0 0 0-16H48a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16v-72a8 8 0 0 0-8-8Z"/>
+              </svg>
+              Mis horarios
+            </Link>
+          )}
           <Link href="/dashboard/bookings/new" className="wc-new-btn">
             <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
               <path d="M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8Z"/>
@@ -569,53 +649,112 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
         </button>
       </div>
 
-      {/* ── FILTERS ── */}
-      {viewMode !== 'month' && (
-        <div className="wc-filters" role="group" aria-label="Filtrar por estado">
-          {FILTERS.map(({ key, label }) => (
-            <button
-              key={key}
-              className={`wc-filter-btn${statusFilter === key ? ' wc-filter-btn-active' : ''}`}
-              onClick={() => setStatusFilter(key)}
-              aria-pressed={statusFilter === key}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
 
       {/* ── WEEK VIEW ── */}
       {viewMode === 'week' && (loading ? <WcSpinner /> : (
         <div className="wc-glass">
           <div className="wc-grid-wrap">
-            <div className="wc-grid-min">
-              {/* Day header */}
-              <div className="wc-day-header-row" style={{ display: 'grid', gridTemplateColumns: `44px repeat(${displayDays.length}, 1fr)` }}>
+            <div style={{ minWidth: `${weekMinWidth}px` }}>
+
+              {/* Day header row — each day spans nWeekCourts sub-columns */}
+              <div className="wc-day-header-row" style={{ display: 'grid', gridTemplateColumns: weekGridCols }}>
                 <div />
                 {displayDays.map(day => {
                   const isToday = day.date === todayStr
                   return (
-                    <button key={day.date} className="wc-day-header-cell" onClick={() => goToDay(day.date)}>
-                      <p className="wc-day-label" style={{ color: isToday ? '#00dbe9' : 'rgba(195,197,217,0.50)', marginBottom: '4px' }}>
-                        {day.label.split(' ')[0]}
-                      </p>
-                      <span className="wc-day-num" style={{
-                        color:      isToday ? '#002022' : '#d4e4fa',
-                        background: isToday ? '#00dbe9' : 'transparent',
-                        boxShadow:  isToday ? '0 0 12px rgba(0,219,233,0.40)' : 'none',
-                      }}>
-                        {parseInt(day.date.split('-')[2])}
-                      </span>
-                    </button>
+                    <div key={day.date} style={{ gridColumn: `span ${nWeekCourts}`, borderLeft: '1px solid rgba(183,196,255,0.05)' }}>
+                      <button className="wc-day-header-cell" style={{ width: '100%' }} onClick={() => goToDay(day.date)}>
+                        <p className="wc-day-label" style={{ color: isToday ? '#00dbe9' : 'rgba(195,197,217,0.50)', marginBottom: '4px' }}>
+                          {day.label.split(' ')[0]}
+                        </p>
+                        <span className="wc-day-num" style={{
+                          color:      isToday ? '#002022' : '#d4e4fa',
+                          background: isToday ? '#00dbe9' : 'transparent',
+                          boxShadow:  isToday ? '0 0 12px rgba(0,219,233,0.40)' : 'none',
+                        }}>
+                          {parseInt(day.date.split('-')[2])}
+                        </span>
+                      </button>
+                    </div>
                   )
                 })}
               </div>
 
-              {renderGrid(
-                displayDays.map(d => ({ id: d.date, isToday: d.date === todayStr, bookings: d.bookings })),
-                weekContainsToday
+              {/* Court sub-header row */}
+              {courts.length > 1 && (
+                <div style={{
+                  display: 'grid', gridTemplateColumns: weekGridCols,
+                  borderBottom: '1px solid rgba(183,196,255,0.08)',
+                  background: 'rgba(5,20,36,0.60)',
+                }}>
+                  <div />
+                  {displayDays.flatMap(day =>
+                    courts.map((court, i) => (
+                      <div key={`${day.date}-${court.id}`} style={{
+                        padding: '4px 5px', borderLeft: '1px solid rgba(183,196,255,0.05)',
+                        display: 'flex', alignItems: 'center', gap: '4px',
+                      }}>
+                        <span style={{
+                          width: '5px', height: '5px', borderRadius: '2px', flexShrink: 0,
+                          background: COURT_COLORS[i % COURT_COLORS.length].border,
+                        }} />
+                        <span style={{
+                          fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+                          fontSize: '.5rem', fontWeight: 700, color: 'rgba(195,197,217,0.45)',
+                          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                        }}>
+                          {court.name}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
               )}
+
+              {/* Time grid — one DayCol per court per day */}
+              <div style={{ position: 'relative' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: weekGridCols }}>
+                  {/* Time labels */}
+                  <div style={{ position: 'relative', height: `${gridHeight}px` }}>
+                    {Array.from({ length: totalHours }).map((_, i) => (
+                      <div key={i} style={{
+                        position: 'absolute', top: `${i * HOUR_PX - 8}px`, right: '8px',
+                        fontFamily: 'var(--font-geist-sans), var(--font-inter), sans-serif',
+                        fontWeight: 700, fontSize: '.5625rem', color: 'rgba(195,197,217,0.40)',
+                        userSelect: 'none',
+                      }}>
+                        {String(gridStart + i).padStart(2, '0')}
+                      </div>
+                    ))}
+                  </div>
+
+                  {displayDays.flatMap(day =>
+                    courts.map(court => (
+                      <DayCol
+                        key={`${day.date}-${court.id}`}
+                        bookings={day.bookings.filter(b => b.court.name === court.name)}
+                        isToday={day.date === todayStr}
+                        gridHeight={gridHeight}
+                        totalHours={totalHours}
+                        gridStart={gridStart}
+                        nowPx={day.date === todayStr && weekContainsToday ? nowPx : -1}
+                        courtColorMap={courtColorMap}
+                        onBookingClick={id => router.push(`/dashboard/bookings/${id}`)}
+                      />
+                    ))
+                  )}
+                </div>
+
+                {/* Now indicator */}
+                {weekContainsToday && nowPx >= 0 && nowPx <= gridHeight && (
+                  <div className="wc-now-overlay" style={{ top: `${nowPx}px` }}>
+                    <div className="wc-now-label"><span className="wc-now-label-text">{nowLabel}</span></div>
+                    <div className="wc-now-dot" />
+                    <div className="wc-now-line" />
+                  </div>
+                )}
+              </div>
+
             </div>
           </div>
         </div>
@@ -625,7 +764,7 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
       {viewMode === 'day' && (loading ? <WcSpinner /> : (
         <div className="wc-glass">
           <div className="wc-grid-wrap">
-            <div style={{ minWidth: `${44 + Math.max(courts.length, 1) * 120}px` }}>
+            <div style={{ minWidth: 0, width: '100%' }}>
               {/* Court headers */}
               <div className="wc-day-header-row" style={{ display: 'grid', gridTemplateColumns: `44px repeat(${courts.length}, 1fr)` }}>
                 <div />
@@ -644,7 +783,7 @@ export default function WeeklyCalendar({ courts, todayStr }: Props) {
                 courts.map(c => ({
                   id: c.id,
                   isToday: selDay === todayStr,
-                  bookings: filteredDayBks.filter(b => b.court.name === c.name),
+                  bookings: displayDayBks.filter(b => b.court.name === c.name),
                 })),
                 selDay === todayStr
               )}

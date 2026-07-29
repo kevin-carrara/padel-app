@@ -1,15 +1,15 @@
 'use client'
 
-import { useState, useMemo, useCallback, useRef } from 'react'
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import {
-  TennisBall, CalendarBlank, SquaresFour, List,
-  SlidersHorizontal, CheckCircle, Warning, Check, Plus,
+  CalendarBlank, CheckCircle, Warning, Check, Plus,
   CreditCard, Buildings, X, ArrowRight,
 } from '@phosphor-icons/react'
 import { PadelCourtIcon } from '@/components/ui/PadelCourtIcon'
+import WeekSlotExplorer, { type DirectSlot } from './WeekSlotExplorer'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 type TimeSlot = { start: string; end: string; available: boolean; price: number }
@@ -141,13 +141,15 @@ const css = `
     display:flex; flex-direction:column; justify-content:space-between; gap:1rem;
   }
   .ucv-mini-top { display:flex; justify-content:space-between; align-items:center; }
-  .ucv-mini-left { display:flex; align-items:center; gap:.75rem; }
+  .ucv-mini-left { display:flex; align-items:flex-start; gap:.75rem; }
   .ucv-mini-icon {
     width:40px; height:40px; border-radius:.5rem;
     background:rgba(183,196,255,0.10); display:flex; align-items:center; justify-content:center;
     font-size:1.25rem; color:#b7c4ff; border:1px solid rgba(183,196,255,0.15); flex-shrink:0;
+    margin-top:.125rem;
   }
-  .ucv-mini-name { font-family:var(--font-montserrat),sans-serif; font-size:1.25rem; font-weight:600; color:#d4e4fa; }
+  .ucv-mini-name { font-family:var(--font-montserrat),sans-serif; font-size:1.25rem; font-weight:600; color:#d4e4fa; display:block; }
+  .ucv-mini-sub { font-family:var(--font-montserrat),sans-serif; font-size:.5rem; font-weight:600; letter-spacing:.09em; text-transform:uppercase; color:rgba(195,197,217,.35); margin-top:.2rem; }
   .ucv-mini-dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
   .ucv-mini-dot-avail { background:#00dbe9; box-shadow:0 0 8px rgba(0,219,233,0.60); }
   .ucv-mini-dot-busy { background:rgba(195,197,217,0.25); }
@@ -160,6 +162,14 @@ const css = `
   .ucv-mini-time { color:#d4e4fa; }
   .ucv-mini-bar { width:100%; background:rgba(18,33,49,0.80); height:3px; border-radius:999px; overflow:hidden; }
   .ucv-mini-bar-fill { background:#b7c4ff; height:100%; border-radius:999px; }
+  .ucv-mini-book-btn {
+    width:100%; margin-top:.5rem; padding:.4375rem .75rem; border-radius:.5rem;
+    background:rgba(183,196,255,.10); border:1px solid rgba(183,196,255,.18);
+    color:#b7c4ff; font-family:var(--font-montserrat),sans-serif;
+    font-size:.5625rem; font-weight:700; letter-spacing:.10em; text-transform:uppercase;
+    cursor:pointer; transition:all .12s;
+  }
+  .ucv-mini-book-btn:hover { background:rgba(183,196,255,.20); border-color:rgba(183,196,255,.35); }
   .ucv-mini-slots { display:flex; gap:.375rem; overflow-x:auto; padding-bottom:.25rem; }
   .ucv-slot-chip {
     padding:.3rem .75rem; border-radius:.375rem; flex-shrink:0;
@@ -294,15 +304,22 @@ const css = `
 
   /* ── Modal ── */
   .pbf-overlay { position:fixed; inset:0; z-index:80; background:rgba(5,20,36,.80); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:1rem; }
-  .pbf-modal { width:100%; max-width:520px; max-height:90vh; overflow-y:auto; background:rgba(12,24,42,.96); border:1px solid rgba(67,70,86,.12); border-radius:1.5rem; animation:pbf-modal-in .25s ease both; scrollbar-width:thin; scrollbar-color:rgba(183,196,255,.15) transparent; }
-  .pbf-mhead { padding:1.5rem 1.5rem 0; display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
-  .pbf-mtag { font-family:var(--font-montserrat),sans-serif; font-size:.5625rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:rgba(195,197,217,.45); margin:0 0 .375rem; }
-  .pbf-mtime { font-family:var(--font-montserrat),sans-serif; font-size:1.5rem; font-weight:800; color:#d4e4fa; margin:0 0 .25rem; }
-  .pbf-mprice { font-family:var(--font-montserrat),sans-serif; font-size:1rem; font-weight:700; color:#b7c4ff; margin:0; }
+  .pbf-modal { width:100%; max-width:480px; max-height:88vh; overflow-y:auto; background:rgba(12,24,42,.96); border:1px solid rgba(67,70,86,.12); border-radius:1.5rem; animation:pbf-modal-in .22s ease both; scrollbar-width:thin; scrollbar-color:rgba(183,196,255,.15) transparent; }
+  @media (max-width:640px) {
+    .pbf-overlay { align-items:flex-end; padding:0; }
+    .pbf-modal { border-radius:1.5rem 1.5rem 0 0; max-height:82vh; max-width:100%; }
+  }
+  .pbf-mhead { padding:1.25rem 1.25rem 0; display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
+  .pbf-mtag { font-family:var(--font-montserrat),sans-serif; font-size:.5625rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:rgba(195,197,217,.45); margin:0 0 .25rem; }
+  .pbf-mcourtname { font-family:var(--font-montserrat),sans-serif; font-size:1.125rem; font-weight:700; color:#d4e4fa; margin:0 0 .1rem; }
+  .pbf-mcourttype { font-family:var(--font-montserrat),sans-serif; font-size:.5rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(195,197,217,.40); margin:0 0 .5rem; }
+  .pbf-mtime { font-family:var(--font-montserrat),sans-serif; font-size:1.375rem; font-weight:800; color:#b7c4ff; margin:0 0 .2rem; }
+  .pbf-mprice { font-family:var(--font-montserrat),sans-serif; font-size:.875rem; font-weight:600; color:rgba(195,197,217,.55); margin:0; }
   .pbf-mclose { width:36px; height:36px; border-radius:50%; background:rgba(39,54,71,.60); border:1px solid rgba(67,70,86,.12); color:#d4e4fa; font-size:1.25rem; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .12s; line-height:1; }
   .pbf-mclose:hover { background:rgba(60,70,90,.80); }
-  .pbf-mdivider { height:1px; background:rgba(67,70,86,.10); margin:1.25rem 0; }
-  .pbf-mbody { padding:0 1.5rem; }
+  .pbf-mdivider { height:1px; background:rgba(67,70,86,.10); margin:1rem 0; }
+  .pbf-mbody { padding:0 1.25rem; }
+  @media (max-width:640px) { .pbf-mbody { padding:0 1rem; } }
 
   .pbf-field { margin-bottom:1rem; }
   .pbf-label { display:block; font-family:var(--font-montserrat),sans-serif; font-size:.625rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(195,197,217,.45); margin-bottom:.5rem; }
@@ -355,6 +372,19 @@ const css = `
 
   /* bottom spacing for filter bar */
   .ucv-bottom-pad { padding-bottom:7rem; }
+
+  /* Date nav (Hoy / Mañana) */
+  .dnav-wrap { display:flex; gap:.375rem; margin-top:2rem; margin-bottom:0; background:rgba(5,15,30,.55); padding:.3rem; border-radius:.875rem; border:1px solid rgba(67,70,86,.08); width:fit-content; }
+  .dnav-btn { padding:.5rem 1.25rem; border-radius:.625rem; border:none; cursor:pointer; font-family:var(--font-montserrat),sans-serif; font-size:.625rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; transition:all .15s; }
+  .dnav-active { background:#0052ff; color:#fff; box-shadow:0 0 15px rgba(0,82,255,.28); }
+  .dnav-inactive { background:none; color:rgba(195,197,217,.45); }
+  .dnav-inactive:hover { color:#d4e4fa; }
+
+  /* Week confirm in sticky bar */
+  .sfb-week-sel-info { display:flex; flex-direction:column; gap:.125rem; flex:1; min-width:0; overflow:hidden; }
+  .sfb-week-sel-val { font-family:var(--font-montserrat),sans-serif; font-size:.875rem; font-weight:700; color:#d4e4fa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sfb-confirm-btn { padding:.625rem 1.125rem; border-radius:.875rem; border:none; cursor:pointer; background:linear-gradient(135deg,#0064c8,#00b4e6); color:#fff; font-family:var(--font-montserrat),sans-serif; font-size:.8125rem; font-weight:700; white-space:nowrap; flex-shrink:0; transition:opacity .15s; }
+  .sfb-confirm-btn:hover { opacity:.88; }
 
   /* List view */
   .pbf-slot-list { display:flex; flex-direction:column; gap:.5rem; }
@@ -455,7 +485,6 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
   const selectedDate = searchParams.get('date') ?? getToday()
 
   // ── ui state ─────────────────────────────────────────────────────────────
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
 
   // ── booking state ────────────────────────────────────────────────────────
   const [loading, setLoading] = useState(false)
@@ -470,6 +499,13 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
   const [createdRef, setCreatedRef] = useState('')
   const [bookingError, setBookingError] = useState('')
   const [showModal, setShowModal] = useState(false)
+  const [directSlot, setDirectSlot] = useState<DirectSlot | null>(null)
+
+  // ── auto-open modal from URL ?slot= param (week view confirm flow) ─────────
+  const autoSlot   = searchParams.get('slot') ?? ''
+  const autoCtxKey = [searchParams.get('courtId'), searchParams.get('date'), autoSlot]
+    .filter(Boolean).join('|')
+  const processedAutoKey = useRef('')
 
   // ── computed ─────────────────────────────────────────────────────────────
   const slotMap = useMemo(() => new Map(slots.map(s => [s.start, s])), [slots])
@@ -477,11 +513,46 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
   const availableSlots = useMemo(() => slots.filter(s => s.available), [slots])
   const availableCount = availableSlots.length
   const selectedSlotObj = useMemo(() => slotMap.get(selectedSlot) ?? null, [slotMap, selectedSlot])
+  const selectedCourtName = useMemo(
+    () => courtsWithAvailability.find(c => c.id === selectedCourtId)?.name ?? '',
+    [courtsWithAvailability, selectedCourtId],
+  )
+
+  const courtMeta = useMemo(
+    () => Object.fromEntries(
+      courtsWithAvailability.map(c => [c.id, { surface: c.surface, isIndoor: c.isIndoor }])
+    ),
+    [courtsWithAvailability],
+  )
+
+  // Slot info to show in modal — direct from WeekSlotExplorer (no nav) or from URL+slotMap
+  const activeModalSlot = useMemo<DirectSlot | null>(() => {
+    if (directSlot) return directSlot
+    if (!selectedSlotObj || !selectedCourtId) return null
+    return {
+      courtId: selectedCourtId,
+      courtName: selectedCourtName,
+      date: selectedDate,
+      start: selectedSlotObj.start,
+      end: selectedSlotObj.end,
+      price: selectedSlotObj.price,
+    }
+  }, [directSlot, selectedSlotObj, selectedCourtId, selectedCourtName, selectedDate])
+
+  useEffect(() => {
+    if (!autoSlot || autoCtxKey === processedAutoKey.current) return
+    const found = slotMap.get(autoSlot)
+    if (found?.available) {
+      processedAutoKey.current = autoCtxKey
+      setSelectedSlot(autoSlot)
+      setShowModal(true)
+    }
+  }, [autoSlot, autoCtxKey, slotMap])
 
   const totalPrice = useMemo(() => {
-    const base = selectedSlotObj?.price ?? 0
+    const base = activeModalSlot?.price ?? 0
     return base + (ballsSelected ? 500 : 0) + (racketsSelected ? 1500 * racketCount : 0)
-  }, [selectedSlotObj, ballsSelected, racketsSelected, racketCount])
+  }, [activeModalSlot, ballsSelected, racketsSelected, racketCount])
 
   // Bento layout
   const featuredCourt = courtsWithAvailability.find(c => c.id === selectedCourtId) ?? courtsWithAvailability[0] ?? null
@@ -493,45 +564,40 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
   const tomorrow = getTomorrow()
 
   // ── navigation ───────────────────────────────────────────────────────────
-  const navigateTo = useCallback((courtId: string, date: string) => {
-    const p = new URLSearchParams({ courtId, date })
-    router.replace(`/${clubSlug}/book?${p}`)
-  }, [clubSlug, router])
-
   const handleCourtSelect = useCallback((courtId: string, quickSlot?: string) => {
-    const alreadySelected = courtId === selectedCourtId
-    navigateTo(courtId, selectedDate)
-    setTimeout(() => {
-      slotSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      if (alreadySelected && quickSlot && slotMap.has(quickSlot)) {
+    if (quickSlot) {
+      if (courtId === selectedCourtId && slotMap.has(quickSlot)) {
+        // Same court already loaded — open modal directly without navigation
         setSelectedSlot(quickSlot)
+        setDirectSlot(null)
         setBookingError('')
         setShowModal(true)
+      } else {
+        const p = new URLSearchParams({ courtId, date: today, slot: quickSlot })
+        router.push(`/${clubSlug}/book?${p}`)
       }
-    }, alreadySelected ? 0 : 600)
-  }, [selectedCourtId, selectedDate, navigateTo, slotMap])
-
-  const handleSlotSelect = useCallback((start: string) => {
-    setSelectedSlot(start)
-    setBookingError('')
-    setShowModal(true)
-  }, [])
+    } else {
+      slotSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [clubSlug, today, router, selectedCourtId, slotMap])
 
   // ── booking ──────────────────────────────────────────────────────────────
   async function doBooking() {
-    const slot = slotMap.get(selectedSlot)
-    if (!slot || !selectedCourtId) return
+    if (!activeModalSlot) return
     if (!playerName.trim()) { setBookingError('Por favor ingresá tu nombre.'); return }
     if (!playerPhone.trim()) { setBookingError('Por favor ingresá tu teléfono.'); return }
     setLoading(true); setBookingError('')
     try {
-      const start = new Date(`${selectedDate}T${slot.start}:00`)
-      const end = new Date(`${selectedDate}T${slot.end}:00`)
+      const { courtId, date, start: startStr, end: endStr } = activeModalSlot
+      const startFmt = startStr.length === 5 ? `${startStr}:00` : startStr
+      const endFmt   = endStr.length === 5   ? `${endStr}:00`   : endStr
+      const start = new Date(`${date}T${startFmt}`)
+      const end   = new Date(`${date}T${endFmt}`)
       const res = await fetch('/api/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          courtId: selectedCourtId,
+          courtId,
           startTime: start.toISOString(),
           endTime: end.toISOString(),
           playerName: playerName.trim(),
@@ -553,9 +619,14 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
   }
 
   function resetForm() {
-    setBookingSuccess(false); setSelectedSlot(''); setPlayerName(''); setPlayerPhone('')
+    setBookingSuccess(false); setSelectedSlot(''); setDirectSlot(null)
+    setPlayerName(''); setPlayerPhone('')
     setBallsSelected(false); setRacketsSelected(false); setRacketCount(1)
     setPaymentMethod('at_club'); setBookingError('')
+  }
+
+  function closeModal() {
+    setShowModal(false); setDirectSlot(null)
   }
 
   // ── success ──────────────────────────────────────────────────────────────
@@ -584,7 +655,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
 
-      <div className="ucv-section ucv-bottom-pad">
+      <div className="ucv-section" style={{ paddingBottom: '3rem' }}>
 
         {/* ── SECTION HEADER ── */}
         <header className="ucv-header">
@@ -669,7 +740,10 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                       <div className="ucv-mini-icon" aria-hidden="true">
                         <PadelCourtIcon size={20} color="#b7c4ff" />
                       </div>
-                      <span className="ucv-mini-name">{court.name}</span>
+                      <div>
+                        <span className="ucv-mini-name">{court.name}</span>
+                        <div className="ucv-mini-sub">{SURFACE_LABEL[court.surface] ?? court.surface} · {court.isIndoor ? 'Indoor' : 'Outdoor'}</div>
+                      </div>
                     </div>
                     <span
                       className={`ucv-mini-dot ${court.hasAvailable ? 'ucv-mini-dot-avail' : 'ucv-mini-dot-busy'}`}
@@ -684,9 +758,12 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                           <span>PRÓXIMO LIBRE</span>
                           <span className="ucv-mini-time">{fmt(court.firstAvailableTime)}</span>
                         </div>
-                        <div className="ucv-mini-bar">
-                          <div className="ucv-mini-bar-fill" style={{ width: '75%' }} />
-                        </div>
+                        <button
+                          className="ucv-mini-book-btn"
+                          onClick={e => { e.stopPropagation(); handleCourtSelect(court.id, court.firstAvailableTime!) }}
+                        >
+                          Reservar {fmt(court.firstAvailableTime)}
+                        </button>
                       </>
                     ) : (
                       <div className="ucv-mini-label"><span>SIN DISPONIBILIDAD</span></div>
@@ -733,187 +810,39 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
           <div className="ucv-divider-line" />
         </div>
 
-        {/* ── SLOTS SECTION ── */}
-        <div className="ucv-slots-header">
-          <h2 className="ucv-slots-title">
-            {featuredCourt?.name ?? 'Cancha'}
-          </h2>
-          <p className="ucv-slots-sub">
-            {featuredCourt ? `${SURFACE_LABEL[featuredCourt.surface] ?? featuredCourt.surface} · ${featuredCourt.isIndoor ? 'Indoor' : 'Al Aire Libre'}` : ''}
-          </p>
-        </div>
+        {/* ── SLOT EXPLORER ── */}
+        <WeekSlotExplorer
+          clubSlug={clubSlug}
+          courtMeta={courtMeta}
+          onSlotClick={info => { setDirectSlot(info); setShowModal(true) }}
+        />
 
-        {/* Results row */}
-        <div className="pbf-results-row">
-          <p className="pbf-results-text">
-            <span className="pbf-results-count">{availableCount}</span>
-            {' '}horario{availableCount !== 1 ? 's' : ''} disponible{availableCount !== 1 ? 's' : ''}
-          </p>
-          <div className="pbf-view-toggle">
-            <button
-              className={`pbf-view-btn ${viewMode === 'grid' ? 'pbf-view-on' : 'pbf-view-off'}`}
-              aria-label="Vista cuadrícula"
-              aria-pressed={viewMode === 'grid'}
-              onClick={() => setViewMode('grid')}
-            >
-              <SquaresFour size={18} />
-            </button>
-            <button
-              className={`pbf-view-btn ${viewMode === 'list' ? 'pbf-view-on' : 'pbf-view-off'}`}
-              aria-label="Vista lista"
-              aria-pressed={viewMode === 'list'}
-              onClick={() => setViewMode('list')}
-            >
-              <List size={18} />
-            </button>
-          </div>
-        </div>
-
-        {/* Empty state */}
-        {availableSlots.length === 0 && (
-          <div className="pbf-slot-grid">
-            <div className="pbf-empty">
-              <div className="pbf-empty-icon">
-                <TennisBall size={40} color="rgba(183,196,255,0.30)" weight="duotone" />
-              </div>
-              <h3 className="pbf-empty-title">Sin horarios para este día</h3>
-              <p className="pbf-empty-desc">Usá los botones Hoy / Mañana para ver disponibilidad.</p>
-            </div>
-          </div>
-        )}
-
-        {/* Grid view */}
-        {viewMode === 'grid' && availableSlots.length > 0 && (
-          <div className="pbf-slot-grid">
-            {availableSlots.map(slot => {
-              const popular = isPopularHour(slot.start)
-              const isSel = slot.start === selectedSlot
-              const dur = computeDurMin(slot.start, slot.end)
-              const cardClass = `pbf-slot ${isSel ? 'pbf-slot-selected' : popular ? 'pbf-slot-popular' : 'pbf-slot-free'}`
-              const badgeClass = `pbf-badge ${popular ? 'pbf-badge-popular' : 'pbf-badge-free'}`
-              const badgeLabel = popular ? 'Más Popular' : 'Libre'
-              const ctaClass = `pbf-cta ${isSel ? 'pbf-cta-sel' : 'pbf-cta-free'}`
-              return (
-                <div
-                  key={slot.start}
-                  className={cardClass}
-                  onClick={() => handleSlotSelect(slot.start)}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Reservar ${fmt(slot.start)} – ${fmt(slot.end)}`}
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleSlotSelect(slot.start) }}
-                >
-                  {(popular || isSel) && <div className="pbf-glow" aria-hidden="true" />}
-                  <div>
-                    <div className={badgeClass}>
-                      <span className="pbf-badge-dot" aria-hidden="true" />
-                      {badgeLabel}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="pbf-time">{fmt(slot.start)}</div>
-                    <div className="pbf-time-range">{fmt(slot.start)} – {fmt(slot.end)}</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '.25rem' }}>
-                    <span className="pbf-price">{fmtARS(slot.price)}</span>
-                    <span className="pbf-price-dur">/ {dur} min</span>
-                  </div>
-                  <button
-                    className={ctaClass}
-                    onClick={e => { e.stopPropagation(); handleSlotSelect(slot.start) }}
-                    tabIndex={-1}
-                  >
-                    {isSel ? 'Confirmar Selección' : 'Reservar Ahora'}
-                  </button>
-                </div>
-              )
-            })}
-          </div>
-        )}
-
-        {/* List view */}
-        {viewMode === 'list' && availableSlots.length > 0 && (
-          <div className="pbf-slot-list" role="list">
-            {availableSlots.map(slot => {
-              const popular = isPopularHour(slot.start)
-              const isSel = slot.start === selectedSlot
-              const dur = computeDurMin(slot.start, slot.end)
-              const rowClass = `pbf-list-row ${isSel ? 'pbf-list-row-sel' : popular ? 'pbf-list-row-popular' : 'pbf-list-row-free'}`
-              return (
-                <div
-                  key={slot.start}
-                  className={rowClass}
-                  onClick={() => handleSlotSelect(slot.start)}
-                  role="listitem"
-                  tabIndex={0}
-                  aria-label={`Reservar ${fmt(slot.start)} – ${fmt(slot.end)}`}
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleSlotSelect(slot.start) }}
-                >
-                  <span className="pbf-list-time">{fmt(slot.start)}</span>
-                  <span className="pbf-list-range">{fmt(slot.start)} – {fmt(slot.end)} · {dur} min</span>
-                  {popular && <span className="pbf-list-popular-dot" aria-label="Horario popular" />}
-                  <span className="pbf-list-price">{fmtARS(slot.price)}</span>
-                  <button
-                    className={`pbf-list-btn ${isSel ? 'pbf-list-btn-sel' : ''}`}
-                    onClick={e => { e.stopPropagation(); handleSlotSelect(slot.start) }}
-                    tabIndex={-1}
-                  >
-                    {isSel ? 'Seleccionado' : 'Reservar'}
-                  </button>
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* ── STICKY FILTER BAR ── */}
-      <div className="sfb-wrap" role="complementary" aria-label="Filtros de fecha">
-        <div className="sfb-inner">
-          <div className="sfb-tabs">
-            <button
-              className={`sfb-tab ${selectedDate === today ? 'sfb-tab-active' : 'sfb-tab-inactive'}`}
-              onClick={() => navigateTo(selectedCourtId, today)}
-              aria-pressed={selectedDate === today}
-            >
-              Hoy
-            </button>
-            <button
-              className={`sfb-tab ${selectedDate === tomorrow ? 'sfb-tab-active' : 'sfb-tab-inactive'}`}
-              onClick={() => navigateTo(selectedCourtId, tomorrow)}
-              aria-pressed={selectedDate === tomorrow}
-            >
-              Mañana
-            </button>
-          </div>
-          <div className="sfb-sep" aria-hidden="true" />
-          <div className="sfb-right">
-            <div className="sfb-filter-info">
-              <span className="sfb-filter-tag">Filter</span>
-              <span className="sfb-filter-val">Duración: {slotDuration}min</span>
-            </div>
-            <button className="sfb-tune-btn" aria-label="Más filtros">
-              <SlidersHorizontal size={18} />
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* ── BOOKING MODAL ── */}
-      {showModal && selectedSlotObj && (
+      {showModal && activeModalSlot && (
         <div
           className="pbf-overlay"
-          onClick={e => { if (e.target === e.currentTarget) setShowModal(false) }}
+          onClick={e => { if (e.target === e.currentTarget) closeModal() }}
           role="dialog" aria-modal="true" aria-label="Confirmar reserva"
         >
           <div className="pbf-modal">
             <div className="pbf-mhead">
               <div>
                 <p className="pbf-mtag">Confirmar Reserva</p>
-                <p className="pbf-mtime">{fmt(selectedSlotObj.start)} – {fmt(selectedSlotObj.end)}</p>
-                <p className="pbf-mprice">{fmtARS(selectedSlotObj.price)} base</p>
+                <p className="pbf-mcourtname">{activeModalSlot.courtName}</p>
+                {(() => {
+                  const meta = courtMeta[activeModalSlot.courtId]
+                  if (!meta) return null
+                  const surface = SURFACE_LABEL[meta.surface] ?? meta.surface
+                  return (
+                    <p className="pbf-mcourttype">{surface} · {meta.isIndoor ? 'Indoor' : 'Outdoor'}</p>
+                  )
+                })()}
+                <p className="pbf-mtime">{fmt(activeModalSlot.start)} – {fmt(activeModalSlot.end)}</p>
+                <p className="pbf-mprice">{fmtARS(activeModalSlot.price)} base</p>
               </div>
-              <button className="pbf-mclose" onClick={() => setShowModal(false)} aria-label="Cerrar">
+              <button className="pbf-mclose" onClick={closeModal} aria-label="Cerrar">
                 <X size={16} />
               </button>
             </div>
@@ -978,8 +907,8 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
 
               <div className="pbf-sum" style={{ marginTop: '1.25rem' }}>
                 <div className="pbf-sum-row">
-                  <span className="pbf-sum-lbl">Cancha ({slotDuration} min)</span>
-                  <span className="pbf-sum-val">{fmtARS(selectedSlotObj.price)}</span>
+                  <span className="pbf-sum-lbl">Cancha ({computeDurMin(activeModalSlot.start, activeModalSlot.end)} min)</span>
+                  <span className="pbf-sum-val">{fmtARS(activeModalSlot.price)}</span>
                 </div>
                 {ballsSelected && <div className="pbf-sum-row"><span className="pbf-sum-lbl">Pelotas</span><span className="pbf-sum-val">$500</span></div>}
                 {racketsSelected && <div className="pbf-sum-row"><span className="pbf-sum-lbl">Paletas × {racketCount}</span><span className="pbf-sum-val">{fmtARS(1500 * racketCount)}</span></div>}
