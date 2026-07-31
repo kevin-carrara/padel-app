@@ -1,6 +1,7 @@
 ﻿import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/db/prisma'
+import { createClient } from '@/lib/supabase/server'
 import { getAvailableSlots } from '@/lib/booking/availability'
 import PublicBookingForm from './PublicBookingForm'
 import {
@@ -260,6 +261,24 @@ export default async function PublicBookPage({
 
   if (!club || (club.subscriptionStatus !== 'active' && club.subscriptionStatus !== 'trial')) notFound()
 
+  // Fetch logged-in player's name + phone to pre-fill the booking modal
+  let prefillName = ''
+  let prefillPhone = ''
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+      const profile = await prisma.profile.findUnique({
+        where: { id: user.id },
+        select: { role: true, fullName: true, nickname: true, phone: true },
+      })
+      if (profile?.role === 'player') {
+        prefillName  = profile.fullName ?? profile.nickname ?? ''
+        prefillPhone = profile.phone ?? ''
+      }
+    }
+  } catch { /* unauthenticated or no profile — fields stay empty */ }
+
   const courts = club.courts
   const defaultCourtId = courts[0]?.id
   const selectedCourtId = query.courtId && courts.some(c => c.id === query.courtId)
@@ -397,6 +416,8 @@ export default async function PublicBookPage({
                 clubSlug={club.slug}
                 courtsWithAvailability={courtsWithAvailability}
                 slots={slots}
+                prefillName={prefillName}
+                prefillPhone={prefillPhone}
               />
             )}
           </div>

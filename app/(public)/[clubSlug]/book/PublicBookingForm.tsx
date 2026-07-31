@@ -27,6 +27,8 @@ interface Props {
   clubSlug: string
   courtsWithAvailability: CourtWithAvailability[]
   slots: TimeSlot[]
+  prefillName?: string
+  prefillPhone?: string
 }
 
 // ── CSS ──────────────────────────────────────────────────────────────────────
@@ -303,34 +305,42 @@ const css = `
   .sfb-tune-btn:hover { background:rgba(183,196,255,0.15); color:#b7c4ff; }
 
   /* ── Modal ── */
-  .pbf-overlay { position:fixed; inset:0; z-index:80; background:rgba(5,20,36,.80); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:1rem; }
-  .pbf-modal { width:100%; max-width:480px; max-height:88vh; overflow-y:auto; background:rgba(12,24,42,.96); border:1px solid rgba(67,70,86,.12); border-radius:1.5rem; animation:pbf-modal-in .22s ease both; scrollbar-width:thin; scrollbar-color:rgba(183,196,255,.15) transparent; }
+  .pbf-overlay { position:fixed; inset:0; z-index:80; background:rgba(5,20,36,.80); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:1.25rem; }
+  .pbf-modal { width:100%; max-width:480px; max-height:calc(100dvh - 2.5rem); background:rgba(12,24,42,.96); border:1px solid rgba(67,70,86,.12); border-radius:1.5rem; animation:pbf-modal-in .22s ease both; overflow:hidden; display:flex; flex-direction:column; }
   @media (max-width:640px) {
-    .pbf-overlay { align-items:flex-end; padding:0; }
-    .pbf-modal { border-radius:1.5rem 1.5rem 0 0; max-height:82vh; max-width:100%; }
+    .pbf-overlay { align-items:flex-end; padding: 0 0 calc(4.75rem + env(safe-area-inset-bottom)); }
+    .pbf-modal { border-radius:1.5rem 1.5rem 0 0; max-width:100%; max-height:calc(88dvh - env(safe-area-inset-bottom)); }
   }
-  .pbf-mhead { padding:1.25rem 1.25rem 0; display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
-  .pbf-mtag { font-family:var(--font-montserrat),sans-serif; font-size:.5625rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:rgba(195,197,217,.45); margin:0 0 .25rem; }
-  .pbf-mcourtname { font-family:var(--font-montserrat),sans-serif; font-size:1.125rem; font-weight:700; color:#d4e4fa; margin:0 0 .1rem; }
-  .pbf-mcourttype { font-family:var(--font-montserrat),sans-serif; font-size:.5rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(195,197,217,.40); margin:0 0 .5rem; }
-  .pbf-mtime { font-family:var(--font-montserrat),sans-serif; font-size:1.375rem; font-weight:800; color:#b7c4ff; margin:0 0 .2rem; }
-  .pbf-mprice { font-family:var(--font-montserrat),sans-serif; font-size:.875rem; font-weight:600; color:rgba(195,197,217,.55); margin:0; }
-  .pbf-mclose { width:36px; height:36px; border-radius:50%; background:rgba(39,54,71,.60); border:1px solid rgba(67,70,86,.12); color:#d4e4fa; font-size:1.25rem; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .12s; line-height:1; }
+  .pbf-mhead { padding:.75rem .875rem 0; display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-shrink:0; }
+  .pbf-mtag { font-family:var(--font-montserrat),sans-serif; font-size:.5625rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:rgba(195,197,217,.45); margin:0 0 .15rem; }
+  .pbf-mcourtname { font-family:var(--font-montserrat),sans-serif; font-size:.9375rem; font-weight:700; color:#d4e4fa; margin:0 0 .05rem; }
+  .pbf-mcourttype { font-family:var(--font-montserrat),sans-serif; font-size:.5rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(195,197,217,.40); margin:0 0 .2rem; }
+  .pbf-mtime { font-family:var(--font-montserrat),sans-serif; font-size:1.125rem; font-weight:800; color:#b7c4ff; margin:0 0 .1rem; }
+  .pbf-mprice { font-family:var(--font-montserrat),sans-serif; font-size:.75rem; font-weight:600; color:rgba(195,197,217,.55); margin:0; }
+  .pbf-mclose { width:28px; height:28px; border-radius:50%; background:rgba(39,54,71,.60); border:1px solid rgba(67,70,86,.12); color:#d4e4fa; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .12s; line-height:1; }
   .pbf-mclose:hover { background:rgba(60,70,90,.80); }
-  .pbf-mdivider { height:1px; background:rgba(67,70,86,.10); margin:1rem 0; }
-  .pbf-mbody { padding:0 1.25rem; }
-  @media (max-width:640px) { .pbf-mbody { padding:0 1rem; } }
+  .pbf-mdivider { height:1px; background:rgba(67,70,86,.10); margin:.4rem 0; flex-shrink:0; }
+  .pbf-mbody { padding:0 1rem; overflow:hidden; flex:1; }
 
-  .pbf-field { margin-bottom:1rem; }
-  .pbf-label { display:block; font-family:var(--font-montserrat),sans-serif; font-size:.625rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(195,197,217,.45); margin-bottom:.5rem; }
-  .pbf-input { width:100%; box-sizing:border-box; background:rgba(39,54,71,.65); border:1px solid rgba(67,70,86,.10); border-radius:.875rem; padding:.875rem 1rem; font-size:.9375rem; font-weight:600; color:#d4e4fa; font-family:var(--font-montserrat),sans-serif; outline:none; transition:border-color .15s; }
+  /* Locked player card */
+  .pbf-player-card { display:flex; align-items:center; gap:.625rem; background:rgba(0,82,255,.08); border:1px solid rgba(0,82,255,.18); border-radius:.875rem; padding:.5rem .75rem; margin-bottom:.625rem; }
+  .pbf-player-avatar { width:2rem; height:2rem; border-radius:9999px; background:rgba(0,82,255,.20); border:1px solid rgba(183,196,255,.20); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-family:var(--font-montserrat),sans-serif; font-size:.5625rem; font-weight:800; color:#b7c4ff; }
+  .pbf-player-info { flex:1; min-width:0; }
+  .pbf-player-name { font-family:var(--font-montserrat),sans-serif; font-size:.875rem; font-weight:700; color:#d4e4fa; margin:0 0 .1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pbf-player-phone { font-family:var(--font-montserrat),sans-serif; font-size:.75rem; color:rgba(195,197,217,.55); margin:0; }
+  .pbf-lock-icon { flex-shrink:0; color:rgba(183,196,255,.35); }
+
+  /* Editable fields (unauthenticated fallback) */
+  .pbf-field { margin-bottom:.75rem; }
+  .pbf-label { display:block; font-family:var(--font-montserrat),sans-serif; font-size:.625rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(195,197,217,.45); margin-bottom:.375rem; }
+  .pbf-input { width:100%; box-sizing:border-box; background:rgba(39,54,71,.65); border:1px solid rgba(67,70,86,.10); border-radius:.875rem; padding:.75rem 1rem; font-size:.9375rem; font-weight:600; color:#d4e4fa; font-family:var(--font-montserrat),sans-serif; outline:none; transition:border-color .15s; }
   .pbf-input::placeholder { color:rgba(195,197,217,.30); font-weight:500; }
   .pbf-input:focus { border-color:rgba(183,196,255,.35); }
 
-  .pbf-addon { display:flex; align-items:center; justify-content:space-between; padding:.875rem 1rem; border-radius:.875rem; background:rgba(39,54,71,.40); border:1px solid rgba(67,70,86,.08); margin-bottom:.625rem; }
-  .pbf-addon-info { display:flex; flex-direction:column; gap:.125rem; }
-  .pbf-addon-name { font-family:var(--font-montserrat),sans-serif; font-size:.9375rem; font-weight:600; color:#d4e4fa; }
-  .pbf-addon-price { font-family:var(--font-montserrat),sans-serif; font-size:.8125rem; color:rgba(195,197,217,.45); }
+  .pbf-addon { display:flex; align-items:center; justify-content:space-between; padding:.4rem .75rem; border-radius:.875rem; background:rgba(39,54,71,.40); border:1px solid rgba(67,70,86,.08); margin-bottom:.375rem; }
+  .pbf-addon-info { display:flex; flex-direction:column; gap:.075rem; }
+  .pbf-addon-name { font-family:var(--font-montserrat),sans-serif; font-size:.875rem; font-weight:600; color:#d4e4fa; }
+  .pbf-addon-price { font-family:var(--font-montserrat),sans-serif; font-size:.75rem; color:rgba(195,197,217,.45); }
   .pbf-addon-ctrl { display:flex; align-items:center; gap:.75rem; }
   .pbf-qty-btn { width:28px; height:28px; border-radius:50%; border:1px solid rgba(183,196,255,.25); background:rgba(39,54,71,.60); color:#b7c4ff; font-size:1rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .12s; line-height:1; }
   .pbf-qty-btn:hover:not(:disabled) { background:rgba(183,196,255,.20); }
@@ -340,21 +350,21 @@ const css = `
   .pbf-chk-on { background:linear-gradient(135deg,#0064c8,#00b4e6); border-color:transparent; color:#fff; }
   .pbf-chk-off { background:rgba(39,54,71,.60); border-color:rgba(67,70,86,.15); color:rgba(195,197,217,.35); }
 
-  .pbf-pay-row { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
-  .pbf-pay-btn { padding:.875rem; border-radius:.875rem; border:1px solid; cursor:pointer; font-family:var(--font-montserrat),sans-serif; font-size:.8125rem; font-weight:700; text-align:center; transition:all .15s; }
+  .pbf-pay-row { display:grid; grid-template-columns:1fr 1fr; gap:.375rem; }
+  .pbf-pay-btn { padding:.4rem; border-radius:.875rem; border:1px solid; cursor:pointer; font-family:var(--font-montserrat),sans-serif; font-size:.75rem; font-weight:700; text-align:center; transition:all .15s; }
   .pbf-pay-on { background:linear-gradient(135deg,rgba(0,64,128,.55),rgba(0,160,220,.30)); border-color:rgba(0,190,240,.45); color:#00dbe9; }
   .pbf-pay-off { background:rgba(18,33,49,.50); border-color:rgba(67,70,86,.10); color:rgba(195,197,217,.45); }
-  .pbf-pay-icon { font-size:1.125rem; margin-bottom:.25rem; display:block; }
+  .pbf-pay-icon { font-size:1rem; margin-bottom:.15rem; display:block; }
 
-  .pbf-sum { background:rgba(5,15,30,.60); border-radius:1rem; border:1px solid rgba(67,70,86,.08); padding:1rem 1.25rem; margin-bottom:1.25rem; }
-  .pbf-sum-row { display:flex; justify-content:space-between; align-items:center; padding:.375rem 0; }
-  .pbf-sum-lbl { font-family:var(--font-montserrat),sans-serif; font-size:.875rem; color:rgba(195,197,217,.50); }
-  .pbf-sum-val { font-family:var(--font-montserrat),sans-serif; font-size:.875rem; font-weight:600; color:#d4e4fa; }
-  .pbf-sum-sep { height:1px; background:rgba(67,70,86,.10); margin:.5rem 0; }
-  .pbf-sum-total-lbl { font-family:var(--font-montserrat),sans-serif; font-size:1rem; font-weight:700; color:#d4e4fa; }
-  .pbf-sum-total-val { font-family:var(--font-montserrat),sans-serif; font-size:1.375rem; font-weight:800; color:#b7c4ff; }
+  .pbf-sum { background:rgba(5,15,30,.60); border-radius:1rem; border:1px solid rgba(67,70,86,.08); padding:.5rem .875rem; margin-bottom:.75rem; }
+  .pbf-sum-row { display:flex; justify-content:space-between; align-items:center; padding:.25rem 0; }
+  .pbf-sum-lbl { font-family:var(--font-montserrat),sans-serif; font-size:.8125rem; color:rgba(195,197,217,.50); }
+  .pbf-sum-val { font-family:var(--font-montserrat),sans-serif; font-size:.8125rem; font-weight:600; color:#d4e4fa; }
+  .pbf-sum-sep { height:1px; background:rgba(67,70,86,.10); margin:.375rem 0; }
+  .pbf-sum-total-lbl { font-family:var(--font-montserrat),sans-serif; font-size:.9375rem; font-weight:700; color:#d4e4fa; }
+  .pbf-sum-total-val { font-family:var(--font-montserrat),sans-serif; font-size:1.25rem; font-weight:800; color:#b7c4ff; }
 
-  .pbf-confirm { width:100%; padding:1rem; border-radius:1rem; border:none; background:linear-gradient(135deg,#0064c8 0%,#00b4e6 50%,#00dbe9 100%); color:#fff; font-family:var(--font-montserrat),sans-serif; font-size:1rem; font-weight:700; letter-spacing:.02em; cursor:pointer; transition:opacity .15s; margin-bottom:1.5rem; }
+  .pbf-confirm { width:100%; padding:.625rem; border-radius:1rem; border:none; background:linear-gradient(135deg,#0064c8 0%,#00b4e6 50%,#00dbe9 100%); color:#fff; font-family:var(--font-montserrat),sans-serif; font-size:.9375rem; font-weight:700; letter-spacing:.02em; cursor:pointer; transition:opacity .15s; margin-bottom:.75rem; }
   .pbf-confirm:hover:not(:disabled) { opacity:.88; }
   .pbf-confirm:disabled { opacity:.40; cursor:not-allowed; }
 
@@ -476,7 +486,8 @@ function GlassCard({ className = '', style = {}, children, onClick }: {
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
-export default function PublicBookingForm({ clubSlug, courtsWithAvailability, slots }: Props) {
+export default function PublicBookingForm({ clubSlug, courtsWithAvailability, slots, prefillName = '', prefillPhone = '' }: Props) {
+  const isPlayerPrefilled = !!prefillName
   const searchParams = useSearchParams()
   const router = useRouter()
   const slotSectionRef = useRef<HTMLDivElement>(null)
@@ -489,8 +500,8 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
   // ── booking state ────────────────────────────────────────────────────────
   const [loading, setLoading] = useState(false)
   const [selectedSlot, setSelectedSlot] = useState('')
-  const [playerName, setPlayerName] = useState('')
-  const [playerPhone, setPlayerPhone] = useState('')
+  const [playerName, setPlayerName] = useState(prefillName)
+  const [playerPhone, setPlayerPhone] = useState(prefillPhone)
   const [ballsSelected, setBallsSelected] = useState(false)
   const [racketsSelected, setRacketsSelected] = useState(false)
   const [racketCount, setRacketCount] = useState(1)
@@ -585,7 +596,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
   async function doBooking() {
     if (!activeModalSlot) return
     if (!playerName.trim()) { setBookingError('Por favor ingresá tu nombre.'); return }
-    if (!playerPhone.trim()) { setBookingError('Por favor ingresá tu teléfono.'); return }
+    if (!isPlayerPrefilled && !playerPhone.trim()) { setBookingError('Por favor ingresá tu teléfono.'); return }
     setLoading(true); setBookingError('')
     try {
       const { courtId, date, start: startStr, end: endStr } = activeModalSlot
@@ -620,7 +631,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
 
   function resetForm() {
     setBookingSuccess(false); setSelectedSlot(''); setDirectSlot(null)
-    setPlayerName(''); setPlayerPhone('')
+    setPlayerName(prefillName); setPlayerPhone(prefillPhone)
     setBallsSelected(false); setRacketsSelected(false); setRacketCount(1)
     setPaymentMethod('at_club'); setBookingError('')
   }
@@ -849,16 +860,33 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
             <div className="pbf-mdivider" />
             <div className="pbf-mbody">
 
-              <div className="pbf-field">
-                <label className="pbf-label" htmlFor="pbf-name">Nombre del jugador</label>
-                <input id="pbf-name" className="pbf-input" type="text" placeholder="Tu nombre completo" value={playerName} onChange={e => setPlayerName(e.target.value)} autoComplete="name" />
-              </div>
-              <div className="pbf-field">
-                <label className="pbf-label" htmlFor="pbf-phone">Teléfono de contacto</label>
-                <input id="pbf-phone" className="pbf-input" type="tel" placeholder="+54 11 1234-5678" value={playerPhone} onChange={e => setPlayerPhone(e.target.value)} autoComplete="tel" />
-              </div>
+              {isPlayerPrefilled ? (
+                <div className="pbf-player-card">
+                  <div className="pbf-player-avatar" aria-hidden="true">
+                    {playerName.split(' ').slice(0, 2).map(w => w[0] ?? '').join('').toUpperCase()}
+                  </div>
+                  <div className="pbf-player-info">
+                    <p className="pbf-player-name">{playerName}</p>
+                    <p className="pbf-player-phone">{playerPhone || 'Sin teléfono registrado'}</p>
+                  </div>
+                  <svg className="pbf-lock-icon" width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                    <path d="M208 96h-24V72a56 56 0 0 0-112 0v24H48a16 16 0 0 0-16 16v96a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16v-96a16 16 0 0 0-16-16ZM88 72a40 40 0 0 1 80 0v24H88Zm120 136H48v-96h160Z"/>
+                  </svg>
+                </div>
+              ) : (
+                <>
+                  <div className="pbf-field">
+                    <label className="pbf-label" htmlFor="pbf-name">Nombre del jugador</label>
+                    <input id="pbf-name" className="pbf-input" type="text" placeholder="Tu nombre completo" value={playerName} onChange={e => setPlayerName(e.target.value)} autoComplete="name" />
+                  </div>
+                  <div className="pbf-field">
+                    <label className="pbf-label" htmlFor="pbf-phone">Teléfono de contacto</label>
+                    <input id="pbf-phone" className="pbf-input" type="tel" placeholder="+54 11 1234-5678" value={playerPhone} onChange={e => setPlayerPhone(e.target.value)} autoComplete="tel" />
+                  </div>
+                </>
+              )}
 
-              <p className="pbf-label" style={{ marginBottom: '.75rem' }}>Equipamiento adicional</p>
+              <p className="pbf-label" style={{ marginBottom: '.375rem' }}>Equipamiento adicional</p>
               <div className="pbf-addon">
                 <div className="pbf-addon-info">
                   <span className="pbf-addon-name">Pelotas</span>
@@ -889,7 +917,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                 </div>
               </div>
 
-              <p className="pbf-label" style={{ margin: '1.25rem 0 .75rem' }}>Método de pago</p>
+              <p className="pbf-label" style={{ margin: '.5rem 0 .375rem' }}>Método de pago</p>
               <div className="pbf-pay-row">
                 <button className={`pbf-pay-btn ${paymentMethod === 'card' ? 'pbf-pay-on' : 'pbf-pay-off'}`} onClick={() => setPaymentMethod('card')} aria-pressed={paymentMethod === 'card'}>
                   <span className="pbf-pay-icon" style={{ display: 'flex', justifyContent: 'center', marginBottom: '.25rem' }}>
@@ -905,7 +933,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                 </button>
               </div>
 
-              <div className="pbf-sum" style={{ marginTop: '1.25rem' }}>
+              <div className="pbf-sum" style={{ marginTop: '.5rem' }}>
                 <div className="pbf-sum-row">
                   <span className="pbf-sum-lbl">Cancha ({computeDurMin(activeModalSlot.start, activeModalSlot.end)} min)</span>
                   <span className="pbf-sum-val">{fmtARS(activeModalSlot.price)}</span>

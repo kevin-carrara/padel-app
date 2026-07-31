@@ -1,0 +1,6 @@
+export { default as DesktopSidebar } from './DesktopSidebar'
+export { default as MobileTopbar } from './MobileTopbar'
+export { default as MobileFloatingDock } from './MobileFloatingDock'
+export { AdminLayoutOverlay } from './AdminLayoutOverlay'
+export type { NavItem, FooterAction } from './nav-config'
+export { NAV_ITEMS, FOOTER_ACTIONS } from './nav-config'

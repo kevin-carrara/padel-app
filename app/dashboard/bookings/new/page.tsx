@@ -69,10 +69,22 @@ export default async function NewBookingPage() {
 
   const courts = await prisma.court.findMany({
     where: { clubId: profile.clubId, isActive: true },
-    select: { id: true, name: true, pricePerHour: true },
+    select: {
+      id: true, name: true, pricePerHour: true, surface: true, isIndoor: true,
+      schedules: { select: { slotDuration: true }, take: 1 },
+    },
     orderBy: { name: 'asc' },
   })
-  const serializableCourts = courts.map(c => ({ ...c, pricePerHour: Number(c.pricePerHour) }))
+  const serializableCourts = courts.map(c => {
+    const slotDuration = c.schedules[0]?.slotDuration ?? 60
+    return {
+      id: c.id,
+      name: c.name,
+      surface: c.surface,
+      isIndoor: c.isIndoor,
+      slotPrice: Math.round(Number(c.pricePerHour) * slotDuration / 60),
+    }
+  })
 
   return (
     <div className="nbp-root">

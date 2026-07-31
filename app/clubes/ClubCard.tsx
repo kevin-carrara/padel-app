@@ -112,8 +112,8 @@ export function ClubCard({ club, index, isPlayer }: Props) {
       </div>
 
       {/* Body */}
-      <div style={{ padding: '2rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+      <div style={{ padding: '1.25rem 1.5rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '.75rem' }}>
           <div>
             <h3 style={{
               fontFamily: 'var(--font-montserrat),sans-serif',
@@ -138,7 +138,7 @@ export function ClubCard({ club, index, isPlayer }: Props) {
 
         {/* Footer row */}
         <div style={{
-          paddingTop: '1.5rem',
+          paddingTop: '1rem',
           borderTop: '1px solid rgba(67,70,86,0.10)',
           display: 'flex', alignItems: 'center', gap: '1rem',
         }}>

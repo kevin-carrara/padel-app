@@ -133,7 +133,7 @@ const cdCss = `
 
   /* ── Cover image ── */
   .cd-cover {
-    position: relative; height: 256px; overflow: hidden;
+    position: relative; overflow: hidden; aspect-ratio: 16/10;
   }
   .cd-cover-img {
     width: 100%; height: 100%;

@@ -100,18 +100,59 @@ export default function FinancesTableFilters({
             : 'Sin resultados para los filtros aplicados.'}
         </div>
       ) : (
-        <table className="fn-table">
-          <thead className="fn-thead">
-            <tr>
-              <th className="fn-th">Fecha</th>
-              <th className="fn-th">Horario</th>
-              <th className="fn-th">Nombre</th>
-              <th className="fn-th">Estado</th>
-              <th className="fn-th">Total</th>
-              <th className="fn-th"></th>
-            </tr>
-          </thead>
-          <tbody>
+        <>
+          {/* Desktop table */}
+          <div className="fn-table-wrap">
+            <table className="fn-table">
+              <thead className="fn-thead">
+                <tr>
+                  <th className="fn-th">Fecha</th>
+                  <th className="fn-th">Horario</th>
+                  <th className="fn-th">Nombre</th>
+                  <th className="fn-th">Estado</th>
+                  <th className="fn-th">Total</th>
+                  <th className="fn-th"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(row => {
+                  const d = new Date(row.startTimeMs)
+                  const dateStr = d.toLocaleDateString('es-AR', {
+                    weekday: 'short', day: '2-digit', month: 'short', timeZone: TZ,
+                  })
+                  const timeStr = d.toLocaleTimeString('es-AR', {
+                    hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ,
+                  })
+                  const total = `$${(row.paidAmount ?? row.amount).toLocaleString('es-AR')}`
+                  return (
+                    <tr key={row.id} className="fn-tr">
+                      <td className="fn-td fn-td-date">{dateStr}</td>
+                      <td className="fn-td fn-td-mono">{timeStr}</td>
+                      <td className="fn-td">{row.playerName}</td>
+                      <td className="fn-td">
+                        <span className="fn-pay-badge" style={{
+                          background: 'rgba(0,219,233,0.10)', color: '#00dbe9',
+                          borderColor: 'rgba(0,219,233,0.22)',
+                        }}>
+                          <span className="fn-pay-dot" style={{ background: '#00dbe9' }} />
+                          Pagado
+                        </span>
+                      </td>
+                      <td className="fn-td fn-td-amount">{total}</td>
+                      <td className="fn-td">
+                        <Link href={`/dashboard/bookings/${row.id}`} className="fn-detail-link">
+                          Ver →
+                        </Link>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile cards */}
+          <div className="fn-mob-list">
             {filtered.map(row => {
               const d = new Date(row.startTimeMs)
               const dateStr = d.toLocaleDateString('es-AR', {
@@ -121,12 +162,18 @@ export default function FinancesTableFilters({
                 hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ,
               })
               const total = `$${(row.paidAmount ?? row.amount).toLocaleString('es-AR')}`
+              const initials = row.playerName.trim().split(' ').slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('')
               return (
-                <tr key={row.id} className="fn-tr">
-                  <td className="fn-td fn-td-date">{dateStr}</td>
-                  <td className="fn-td fn-td-mono">{timeStr}</td>
-                  <td className="fn-td">{row.playerName}</td>
-                  <td className="fn-td">
+                <div key={row.id} className="fn-mob-card">
+                  <div className="fn-mob-card-top">
+                    <div className="fn-mob-avatar">{initials}</div>
+                    <div className="fn-mob-info">
+                      <span className="fn-mob-name">{row.playerName}</span>
+                      <span className="fn-mob-when">{dateStr} · {timeStr}</span>
+                    </div>
+                    <span className="fn-mob-amount">{total}</span>
+                  </div>
+                  <div className="fn-mob-card-bot">
                     <span className="fn-pay-badge" style={{
                       background: 'rgba(0,219,233,0.10)', color: '#00dbe9',
                       borderColor: 'rgba(0,219,233,0.22)',
@@ -134,18 +181,15 @@ export default function FinancesTableFilters({
                       <span className="fn-pay-dot" style={{ background: '#00dbe9' }} />
                       Pagado
                     </span>
-                  </td>
-                  <td className="fn-td fn-td-amount">{total}</td>
-                  <td className="fn-td">
                     <Link href={`/dashboard/bookings/${row.id}`} className="fn-detail-link">
                       Ver →
                     </Link>
-                  </td>
-                </tr>
+                  </div>
+                </div>
               )
             })}
-          </tbody>
-        </table>
+          </div>
+        </>
       )}
     </div>
   )

@@ -11,33 +11,34 @@ export async function getAvailableSlots(courtId: string, date: string): Promise<
   const [y, m, d] = date.split('-').map(Number)
   const dayOfWeek = new Date(y, m - 1, d).getDay() // local server day (UTC) matches the date string
 
-  const [schedule, court, existingBookings, blocks] = await Promise.all([
-    prisma.courtSchedule.findFirst({ where: { courtId, dayOfWeek } }),
-    prisma.court.findUnique({ where: { id: courtId } }),
-    prisma.booking.findMany({
-      where: {
-        courtId,
-        status: { not: 'cancelled' },
-        startTime: {
-          gte: new Date(`${date}T00:00:00${TZ_OFFSET}`),
-          lt: new Date(`${date}T23:59:59${TZ_OFFSET}`),
-        },
+  // Sequential queries to avoid exhausting the DB connection pool (connection_limit=1)
+  const schedule = await prisma.courtSchedule.findFirst({ where: { courtId, dayOfWeek } })
+  if (!schedule) return []
+  const court = await prisma.court.findUnique({ where: { id: courtId } })
+  if (!court) return []
+
+  const existingBookings = await prisma.booking.findMany({
+    where: {
+      courtId,
+      status: { not: 'cancelled' },
+      startTime: {
+        gte: new Date(`${date}T00:00:00${TZ_OFFSET}`),
+        lt: new Date(`${date}T23:59:59${TZ_OFFSET}`),
       },
-      select: { startTime: true, endTime: true },
-    }),
-    prisma.courtBlock.findMany({
-      where: {
-        courtId,
-        startTime: { lt: new Date(`${date}T23:59:59${TZ_OFFSET}`) },
-        endTime: { gt: new Date(`${date}T00:00:00${TZ_OFFSET}`) },
-      },
-      select: { startTime: true, endTime: true },
-    }),
-  ])
+    },
+    select: { startTime: true, endTime: true },
+  })
+  const blocks = await prisma.courtBlock.findMany({
+    where: {
+      courtId,
+      startTime: { lt: new Date(`${date}T23:59:59${TZ_OFFSET}`) },
+      endTime: { gt: new Date(`${date}T00:00:00${TZ_OFFSET}`) },
+    },
+    select: { startTime: true, endTime: true },
+  })
+
   const typedBookings = existingBookings as TimeRange[]
   const typedBlocks = blocks as TimeRange[]
-
-  if (!schedule || !court) return []
 
   const [openH, openM] = schedule.openTime.split(':').map(Number)
   const [closeH, closeM] = schedule.closeTime.split(':').map(Number)
@@ -87,7 +88,7 @@ export async function getAvailableSlots(courtId: string, date: string): Promise<
       start: startStr,
       end: endStr,
       available: !isBooked && !isBlocked && !isPast,
-      price: Number(court.pricePerHour),
+      price: Math.round(Number(court.pricePerHour) * slotMin / 60),
     })
 
     cursor = endCursor

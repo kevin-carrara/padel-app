@@ -1,10 +1,11 @@
-﻿import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
-import { TennisBall } from '@phosphor-icons/react/dist/ssr'
-import MobileSidebar from './MobileSidebar'
-import DashboardNav from './DashboardNav'
+import {
+  DesktopSidebar,
+  MobileTopbar,
+  MobileFloatingDock,
+} from '@/components/navigation/admin'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,31 +21,6 @@ const adCss = `
     background:
       radial-gradient(circle at 15% 25%, rgba(0,82,255,0.12) 0%, transparent 50%),
       radial-gradient(circle at 85% 75%, rgba(0,219,233,0.07) 0%, transparent 50%);
-  }
-
-  /* ── Sidebar ── */
-  .ad-sidebar {
-    display: none;
-    position: fixed; left: 0; top: 0; z-index: 50;
-    width: 256px; height: 100vh;
-    background: rgba(18,33,49,0.60);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border-right: 1px solid rgba(67,70,86,0.10);
-    flex-direction: column;
-    box-sizing: border-box;
-  }
-  @media (min-width: 768px) { .ad-sidebar { display: flex; } }
-
-  .ad-sidebar-head { padding: 1.5rem 1.5rem 0; }
-  .ad-brand-link {
-    display: flex; align-items: center; gap: .625rem; text-decoration: none;
-    font-family: var(--font-montserrat), sans-serif;
-    font-size: 1.375rem; font-weight: 700; color: #b7c4ff; letter-spacing: -.02em;
-  }
-  .ad-brand-sub {
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .625rem; font-weight: 600; letter-spacing: .15em;
-    text-transform: uppercase; color: #c3c5d9; opacity: .60; margin-top: .25rem;
   }
 
   /* ── Content area ── */
@@ -100,7 +76,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     : null
 
   const displayName = club?.name ?? user.user_metadata?.name ?? user.email ?? ''
-  const userName = user.user_metadata?.name ?? user.email ?? ''
+  const userName    = user.user_metadata?.name ?? user.email ?? ''
 
   if (club?.subscriptionStatus === 'pending') {
     redirect('/bienvenido')
@@ -117,7 +93,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             margin: '0 auto 2rem',
           }}>
-            <svg width="36" height="36" viewBox="0 0 256 256" fill="none">
+            <svg width="36" height="36" viewBox="0 0 256 256" fill="none" aria-hidden="true">
               <path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm0 192a88 88 0 1 1 88-88 88.1 88.1 0 0 1-88 88Zm-8-80V80a8 8 0 0 1 16 0v56a8 8 0 0 1-16 0Zm20 36a12 12 0 1 1-12-12 12 12 0 0 1 12 12Z" fill="#ff6b6b"/>
             </svg>
           </div>
@@ -165,27 +141,22 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <style dangerouslySetInnerHTML={{ __html: adCss }} />
       <div className="ad-bg-mesh" aria-hidden="true" />
 
-      {/* ── DESKTOP SIDEBAR ── */}
-      <aside className="ad-sidebar" aria-label="Navegación admin">
-        <div className="ad-sidebar-head">
-          <Link href="/" className="ad-brand-link">
-            <TennisBall size={20} color="#00dbe9" aria-hidden="true" />
-            AJ Padel Club
-          </Link>
-          <p className="ad-brand-sub">Admin Terminal</p>
-        </div>
-        <DashboardNav />
-      </aside>
+      {/* ── DESKTOP SIDEBAR (≥768px) ── */}
+      <DesktopSidebar />
 
       {/* ── CONTENT ── */}
       <div className="ad-content">
-        <MobileSidebar userName={userName} />
+        {/* Mobile topbar (<768px) */}
+        <MobileTopbar userName={userName} />
         <main className="ad-main">
           <div className="ad-main-inner">
             {children}
           </div>
         </main>
       </div>
+
+      {/* ── MOBILE FLOATING DOCK (<768px) ── */}
+      <MobileFloatingDock />
     </div>
   )
 }

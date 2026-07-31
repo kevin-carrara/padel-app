@@ -29,9 +29,9 @@ export async function GET(req: NextRequest) {
     const dow = refUtc.getUTCDay() // 0=Sun, 1=Mon, ...
     const diffToMonday = dow === 0 ? -6 : 1 - dow
 
-    // Week boundaries in pure UTC midnight
-    const weekStart = new Date(Date.UTC(ry, rm - 1, rd + diffToMonday, 0, 0, 0, 0))
-    const weekEnd   = new Date(Date.UTC(ry, rm - 1, rd + diffToMonday + 7, 0, 0, 0, 0))
+    // Week boundaries anchored to ART midnight (UTC-3 → 03:00 UTC)
+    const weekStart = new Date(Date.UTC(ry, rm - 1, rd + diffToMonday, 3, 0, 0, 0))
+    const weekEnd   = new Date(Date.UTC(ry, rm - 1, rd + diffToMonday + 7, 3, 0, 0, 0))
 
     const bookings = await prisma.booking.findMany({
       where: {
@@ -45,14 +45,15 @@ export async function GET(req: NextRequest) {
     const dayLabels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 
     const days = Array.from({ length: 7 }, (_, i) => {
-      // Build each day's UTC date string directly
+      // Build each day's date string using noon UTC (same calendar date in both UTC and ART)
       const dayUtc = new Date(Date.UTC(ry, rm - 1, rd + diffToMonday + i, 12))
       const dateStr = dayUtc.toISOString().slice(0, 10)
       const dayNum  = dayUtc.getUTCDate()
 
       const dayBookings = bookings.filter(b => {
-        // Compare using UTC ISO date string (no timezone ambiguity)
-        return b.startTime.toISOString().slice(0, 10) === dateStr
+        // Convert stored UTC startTime to ART (UTC-3) before comparing calendar date
+        const artDateStr = new Date(b.startTime.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10)
+        return artDateStr === dateStr
       }).map(b => ({
         ...b,
         amount: Number(b.amount),

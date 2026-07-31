@@ -11,10 +11,8 @@ import { prisma } from '@/lib/db/prisma'
 import { canCancel } from '@/lib/booking/rules'
 import { CancelBookingBtn } from './CancelBookingBtn'
 import {
-  SquaresFour, CalendarBlank, Buildings, UserCircle,
-  Plus, Eye, CalendarCheck, SignOut,
+  CalendarBlank, Plus, Eye, CalendarCheck,
 } from '@phosphor-icons/react/dist/ssr'
-import { PlayerSidebar } from '@/components/features/player/PlayerSidebar'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,41 +30,6 @@ function fmtShort(d: Date) {
 
 const css = `
 /* ── Mis Reservas · Luminous Velocity ── */
-.mr-root {
-  background: #051424; color: #d4e4fa;
-  min-height: 100vh;
-  font-family: var(--font-montserrat), sans-serif;
-  overflow-x: hidden;
-}
-.mr-mesh {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background:
-    radial-gradient(circle at 80% 10%, rgba(0,82,255,.10) 0%, transparent 50%),
-    radial-gradient(circle at 10% 80%, rgba(0,219,233,.06) 0%, transparent 50%);
-}
-
-/* ── Mobile Top Nav ── */
-.mr-topnav {
-  display: flex; position: sticky; top: 0; width: 100%; z-index: 50;
-  height: 4rem;
-  background: rgba(5,20,36,.88);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(67,70,86,.15);
-  align-items: center; justify-content: space-between;
-  padding: 0 1.25rem; box-sizing: border-box;
-}
-@media(min-width:768px){ .mr-topnav{ display:none; } }
-
-/* ── Main ── */
-.mr-main {
-  min-height: 100vh;
-  padding: 1.5rem 1.25rem 7rem;
-  position: relative; z-index: 10; box-sizing: border-box;
-}
-@media(min-width:768px){
-  .mr-main{ margin-left:256px; padding: 3.5rem 4rem 5rem; }
-}
-.mr-inner { max-width: 1280px; margin: 0 auto; }
 
 /* ── Page header ── */
 .mr-header {
@@ -343,27 +306,6 @@ const css = `
 .mr-fab:active { transform: scale(.92); }
 @media(min-width:768px){ .mr-fab{ display:none; } }
 
-/* ── Bottom Nav ── */
-.mr-bnav {
-  display: flex; position: fixed; bottom: 0; width: 100%; z-index: 50;
-  background: rgba(18,33,49,.88);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid rgba(67,70,86,.10);
-  justify-content: space-around; padding: .75rem .5rem;
-  box-sizing: border-box;
-}
-@media(min-width:768px){ .mr-bnav{ display:none; } }
-.mr-bnav a {
-  display: flex; flex-direction: column; align-items: center; gap: .25rem;
-  color: #c3c5d9; text-decoration: none;
-  font-family: var(--font-inter), sans-serif;
-  font-size: .6rem; font-weight: 600;
-  letter-spacing: .05em; text-transform: uppercase;
-  transition: color .15s; min-width: 60px;
-}
-.mr-bnav a.mr-bnav-active { color: #b7c4ff; }
-.mr-bnav a:hover { color: #b7c4ff; }
-
 /* ── Pulse animation ── */
 @keyframes mr-pulse {
   0%,100%{ opacity:1; } 50%{ opacity:.45; }
@@ -418,66 +360,15 @@ export default async function MisReservasPage() {
     }),
   ])
 
-  const displayName = profile.fullName ?? profile.nickname ?? 'Jugador'
-  const initials = displayName.split(' ').slice(0, 2).map((w: string) => w[0] ?? '').join('').toUpperCase()
-
   const weekEnd = new Date(now)
   weekEnd.setDate(weekEnd.getDate() + 7)
   const activeThisWeek = upcoming.filter(b => b.startTime <= weekEnd).length
 
   return (
-    <div className="mr-root">
+    <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div className="mr-mesh" aria-hidden="true" />
 
-      <PlayerSidebar
-        activePath="/jugador/reservas"
-        displayName={displayName}
-        initials={initials}
-        avatarUrl={profile.avatarUrl}
-      />
-
-      {/* ── MOBILE TOP NAV ── */}
-      <header className="mr-topnav" role="banner">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{
-            width: '2rem', height: '2rem', borderRadius: '6px',
-            background: '#0052ff', display: 'flex', alignItems: 'center',
-            justifyContent: 'center', fontWeight: 800, fontSize: '0.8rem',
-            color: '#fff', flexShrink: 0,
-          }}>AJ</span>
-          <span style={{ fontFamily: 'var(--font-montserrat)', fontSize: '1.125rem', fontWeight: 700, color: '#b7c4ff' }}>
-            AJ Padel Club
-          </span>
-        </div>
-        <form action="/api/auth/signout" method="POST">
-          <button
-            type="submit"
-            aria-label="Cerrar sesión"
-            style={{
-              background: 'transparent',
-              border: '1px solid rgba(183,196,255,0.15)',
-              borderRadius: '.5rem',
-              cursor: 'pointer',
-              color: 'rgba(195,197,217,0.60)',
-              display: 'flex', alignItems: 'center', gap: '.35rem',
-              minHeight: '36px', padding: '0 .625rem',
-              fontFamily: 'var(--font-geist-sans), sans-serif',
-              fontSize: '.625rem', fontWeight: 700,
-              letterSpacing: '.08em', textTransform: 'uppercase',
-            }}
-          >
-            <SignOut size={16} aria-hidden="true" />
-            <span>Salir</span>
-          </button>
-        </form>
-      </header>
-
-      {/* ── MAIN ── */}
-      <main className="mr-main">
-        <div className="mr-inner">
-
-          {/* Page header */}
+      {/* Page header */}
           <div className="mr-header">
             <div>
               <h1 className="mr-title">Mis Reservas</h1>
@@ -701,33 +592,10 @@ export default async function MisReservasPage() {
             </div>
           )}
 
-        </div>
-      </main>
-
       {/* FAB mobile */}
       <Link href="/clubes" className="mr-fab" aria-label="Reservar nueva cancha">
         <Plus size={28} weight="bold" aria-hidden="true" />
       </Link>
-
-      {/* ── MOBILE BOTTOM NAV ── */}
-      <nav className="mr-bnav" aria-label="Navegación móvil">
-        <a href="/jugador">
-          <SquaresFour size={22} aria-hidden="true" />
-          <span>Inicio</span>
-        </a>
-        <a href="/clubes">
-          <Buildings size={22} aria-hidden="true" />
-          <span>Clubes</span>
-        </a>
-        <a href="/jugador/reservas" className="mr-bnav-active" aria-current="page">
-          <CalendarBlank size={22} weight="fill" aria-hidden="true" />
-          <span>Reservas</span>
-        </a>
-        <a href="/profile">
-          <UserCircle size={22} aria-hidden="true" />
-          <span>Perfil</span>
-        </a>
-      </nav>
-    </div>
+    </>
   )
 }

@@ -259,6 +259,63 @@ const fnCss = `
     font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
     font-size: .875rem; color: rgba(195,197,217,0.25);
   }
+
+  /* Mobile responsive */
+  .fn-table-wrap { display: block; }
+  .fn-mob-list { display: none; }
+
+  @media (max-width: 767px) {
+    .fn-table-wrap { display: none; }
+    .fn-mob-list {
+      display: flex; flex-direction: column;
+      padding: .5rem 1rem 1rem;
+    }
+    .fn-mob-card {
+      display: flex; flex-direction: column; gap: .625rem;
+      padding: .875rem 1rem;
+      border-bottom: 1px solid rgba(183,196,255,0.05);
+    }
+    .fn-mob-card:last-child { border-bottom: none; }
+    .fn-mob-card-top {
+      display: flex; align-items: center; gap: .75rem;
+    }
+    .fn-mob-avatar {
+      width: 2rem; height: 2rem; border-radius: 9999px; flex-shrink: 0;
+      background: rgba(0,82,255,0.20); border: 1px solid rgba(183,196,255,0.14);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-montserrat), sans-serif;
+      font-size: .625rem; font-weight: 800; color: #b7c4ff;
+    }
+    .fn-mob-info {
+      display: flex; flex-direction: column; gap: .15rem; flex: 1; min-width: 0;
+    }
+    .fn-mob-name {
+      font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+      font-size: .8125rem; font-weight: 600; color: #d4e4fa;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fn-mob-when {
+      font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+      font-size: .625rem; color: rgba(195,197,217,0.40);
+      text-transform: capitalize;
+    }
+    .fn-mob-amount {
+      font-family: var(--font-montserrat), sans-serif;
+      font-size: .9375rem; font-weight: 800; color: #b7c4ff; flex-shrink: 0;
+    }
+    .fn-mob-card-bot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-left: 2.75rem;
+    }
+    .fn-filter-row {
+      padding: .875rem; gap: .875rem; flex-direction: column; align-items: stretch;
+    }
+    .fn-input { min-width: 0; width: 100%; box-sizing: border-box; }
+    .fn-cal { width: 100%; }
+    .fn-cal-header { grid-template-columns: repeat(7, 1fr); width: 100%; }
+    .fn-cal-grid { grid-template-columns: repeat(7, 1fr); width: 100%; }
+    .fn-cal-cell { width: 100%; height: 28px; }
+  }
 `
 
 export default async function FinancesPage({

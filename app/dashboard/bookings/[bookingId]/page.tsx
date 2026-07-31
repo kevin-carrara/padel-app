@@ -336,12 +336,15 @@ export default async function BookingDetailPage({
   const dateStr = formatDate(booking.startTime)
   const timeRange = `${formatTime(booking.startTime)} — ${formatTime(booking.endTime)}`
   const courtType = `${booking.court.isIndoor ? 'Indoor' : 'Outdoor'} · ${SURFACE[booking.court.surface] ?? booking.court.surface}`
-  const playerDisplayName = booking.player?.fullName ?? booking.player?.nickname ?? booking.playerName
+  // Always show the name that was typed at booking time — not the linked profile's name
+  const playerDisplayName = booking.playerName
   const playerInitial = playerDisplayName.charAt(0).toUpperCase()
   const playerLevel = booking.player?.playerLevel ? (LEVEL[booking.player.playerLevel] ?? booking.player.playerLevel) : null
   const playerPhone = booking.player?.phone ?? booking.playerPhone
   const playerAvatar = booking.player?.avatarUrl
   const createdByName = booking.createdBy?.fullName ?? booking.createdBy?.nickname
+  // Only show "Creó la reserva" when the creator is a different person from the player
+  const showCreatedBy = createdByName && booking.createdById !== booking.playerId
   const amount = Number(booking.amount).toLocaleString('es-AR', {
     style: 'currency', currency: 'ARS', minimumFractionDigits: 0,
   })
@@ -449,8 +452,8 @@ export default async function BookingDetailPage({
                 </div>
               </div>
 
-              {/* Created-by admin */}
-              {createdByName && (
+              {/* Created-by admin (only when different from the player) */}
+              {showCreatedBy && (
                 <div className="bd-player-card">
                   <div
                     className="bd-player-avatar"

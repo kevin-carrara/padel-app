@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAvailableSlots } from '@/lib/booking/availability'
-import { rateLimit, rateLimitExceeded } from '@/lib/rate-limit'
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ courtId: string }> }
 ) {
-  const rl = rateLimit(request, 'courts:availability', { limit: 30, windowMs: 60 * 1000 })
-  if (!rl.success) return rateLimitExceeded(rl.resetAt)
-
   const { courtId } = await params
   const { searchParams } = new URL(request.url)
   const date = searchParams.get('date')
@@ -18,5 +14,9 @@ export async function GET(
   }
 
   const slots = await getAvailableSlots(courtId, date)
-  return NextResponse.json({ slots })
+  const slotDuration = slots.length >= 2
+    ? (Number(slots[1].start.split(':')[0]) * 60 + Number(slots[1].start.split(':')[1]))
+      - (Number(slots[0].start.split(':')[0]) * 60 + Number(slots[0].start.split(':')[1]))
+    : 60
+  return NextResponse.json({ slots, slotDuration })
 }

@@ -1,14 +1,12 @@
 ﻿import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import {
-  SquaresFour, Buildings, CalendarBlank,
-  CalendarCheck, MapPin, UserCircle, Lightning, SignOut, ArrowRight,
+  CalendarBlank,
+  CalendarCheck, MapPin, UserCircle, Lightning, ArrowRight,
   TennisBall,
 } from '@phosphor-icons/react/dist/ssr'
-import { PlayerSidebar } from '@/components/features/player/PlayerSidebar'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,67 +31,7 @@ function formatMatchDate(startTime: Date) {
 }
 
 const pdCss = `
-  /* ── Player Dashboard · Luminous Velocity ── */
-  .pd-root {
-    background: #051424;
-    color: #d4e4fa;
-    min-height: 100vh;
-    font-family: var(--font-montserrat), sans-serif;
-    overflow-x: hidden;
-  }
-
-  /* ── Background mesh ── */
-  .pd-bg-mesh {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    z-index: 0; pointer-events: none;
-    background:
-      radial-gradient(circle at 20% 30%, rgba(0,82,255,0.10) 0%, transparent 50%),
-      radial-gradient(circle at 80% 70%, rgba(0,219,233,0.06) 0%, transparent 50%);
-  }
-
-  .pd-avatar {
-    border-radius: 9999px;
-    border: 1px solid rgba(183,196,255,0.20);
-    overflow: hidden; flex-shrink: 0;
-    background: rgba(18,33,49,1);
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--font-montserrat), sans-serif;
-    font-weight: 700; color: #b7c4ff;
-  }
-  .pd-avatar-sm { width: 2rem; height: 2rem; font-size: .5rem; }
-
-  /* ── Mobile Top Nav ── */
-  .pd-topnav {
-    display: flex; position: fixed; top: 0; width: 100%; z-index: 50;
-    height: 4rem;
-    background: rgba(5,20,36,0.40);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(67,70,86,0.15);
-    align-items: center; justify-content: space-between;
-    padding: 0 1.25rem; box-sizing: border-box;
-  }
-  @media (min-width: 768px) { .pd-topnav { display: none; } }
-
-  /* ── Main ── */
-  .pd-main {
-    min-height: 100vh;
-    padding-top: 5.5rem;
-    padding-bottom: 6rem;
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-    position: relative; z-index: 10;
-    box-sizing: border-box;
-  }
-  @media (min-width: 768px) {
-    .pd-main {
-      margin-left: 256px;
-      padding-top: 3rem;
-      padding-bottom: 4rem;
-      padding-left: 4rem;
-      padding-right: 4rem;
-    }
-  }
-  .pd-inner { max-width: 1280px; margin: 0 auto; }
+  /* ── Player Dashboard Content · Luminous Velocity ── */
 
   /* ── Welcome ── */
   .pd-welcome-row {
@@ -305,7 +243,7 @@ const pdCss = `
     padding: 3rem 1.25rem;
     box-sizing: border-box;
   }
-  @media (min-width: 768px) { .pd-footer { margin-left: 256px; padding: 3rem 4rem; } }
+  @media (min-width: 768px) { .pd-footer { padding: 3rem 4rem; } }
   .pd-footer-inner {
     display: flex; flex-direction: column; gap: 2rem;
     align-items: center; max-width: 1280px; margin: 0 auto;
@@ -321,27 +259,6 @@ const pdCss = `
   }
   .pd-footer-links a:hover { color: #00dbe9; opacity: 1; }
   .pd-footer-links a:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; border-radius: .25rem; }
-
-  /* ── Mobile Bottom Nav ── */
-  .pd-bottomnav {
-    display: flex; position: fixed; bottom: 0; width: 100%; z-index: 50;
-    background: rgba(18,33,49,0.80);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border-top: 1px solid rgba(67,70,86,0.10);
-    justify-content: space-around; padding: .75rem .5rem;
-    box-sizing: border-box;
-  }
-  @media (min-width: 768px) { .pd-bottomnav { display: none; } }
-  .pd-bottomnav a {
-    display: flex; flex-direction: column; align-items: center; gap: .25rem;
-    color: #c3c5d9; text-decoration: none;
-    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
-    font-size: .625rem; font-weight: 600;
-    letter-spacing: .05em; text-transform: uppercase;
-    transition: color .15s; min-width: 60px;
-  }
-  .pd-bottomnav a.pd-bnav-active { color: #b7c4ff; }
-  .pd-bottomnav a:hover { color: #b7c4ff; }
 
   /* ── Reduced motion ── */
   @media (prefers-reduced-motion: reduce) {
@@ -387,8 +304,6 @@ export default async function JugadorPage({
   })
 
   const firstName = profile.nickname ?? profile.fullName?.split(' ')[0] ?? 'Jugador'
-  const displayName = profile.fullName ?? profile.nickname ?? 'Jugador'
-  const initials = displayName.split(' ').slice(0, 2).map((w: string) => w[0] ?? '').join('').toUpperCase()
 
   const argDate = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }))
   const hour = argDate.getHours()
@@ -396,81 +311,18 @@ export default async function JugadorPage({
   const greetingEmoji = hour < 12 ? '☀️' : hour < 20 ? '🎾' : '🌙'
 
   return (
-    <div className="pd-root">
+    <>
       <style dangerouslySetInnerHTML={{ __html: pdCss }} />
-      <div className="pd-bg-mesh" aria-hidden="true" />
 
-      <PlayerSidebar
-        activePath="/jugador"
-        displayName={displayName}
-        initials={initials}
-        avatarUrl={profile.avatarUrl}
-      />
-
-      {/* ── MOBILE TOP NAV ── */}
-      <header className="pd-topnav" role="banner">
-        <Link
-          href="/"
-          style={{
-            fontFamily: 'var(--font-montserrat)',
-            fontSize: '1.25rem', fontWeight: 700,
-            color: '#b7c4ff', textDecoration: 'none',
-          }}
-        >
-          AJ Padel Club
-        </Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem' }}>
-          <div className="pd-avatar pd-avatar-sm">
-            {profile.avatarUrl ? (
-              <Image
-                src={profile.avatarUrl}
-                alt={displayName}
-                referrerPolicy="no-referrer"
-                width={32}
-                height={32}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
-            ) : (
-              <span>{initials}</span>
-            )}
-          </div>
-          <form action="/api/auth/signout" method="POST">
-            <button
-              type="submit"
-              aria-label="Cerrar sesión"
-              style={{
-                background: 'transparent',
-                border: '1px solid rgba(183,196,255,0.15)',
-                borderRadius: '.5rem',
-                cursor: 'pointer',
-                color: 'rgba(195,197,217,0.60)',
-                display: 'flex', alignItems: 'center', gap: '.35rem',
-                minHeight: '36px', padding: '0 .625rem',
-                fontFamily: 'var(--font-geist-sans), sans-serif',
-                fontSize: '.625rem', fontWeight: 700,
-                letterSpacing: '.08em', textTransform: 'uppercase',
-              }}
-            >
-              <SignOut size={16} aria-hidden="true" />
-              <span>Salir</span>
-            </button>
-          </form>
-        </div>
-      </header>
-
-      {/* ── MAIN ── */}
-      <main className="pd-main">
-        <div className="pd-inner">
-
-          {/* Welcome */}
-          <div className="pd-welcome-row">
+      {/* Welcome */}
+      <div className="pd-welcome-row">
             <div>
               <h1 className="pd-greeting">
                 {greetingWord}, {firstName}!{' '}
                 <span style={{ display: 'inline-block' }} aria-hidden="true">{greetingEmoji}</span>
               </h1>
               <p className="pd-subtitle">
-                Bienvenido a tu panel de alto rendimiento. ¿Qué Cancha vamos a conquistar hoy?
+                Bienvenido a tu panel de alto rendimiento. ¿En qué Cancha vas a jugar hoy?
               </p>
             </div>
             <Link href="/clubes" className="pd-quick-btn">
@@ -629,8 +481,6 @@ export default async function JugadorPage({
               </div>
             )}
           </section>
-        </div>
-      </main>
 
       {/* ── FOOTER ── */}
       <footer className="pd-footer" role="contentinfo">
@@ -647,26 +497,6 @@ export default async function JugadorPage({
           </nav>
         </div>
       </footer>
-
-      {/* ── MOBILE BOTTOM NAV ── */}
-      <nav className="pd-bottomnav" aria-label="Navegación móvil">
-        <a href="/jugador" className="pd-bnav-active" aria-current="page">
-          <SquaresFour size={22} weight="fill" aria-hidden="true" />
-          <span>Inicio</span>
-        </a>
-        <a href="/jugador/reservas">
-          <CalendarBlank size={22} aria-hidden="true" />
-          <span>Reservas</span>
-        </a>
-        <a href="/clubes">
-          <Buildings size={22} aria-hidden="true" />
-          <span>Clubes</span>
-        </a>
-        <a href="/profile">
-          <UserCircle size={22} aria-hidden="true" />
-          <span>Perfil</span>
-        </a>
-      </nav>
-    </div>
+    </>
   )
 }

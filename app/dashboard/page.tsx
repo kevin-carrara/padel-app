@@ -284,6 +284,41 @@ const dpCss = `
     font-size: .875rem; color: rgba(195,197,217,0.40);
   }
 
+  /* ── Mobile booking cards ── */
+  .dp-table-wrap { display: block; overflow-x: auto; }
+  .dp-book-list  { display: none; flex-direction: column; }
+
+  @media (max-width: 767px) {
+    .dp-table-wrap { display: none; }
+    .dp-book-list  { display: flex; }
+    .dp-table-head { padding: 1.25rem 1rem; }
+  }
+
+  .dp-book-card {
+    padding: 1.125rem 1.25rem;
+    border-bottom: 1px solid rgba(67,70,86,.06);
+    display: flex; flex-direction: column; gap: .625rem;
+  }
+  .dp-book-card:last-child { border-bottom: none; }
+
+  .dp-book-card-top {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: .75rem;
+  }
+  .dp-book-card-sub {
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .75rem; color: rgba(195,197,217,.45); margin-top: .2rem;
+  }
+  .dp-book-card-meta {
+    padding-left: calc(36px + .75rem);
+    font-family: var(--font-geist-sans), var(--font-inter), sans-serif;
+    font-size: .75rem; color: rgba(195,197,217,.40);
+  }
+  .dp-book-card-actions {
+    padding-left: calc(36px + .75rem);
+    display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+  }
+
   /* ── No-club state ── */
   .dp-noclub {
     display: flex; align-items: center; justify-content: center;
@@ -557,62 +592,93 @@ export default async function DashboardPage() {
         {recentBookings.length === 0 ? (
           <div className="dp-empty" role="status">Sin reservas aún.</div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table className="dp-table" role="table">
-              <thead>
-                <tr>
-                  <th className="dp-th" scope="col">Jugador</th>
-                  <th className="dp-th" scope="col">Cancha</th>
-                  <th className="dp-th" scope="col">Fecha y hora</th>
-                  <th className="dp-th" scope="col">Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentBookings.map((b) => (
-                  <tr key={b.id} className="dp-tr">
-                    {/* Player */}
-                    <td className="dp-td">
-                      <Link href={`/dashboard/bookings/${b.id}`} className="dp-player-link">
-                        <div className="dp-player-initial" aria-hidden="true">
-                          {b.playerName.charAt(0).toUpperCase()}
-                        </div>
-                        <span className="dp-player-name">{b.playerName}</span>
-                      </Link>
-                    </td>
-
-                    {/* Court */}
-                    <td className="dp-td">
-                      <span className="dp-td-mono">{b.court.name}</span>
-                    </td>
-
-                    {/* Date & time */}
-                    <td className="dp-td">
-                      <span className="dp-td-time">{formatBookingTime(b.startTime)}</span>
-                    </td>
-
-                    {/* Status + actions */}
-                    <td className="dp-td">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem' }}>
-                        <span className={statusPillClass(b.status)}>
-                          {STATUS_LABEL[b.status] ?? b.status}
-                        </span>
-                        {b.status === 'confirmed' && (
-                          <CancelBookingButton
-                            bookingId={b.id}
-                            playerName={b.playerName}
-                            startTime={b.startTime.toISOString()}
-                          />
-                        )}
-                        <Link href={`/dashboard/bookings/${b.id}`} className="dp-detail-link">
-                          Ver →
-                        </Link>
-                      </div>
-                    </td>
+          <>
+            {/* ── Desktop table ── */}
+            <div className="dp-table-wrap">
+              <table className="dp-table" role="table">
+                <thead>
+                  <tr>
+                    <th className="dp-th" scope="col">Jugador</th>
+                    <th className="dp-th" scope="col">Cancha</th>
+                    <th className="dp-th" scope="col">Fecha y hora</th>
+                    <th className="dp-th" scope="col">Estado</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {recentBookings.map((b) => (
+                    <tr key={b.id} className="dp-tr">
+                      <td className="dp-td">
+                        <Link href={`/dashboard/bookings/${b.id}`} className="dp-player-link">
+                          <div className="dp-player-initial" aria-hidden="true">
+                            {b.playerName.charAt(0).toUpperCase()}
+                          </div>
+                          <span className="dp-player-name">{b.playerName}</span>
+                        </Link>
+                      </td>
+                      <td className="dp-td">
+                        <span className="dp-td-mono">{b.court.name}</span>
+                      </td>
+                      <td className="dp-td">
+                        <span className="dp-td-time">{formatBookingTime(b.startTime)}</span>
+                      </td>
+                      <td className="dp-td">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem' }}>
+                          <span className={statusPillClass(b.status)}>
+                            {STATUS_LABEL[b.status] ?? b.status}
+                          </span>
+                          {b.status === 'confirmed' && (
+                            <CancelBookingButton
+                              bookingId={b.id}
+                              playerName={b.playerName}
+                              startTime={b.startTime.toISOString()}
+                            />
+                          )}
+                          <Link href={`/dashboard/bookings/${b.id}`} className="dp-detail-link">
+                            Ver →
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* ── Mobile cards ── */}
+            <div className="dp-book-list" aria-label="Últimas reservas">
+              {recentBookings.map((b) => (
+                <div key={b.id} className="dp-book-card">
+                  <div className="dp-book-card-top">
+                    <Link href={`/dashboard/bookings/${b.id}`} className="dp-player-link">
+                      <div className="dp-player-initial" aria-hidden="true">
+                        {b.playerName.charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <div className="dp-player-name">{b.playerName}</div>
+                        <div className="dp-book-card-sub">{b.court.name}</div>
+                      </div>
+                    </Link>
+                    <span className={statusPillClass(b.status)}>
+                      {STATUS_LABEL[b.status] ?? b.status}
+                    </span>
+                  </div>
+                  <div className="dp-book-card-meta">{formatBookingTime(b.startTime)}</div>
+                  <div className="dp-book-card-actions">
+                    {b.status === 'confirmed' && (
+                      <CancelBookingButton
+                        bookingId={b.id}
+                        playerName={b.playerName}
+                        startTime={b.startTime.toISOString()}
+                      />
+                    )}
+                    <Link href={`/dashboard/bookings/${b.id}`} className="dp-detail-link">
+                      Ver detalle →
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </section>
     </div>
