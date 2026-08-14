@@ -16,7 +16,7 @@ SaaS de reservas para clubes de pádel (Next.js + Prisma + Supabase).
 2. Completar `.env` con tus credenciales reales de DB y Supabase.
 3. Instalar dependencias:
    ```bash
-   npm install
+    "airun.globalSettings": {
    ```
 4. Generar cliente Prisma y aplicar migraciones:
    ```bash

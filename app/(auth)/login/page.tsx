@@ -34,7 +34,7 @@ const loginCss = `
   }
   @media (min-width: 1024px) { .lf-left { display: flex; align-items: center; justify-content: center; } }
 
-  .lf-left-img { object-fit: cover; object-position: center top; }
+  .lf-left-img { object-fit: cover; object-position: center center; }
   .lf-left-grad-r {
     position: absolute; inset: 0;
     background: linear-gradient(to right, rgba(5,20,36,0.80) 0%, transparent 100%);
@@ -274,7 +274,7 @@ const loginCss = `
   .lf-register a:hover { text-decoration: underline; text-decoration-color: #00dbe9; }
   .lf-register a:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; border-radius: .25rem; }
 
-  /* Decorative PF */
+  /* Decorative AJ */
   .lf-deco {
     position: absolute; bottom: 0; right: 0; padding: 2rem;
     font-family: var(--font-montserrat),sans-serif;
@@ -335,11 +335,11 @@ export default function LoginPage() {
       {/* ── LEFT: visual narrative ── */}
       <section className="lf-left" aria-hidden="true">
         <Image
-          src="/login-image.jpg"
+          src="/login-hero.jpg"
           alt=""
           fill
           priority
-          quality={85}
+          quality={100}
           className="lf-left-img"
           sizes="50vw"
         />
@@ -355,13 +355,9 @@ export default function LoginPage() {
 
           <h1 className="lf-quote">
             &ldquo;Eleva tu juego.<br />
-            <span className="lf-shimmer">Vive la experiencia</span><br />
+            <span className="lf-shimmer">Vive la experiencia del</span><br />
             Padel.&rdquo;
           </h1>
-
-          <p className="lf-sub">
-            Join the elite network of performance-driven athletes. Manage your court schedules with surgical precision.
-          </p>
 
           <div className="lf-env-line">
             <div className="lf-env-bar" />
@@ -510,7 +506,7 @@ export default function LoginPage() {
         </div>
 
         {/* Decorative */}
-        <div className="lf-deco" aria-hidden="true">PF</div>
+        <div className="lf-deco" aria-hidden="true">AJ</div>
       </section>
     </main>
   )

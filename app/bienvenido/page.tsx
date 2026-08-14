@@ -2,6 +2,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import Link from 'next/link'
+import { CheckCircle } from '@phosphor-icons/react/dist/ssr'
 
 export const metadata = {
   title: 'Bienvenido — AJ Padel Club',
@@ -41,21 +42,21 @@ export default async function BienvenidoPage() {
   const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${waMessage}`
 
   return (
-    <div style={{ minHeight: '100vh', background: '#004740', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--lv-bg)', display: 'flex', flexDirection: 'column' }}>
       {/* Subtle grid */}
       <div style={{
         position: 'fixed', inset: 0, pointerEvents: 'none',
-        backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 32px), repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 32px)',
+        backgroundImage: 'repeating-linear-gradient(0deg, rgba(183,196,255,0.03) 0px, rgba(183,196,255,0.03) 1px, transparent 1px, transparent 32px), repeating-linear-gradient(90deg, rgba(183,196,255,0.03) 0px, rgba(183,196,255,0.03) 1px, transparent 1px, transparent 32px)',
       }} />
 
       {/* Nav */}
-      <nav style={{ position: 'relative', zIndex: 10, borderBottom: '1px solid rgba(255,255,255,0.07)', padding: '1rem 1.5rem' }}>
+      <nav style={{ position: 'relative', zIndex: 10, borderBottom: '1px solid var(--lv-border)', padding: '1rem 1.5rem' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span className="logo text-xl" style={{ color: '#FFFFFF' }}>AJ Padel Club</span>
+          <span className="logo text-xl" style={{ color: 'var(--lv-text)' }}>AJ Padel Club</span>
           <form action="/api/auth/signout" method="post">
             <button type="submit" style={{
-              background: 'transparent', border: '1px solid rgba(255,255,255,0.15)',
-              color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem', fontFamily: 'var(--font-montserrat)',
+              background: 'transparent', border: '1px solid var(--lv-border-md)',
+              color: 'var(--lv-text-muted)', fontSize: '0.8rem', fontFamily: 'var(--font-montserrat)',
               fontWeight: 600, padding: '0.4rem 0.9rem', borderRadius: '9999px', cursor: 'pointer',
             }}>
               Cerrar sesión
@@ -70,39 +71,37 @@ export default async function BienvenidoPage() {
           {/* Checkmark */}
           <div style={{
             width: '80px', height: '80px', borderRadius: '24px', margin: '0 auto 2rem',
-            background: 'rgba(174,85,45,0.2)', border: '1.5px solid rgba(174,85,45,0.4)',
+            background: 'rgba(0,219,233,0.12)', border: '1.5px solid rgba(0,219,233,0.35)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <svg width="40" height="40" viewBox="0 0 256 256" fill="none">
-              <path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm0 192a88 88 0 1 1 88-88 88.1 88.1 0 0 1-88 88Zm49.66-109.66a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L116 156.69l50.34-50.35a8 8 0 0 1 11.32 0Z" fill="#AE552D"/>
-            </svg>
+            <CheckCircle size={40} weight="fill" color="var(--lv-accent)" />
           </div>
 
           <p style={{
             fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase',
-            letterSpacing: '0.2em', color: '#AE552D', fontFamily: 'var(--font-montserrat)', marginBottom: '0.75rem',
+            letterSpacing: '0.2em', color: 'var(--lv-accent)', fontFamily: 'var(--font-montserrat)', marginBottom: '0.75rem',
           }}>
             Solicitud recibida
           </p>
 
           <h1 style={{
             fontFamily: 'var(--font-montserrat)', fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
-            fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.02em', lineHeight: 1.15, marginBottom: '1.25rem',
+            fontWeight: 800, color: 'var(--lv-text)', letterSpacing: '-0.02em', lineHeight: 1.15, marginBottom: '1.25rem',
           }}>
             ¡Bienvenido a<br />AJ Padel Club!
           </h1>
 
           <p style={{
-            fontSize: '1rem', color: 'rgba(255,255,255,0.7)', lineHeight: 1.65,
+            fontSize: '1rem', color: 'var(--lv-text-muted)', lineHeight: 1.65,
             fontFamily: 'var(--font-inter)', marginBottom: '0.75rem', maxWidth: '400px', margin: '0 auto 0.75rem',
           }}>
             Registramos{' '}
-            <strong style={{ color: '#EBE9DF' }}>{clubName}</strong>.
+            <strong style={{ color: 'var(--lv-text)' }}>{clubName}</strong>.
             {' '}Para activar tu acceso, hablá con nuestro asesor de ventas por WhatsApp — te configuramos todo en minutos.
           </p>
 
           <p style={{
-            fontSize: '0.82rem', color: 'rgba(255,255,255,0.4)', lineHeight: 1.5,
+            fontSize: '0.82rem', color: 'var(--lv-text-dim)', lineHeight: 1.5,
             fontFamily: 'var(--font-inter)', marginBottom: '2.5rem',
           }}>
             También podés esperar — te vamos a contactar pronto al email registrado.

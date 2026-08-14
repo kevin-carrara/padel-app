@@ -11,6 +11,9 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:seed-admin": "node prisma/seed-admin.mjs",
+    "qa:reset": "node prisma/qa-reset.mjs",
+    "qa:seed": "node prisma/qa-seed.mjs",
+    "qa:fresh": "node prisma/qa-reset.mjs && node prisma/qa-seed.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report"

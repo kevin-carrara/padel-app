@@ -650,7 +650,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
             <CheckCircle size={40} color="#00dbe9" weight="light" />
           </div>
           <p className="pbf-success-tag">Reserva confirmada</p>
-          <h2 className="pbf-success-title">¡Hasta la cancha!</h2>
+          <h2 className="pbf-success-title">¡Nos vemos en la cancha!</h2>
           <div className="pbf-success-ref">Ref: #{createdRef}</div>
           <p className="pbf-success-desc">Tu reserva fue procesada exitosamente. ¡Te esperamos!</p>
           <button className="pbf-success-cta" onClick={resetForm} style={{ display: 'inline-flex', alignItems: 'center', gap: '.5rem' }}>

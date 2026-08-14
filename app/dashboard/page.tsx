@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import {
   CalendarBlank, CurrencyDollar, TrendUp, ArrowRight,
-  Bell, Plus, Funnel, MagnifyingGlass,
+  Bell, Plus, Funnel, MagnifyingGlass, Buildings,
 } from '@phosphor-icons/react/dist/ssr'
 import CancelBookingButton from './bookings/CancelBookingButton'
 
@@ -377,7 +377,13 @@ export default async function DashboardPage() {
         <style dangerouslySetInnerHTML={{ __html: dpCss }} />
         <div className="dp-noclub">
           <div className="dp-noclub-card">
-            <div style={{ fontSize: '3.5rem', marginBottom: '1.5rem' }}>🏟️</div>
+            <div style={{
+              width: '72px', height: '72px', borderRadius: '20px', margin: '0 auto 1.5rem',
+              background: 'rgba(0,219,233,0.12)', border: '1px solid rgba(0,219,233,0.30)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <Buildings size={34} color="#00dbe9" weight="duotone" />
+            </div>
             <h2 style={{
               fontFamily: 'var(--font-montserrat)', fontWeight: 800,
               fontSize: '1.5rem', color: '#d4e4fa', marginBottom: '.75rem',

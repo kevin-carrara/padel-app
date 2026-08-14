@@ -14,10 +14,14 @@ type DaySchedule = {
   slotDuration: number
 }
 
-const TIME_OPTIONS = Array.from({ length: 17 }, (_, i) => {
-  const hour = 7 + i
-  return `${String(hour).padStart(2, '0')}:00`
-})
+const TIME_OPTIONS = [
+  ...Array.from({ length: 16 }, (_, i) => {
+    const hour = 8 + i
+    return `${String(hour).padStart(2, '0')}:00`
+  }),
+  '00:00',
+  '01:00',
+]
 
 const SLOT_OPTIONS = [
   { value: 60, label: '1 hora' },
@@ -39,8 +43,8 @@ function defaultSchedules(): DaySchedule[] {
   return DAYS.map((_, i) => ({
     active: i >= 1 && i <= 6,
     openTime: '08:00',
-    closeTime: '22:00',
-    slotDuration: 60,
+    closeTime: '01:00',
+    slotDuration: 90,
   }))
 }
 
@@ -377,7 +381,7 @@ export default function OnboardingWizard({ userId, existingClubId, existingClubN
                   </select>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <label style={LABEL_STYLE}>Precio por hora ($) *</label>
+                  <label style={LABEL_STYLE}>Precio por turno ($) *</label>
                   <input required type="number" style={INPUT_STYLE} value={courtForm.pricePerHour}
                     onChange={e => setCourtForm(prev => ({ ...prev, pricePerHour: e.target.value }))}
                     placeholder="8000"
