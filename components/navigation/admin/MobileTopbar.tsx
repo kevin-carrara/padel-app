@@ -50,7 +50,7 @@ export default function MobileTopbar({ userName }: { userName: string }) {
       <header className="mt-bar" aria-label="Barra superior móvil">
         <Link href="/dashboard" className="mt-brand" aria-label="Ir al panel principal">
           <AppIcon name="brand" size={18} color="#00dbe9" />
-          <span className="mt-brand-name">Ajpadelclub</span>
+          <span className="mt-brand-name">AJ Padel Club</span>
         </Link>
         <div className="mt-right">
           <span className="mt-username" aria-label={`Usuario: ${userName}`}>

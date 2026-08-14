@@ -136,7 +136,7 @@ export function PlayerSidebar({ activePath, displayName, initials, avatarUrl }: 
 
         {/* Brand */}
         <div>
-          <Link href="/jugador" className="ps-brand">Ajpadelclub</Link>
+          <Link href="/jugador" className="ps-brand">AJ Padel Club</Link>
           <p className="ps-sublabel">Terminal del Jugador</p>
         </div>
 

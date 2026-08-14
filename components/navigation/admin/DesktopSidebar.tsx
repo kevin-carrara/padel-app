@@ -129,7 +129,7 @@ export default function DesktopSidebar() {
           <Link href="/dashboard" className="ds-brand" aria-label="Ir al panel principal">
             <AppIcon name="brand" size={20} color="#00dbe9" />
             <div className="ds-brand-text">
-              <span className="ds-brand-name">Ajpadelclub</span>
+              <span className="ds-brand-name">AJ Padel Club</span>
               <span className="ds-brand-sub">Admin Terminal</span>
             </div>
           </Link>

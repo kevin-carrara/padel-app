@@ -154,7 +154,7 @@
 
 ---
 
-#### TC-A-09 | View reservation list (no realizado deberia ser como primero esto una pagina de reservas para poder ver un historico y que haya un boton de reservas de hoy y me lleve a la agenda)
+#### TC-A-09 | View reservation list ( (pendiente por ver) no realizado deberia ser como primero esto una pagina de reservas para poder ver un historico y que haya un boton de reservas de hoy y me lleve a la agenda)
 
 - **Objetivo:** Verificar listado con filtros
 - **Precondiciones:** Al menos 5 reservas en distintos estados
@@ -182,7 +182,7 @@
 
 ---
 
-#### TC-A-11 | Módulo financiero — registrar pago
+#### TC-A-11 | Módulo financiero — registrar pago (pendiente por ver)
 
 - **Objetivo:** Verificar registro de pago en reserva
 - **Precondiciones:** Reserva con `paymentStatus: pending`
@@ -224,7 +224,7 @@
 
 ---
 
-#### TC-A-14 | Reserva recurrente
+#### TC-A-14 | Reserva recurrente(pendiente por ver)
 
 - **Objetivo:** Verificar creación de reservas repetidas
 - **Precondiciones:** Reserva existente
@@ -237,9 +237,9 @@
 
 ---
 
-#### TC-A-15 | Calendario semanal
+#### TC-A-15 | Calendario semanal (no hay)
 
-- **Objetivo:** Verificar vista de calendario
+- **Objetivo:** Verificar vista de calendaris
 - **Precondiciones:** Al menos 3 reservas en la semana actual
 - **Pasos:**
   1. Ir a `/dashboard/calendar`

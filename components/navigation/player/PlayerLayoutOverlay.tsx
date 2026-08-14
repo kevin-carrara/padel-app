@@ -14,7 +14,7 @@ const css = `
   .plo-content .pb-topnav,
   .plo-content .pb-mobile-nav,
   .plo-content .pp-topnav,
-  .plo-content .pp-bnav { display: none !important; }
+  .plo-content .pp-bottomnav { display: none !important; }
 
   /* Suppress duplicate background meshes */
   .plo-content .cd-bg-mesh,

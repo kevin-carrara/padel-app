@@ -145,7 +145,7 @@ export default function PlayerDesktopSidebar({ displayName, initials, avatarUrl 
           <Link href="/jugador" className="pds-brand" aria-label="Ir al panel">
             <AppIcon name="brand" size={20} color="#00dbe9" />
             <div className="pds-brand-text">
-              <span className="pds-brand-name">Ajpadelclub</span>
+              <span className="pds-brand-name">AJ Padel Club</span>
               <span className="pds-brand-sub">Terminal del Jugador</span>
             </div>
           </Link>

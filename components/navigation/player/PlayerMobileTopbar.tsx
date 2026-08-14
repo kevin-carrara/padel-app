@@ -61,7 +61,7 @@ export default function PlayerMobileTopbar({ displayName, initials, avatarUrl }:
       <header className="pmt-bar" aria-label="Barra superior móvil">
         <Link href="/jugador" className="pmt-brand" aria-label="Ir al panel">
           <AppIcon name="brand" size={18} color="#00dbe9" />
-          <span className="pmt-brand-name">Ajpadelclub</span>
+          <span className="pmt-brand-name">AJ Padel Club</span>
         </Link>
         <div className="pmt-right">
           <div className="pmt-avatar" aria-hidden="true">
