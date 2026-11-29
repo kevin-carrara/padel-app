@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import {
-  CalendarBlank, CheckCircle, Warning, Check, Plus,
+  CheckCircle, Warning, Check, Plus,
   CreditCard, Buildings, X, ArrowRight,
 } from '@phosphor-icons/react'
 import { PadelCourtIcon } from '@/components/ui/PadelCourtIcon'
@@ -53,114 +53,39 @@ const css = `
     color:rgba(195,197,217,0.55); margin:0; max-width:600px;
   }
 
-  /* Bento grid */
-  .ucv-grid { display:grid; grid-template-columns:1fr; gap:1.5rem; }
-  @media (min-width:768px) { .ucv-grid { grid-template-columns:repeat(12,1fr); } }
-  .ucv-col-8 { grid-column:span 1; }
-  @media (min-width:768px) { .ucv-col-8 { grid-column:span 8; } }
-  .ucv-col-4 { grid-column:span 1; display:flex; flex-direction:column; gap:1.5rem; }
-  @media (min-width:768px) { .ucv-col-4 { grid-column:span 4; } }
-  .ucv-col-6 { grid-column:span 1; }
-  @media (min-width:768px) { .ucv-col-6 { grid-column:span 6; } }
+  /* Grilla de canchas — misma card para todas, compacta para que entren varias sin scrollear */
+  .ucv-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:.75rem; }
+  @media (min-width:640px)  { .ucv-grid { grid-template-columns:repeat(3,1fr); gap:1rem; } }
+  @media (min-width:1024px) { .ucv-grid { grid-template-columns:repeat(4,1fr); } }
+  @media (min-width:1280px) { .ucv-grid { grid-template-columns:repeat(5,1fr); } }
 
   /* Glass card base */
   .ucv-glass {
     background:rgba(18,33,49,0.40); backdrop-filter:blur(16px);
     border:1px solid rgba(183,196,255,0.15); border-radius:.75rem;
     transition:all .4s cubic-bezier(.4,0,.2,1);
+    min-width:0; /* evita que un grid item con contenido ancho (texto en mayúsculas) empuje la columna más allá del viewport */
   }
   .ucv-glass:hover {
     border-color:rgba(183,196,255,0.40);
     transform:translateY(-4px);
     box-shadow:0 0 25px rgba(0,82,255,0.15);
   }
-  .ucv-glass-sel {
-    border-color:rgba(0,190,240,0.55) !important;
-    box-shadow:0 0 0 3px rgba(0,190,240,0.12), 0 0 25px rgba(0,82,255,0.20) !important;
-  }
-
-  /* Featured court card */
-  .ucv-featured {
-    position:relative; overflow:hidden; height:400px;
-    display:flex; flex-direction:column; justify-content:space-between;
-    padding:2rem; cursor:pointer;
-  }
-  .ucv-featured-bg {
-    position:absolute; inset:0; z-index:0; opacity:.5;
-    background-size:cover; background-position:center;
-    transition:opacity .4s;
-  }
-  .ucv-featured:hover .ucv-featured-bg { opacity:.70; }
-  .ucv-featured-grid {
-    position:absolute; inset:0; z-index:0; pointer-events:none;
-    background-image:
-      linear-gradient(rgba(183,196,255,0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(183,196,255,0.04) 1px, transparent 1px);
-    background-size:40px 40px;
-  }
-  .ucv-featured-overlay {
-    position:absolute; inset:0; z-index:1;
-    background:linear-gradient(to top, rgba(5,20,36,0.85) 0%, rgba(5,20,36,0.20) 60%, transparent 100%);
-  }
-  .ucv-featured-top { position:relative; z-index:2; display:flex; justify-content:space-between; align-items:flex-start; }
-  .ucv-featured-court-label { display:flex; align-items:center; gap:.5rem; }
-  .ucv-featured-court-icon { color:#b7c4ff; font-size:1.25rem; }
-  .ucv-featured-court-tag {
-    font-family:var(--font-montserrat),sans-serif; font-size:.625rem; font-weight:700;
-    letter-spacing:.16em; text-transform:uppercase; color:#b7c4ff;
-  }
-  .ucv-avail-badge {
-    padding:.25rem .75rem; border-radius:999px;
-    font-family:var(--font-montserrat),sans-serif; font-size:.5625rem; font-weight:700;
-    letter-spacing:.14em; text-transform:uppercase;
-    border:1px solid;
-  }
-  .ucv-avail-now { background:rgba(0,219,233,0.20); color:#00dbe9; border-color:rgba(0,219,233,0.30); box-shadow:0 0 12px rgba(0,219,233,0.40); }
-  .ucv-avail-none { background:rgba(200,40,40,0.18); color:#ff8080; border-color:rgba(200,40,40,0.25); }
-
-  .ucv-featured-bottom { position:relative; z-index:2; }
-  .ucv-featured-name {
-    font-family:var(--font-montserrat),sans-serif; font-size:clamp(1.5rem,3vw,2.5rem);
-    font-weight:700; color:#d4e4fa; letter-spacing:-.01em; margin:0 0 1.25rem;
-  }
-  .ucv-featured-label {
-    display:flex; align-items:center; gap:.5rem;
-    font-family:var(--font-montserrat),sans-serif; font-size:.625rem; font-weight:700;
-    letter-spacing:.14em; text-transform:uppercase; color:rgba(195,197,217,0.50); margin-bottom:.625rem;
-  }
-  .ucv-featured-label-time { color:#d4e4fa; font-size:.8125rem; }
-  .ucv-featured-btns { display:flex; flex-wrap:wrap; gap:.75rem; }
-  .ucv-btn-primary {
-    background:#b7c4ff; color:#002682; padding:.75rem 2rem; border-radius:.5rem;
-    font-family:var(--font-montserrat),sans-serif; font-size:1rem; font-weight:700;
-    border:none; cursor:pointer; transition:transform .15s, opacity .15s;
-    box-shadow:0 0 15px rgba(0,82,255,0.30);
-  }
-  .ucv-btn-primary:hover { transform:scale(1.05); }
-  .ucv-btn-secondary {
-    background:rgba(5,20,36,0.60); backdrop-filter:blur(8px);
-    border:1px solid rgba(183,196,255,0.30); color:#d4e4fa;
-    padding:.75rem 1.5rem; border-radius:.5rem;
-    font-family:var(--font-montserrat),sans-serif; font-size:1rem;
-    cursor:pointer; transition:background .15s;
-  }
-  .ucv-btn-secondary:hover { background:rgba(39,54,71,0.70); }
-
-  /* Mini court card */
+  /* Court card — misma para todas */
   .ucv-mini {
-    flex:1; padding:1.5rem; cursor:pointer;
-    display:flex; flex-direction:column; justify-content:space-between; gap:1rem;
+    padding:1rem; cursor:pointer;
+    display:flex; flex-direction:column; justify-content:space-between; gap:.625rem;
   }
-  .ucv-mini-top { display:flex; justify-content:space-between; align-items:center; }
-  .ucv-mini-left { display:flex; align-items:flex-start; gap:.75rem; }
+  .ucv-mini-top { display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; margin-bottom:.625rem; }
   .ucv-mini-icon {
-    width:40px; height:40px; border-radius:.5rem;
-    background:rgba(183,196,255,0.10); display:flex; align-items:center; justify-content:center;
-    font-size:1.25rem; color:#b7c4ff; border:1px solid rgba(183,196,255,0.15); flex-shrink:0;
-    margin-top:.125rem;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
   }
-  .ucv-mini-name { font-family:var(--font-montserrat),sans-serif; font-size:1.25rem; font-weight:600; color:#d4e4fa; display:block; }
-  .ucv-mini-sub { font-family:var(--font-montserrat),sans-serif; font-size:.5rem; font-weight:600; letter-spacing:.09em; text-transform:uppercase; color:rgba(195,197,217,.35); margin-top:.2rem; }
+  .ucv-mini-name { font-family:var(--font-montserrat),sans-serif; font-size:.875rem; font-weight:700; color:#d4e4fa; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ucv-mini-sub {
+    font-family:var(--font-montserrat),sans-serif; font-size:.5rem; font-weight:600;
+    letter-spacing:.07em; text-transform:uppercase; color:rgba(195,197,217,.35); margin-top:.2rem;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
   .ucv-mini-dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
   .ucv-mini-dot-avail { background:#00dbe9; box-shadow:0 0 8px rgba(0,219,233,0.60); }
   .ucv-mini-dot-busy { background:rgba(195,197,217,0.25); }
@@ -181,48 +106,8 @@ const css = `
     cursor:pointer; transition:all .12s;
   }
   .ucv-mini-book-btn:hover { background:rgba(183,196,255,.20); border-color:rgba(183,196,255,.35); }
-  .ucv-mini-week-btn {
-    width:100%; margin-top:.375rem; padding:.375rem .75rem; border-radius:.5rem;
-    background:none; border:1px solid rgba(183,196,255,.14);
-    color:rgba(195,197,217,.55); font-family:var(--font-montserrat),sans-serif;
-    font-size:.5rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
-    cursor:pointer; transition:all .12s;
-  }
-  .ucv-mini-week-btn:hover { border-color:rgba(183,196,255,.32); color:#d4e4fa; }
-  .ucv-mini-slots { display:flex; gap:.375rem; overflow-x:auto; padding-bottom:.25rem; }
-  .ucv-slot-chip {
-    padding:.3rem .75rem; border-radius:.375rem; flex-shrink:0;
-    font-family:var(--font-montserrat),sans-serif; font-size:.625rem; font-weight:700;
-    letter-spacing:.08em; border:1px solid;
-  }
-  .ucv-chip-free { background:rgba(18,33,49,0.60); border-color:rgba(67,70,86,0.20); color:rgba(195,197,217,0.55); }
-  .ucv-chip-next { background:rgba(183,196,255,0.20); border-color:rgba(183,196,255,0.40); color:#b7c4ff; }
 
-  /* Horizontal court card */
-  .ucv-horiz {
-    padding:1.5rem; display:flex; align-items:center; justify-content:space-between;
-    cursor:pointer;
-  }
-  .ucv-horiz-left { display:flex; align-items:center; gap:1.5rem; }
-  .ucv-horiz-icon {
-    width:64px; height:64px; border-radius:.75rem; flex-shrink:0;
-    background:rgba(18,33,49,0.80); border:1px solid rgba(183,196,255,0.10);
-    display:flex; align-items:center; justify-content:center; font-size:2rem; color:#b7c4ff;
-    transition:border-color .2s;
-  }
-  .ucv-horiz:hover .ucv-horiz-icon { border-color:rgba(183,196,255,0.40); }
-  .ucv-horiz-name { font-family:var(--font-montserrat),sans-serif; font-size:1.25rem; font-weight:600; color:#d4e4fa; margin:0 0 .2rem; }
-  .ucv-horiz-sub { font-family:var(--font-montserrat),sans-serif; font-size:1rem; color:rgba(195,197,217,0.50); margin:0; }
-  .ucv-horiz-btn {
-    width:44px; height:44px; border-radius:.5rem; flex-shrink:0;
-    border:1px solid rgba(183,196,255,0.30); background:none;
-    color:#b7c4ff; font-size:1.25rem; cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-    transition:background .15s, color .15s;
-  }
-  .ucv-horiz-btn:hover { background:#b7c4ff; color:#002682; }
-
-  /* Divider between bento and slots */
+  /* Divider between the court grid and the week explorer */
   .ucv-divider {
     margin:3rem 0 2.5rem; display:flex; align-items:center; gap:1.25rem;
   }
@@ -232,16 +117,6 @@ const css = `
     letter-spacing:.18em; text-transform:uppercase; color:rgba(195,197,217,0.30);
     white-space:nowrap;
   }
-
-  /* CTA para revelar el explorador semanal */
-  .ucv-week-cta-wrap { display:flex; justify-content:center; margin:3rem 0; }
-  .ucv-week-cta {
-    padding:1rem 2rem; border-radius:.75rem;
-    background:rgba(18,33,49,0.55); border:1.5px dashed rgba(183,196,255,0.25);
-    color:#b7c4ff; font-family:var(--font-montserrat),sans-serif;
-    font-size:.9375rem; font-weight:700; cursor:pointer; transition:all .15s;
-  }
-  .ucv-week-cta:hover { border-color:rgba(183,196,255,0.45); background:rgba(39,54,71,0.60); }
 
   /* Slots section */
   .ucv-slots-header { margin-bottom:1.5rem; }
@@ -475,12 +350,6 @@ function getTomorrow() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(d)
 }
 
-const SURFACE_GRAD: Record<string, string> = {
-  cristal: 'linear-gradient(135deg,#001e4a 0%,#003872 40%,#004d8a 100%)',
-  moqueta: 'linear-gradient(135deg,#1a0035 0%,#2d0057 40%,#420082 100%)',
-  cemento: 'linear-gradient(135deg,#0f0f1a 0%,#1a1a2e 40%,#252540 100%)',
-}
-
 const SURFACE_LABEL: Record<string, string> = {
   cristal: 'Cristal Panorámico', moqueta: 'Moqueta', cemento: 'Cemento',
 }
@@ -542,20 +411,13 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
   const [showModal, setShowModal] = useState(false)
   const [directSlot, setDirectSlot] = useState<DirectSlot | null>(null)
 
-  // ── week explorer (oculto hasta que lo pidan desde una card) ────────────────
-  const [weekExplorerOpen, setWeekExplorerOpen] = useState(false)
+  // ── week explorer — siempre visible; clickear una card filtra + hace scroll ──
   const [weekExplorerCourtId, setWeekExplorerCourtId] = useState<string | undefined>(undefined)
 
-  function openWeekExplorer(courtId?: string) {
+  function focusCourtInExplorer(courtId?: string) {
     setWeekExplorerCourtId(courtId)
-    setWeekExplorerOpen(true)
+    slotSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
-
-  useEffect(() => {
-    if (weekExplorerOpen) {
-      slotSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }, [weekExplorerOpen, weekExplorerCourtId])
 
   // ── auto-open modal from URL ?slot= param (week view confirm flow) ─────────
   const autoSlot   = searchParams.get('slot') ?? ''
@@ -610,12 +472,6 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
     return base + (ballsSelected ? 500 : 0) + (racketsSelected ? 1500 * racketCount : 0)
   }, [activeModalSlot, ballsSelected, racketsSelected, racketCount])
 
-  // Bento layout
-  const featuredCourt = courtsWithAvailability.find(c => c.id === selectedCourtId) ?? courtsWithAvailability[0] ?? null
-  const otherCourts = courtsWithAvailability.filter(c => c.id !== featuredCourt?.id)
-  const miniCourts = otherCourts.slice(0, 2)
-  const horizontalCourts = otherCourts.slice(2)
-
   const today = getToday()
   const tomorrow = getTomorrow()
 
@@ -633,7 +489,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
         router.push(`/${clubSlug}/book?${p}`)
       }
     } else {
-      openWeekExplorer(courtId)
+      focusCourtInExplorer(courtId)
     }
   }, [clubSlug, today, router, selectedCourtId, slotMap]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -734,179 +590,65 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
           </p>
         </header>
 
-        {/* ── BENTO GRID ── */}
+        {/* ── GRID DE CANCHAS — todas iguales ── */}
         <div className="ucv-grid">
-
-          {/* Featured court */}
-          {featuredCourt && (
-            <div className={`ucv-col-8 ucv-glass ucv-featured ucv-glass-sel`}
-              style={{ background: SURFACE_GRAD[featuredCourt.surface] ?? SURFACE_GRAD.cristal }}
-              onClick={() => handleCourtSelect(featuredCourt.id)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={e => { if (e.key === 'Enter') handleCourtSelect(featuredCourt.id) }}
-              aria-label={`Cancha seleccionada: ${featuredCourt.name}`}
-            >
-              <div className="ucv-featured-grid" aria-hidden="true" />
-              <div className="ucv-featured-overlay" aria-hidden="true" />
-
-              <div className="ucv-featured-top">
-                <div className="ucv-featured-court-label">
-                  <PadelCourtIcon size={20} color="#b7c4ff" aria-hidden="true" />
-                  <span className="ucv-featured-court-tag">{featuredCourt.name}</span>
-                </div>
-                <span className={`ucv-avail-badge ${featuredCourt.hasAvailable ? 'ucv-avail-now' : 'ucv-avail-none'}`}>
-                  {featuredCourt.hasAvailable ? 'DISPONIBLE HOY' : 'COMPLETO HOY'}
-                </span>
-              </div>
-
-              <div className="ucv-featured-bottom">
-                <h2 className="ucv-featured-name">
-                  {SURFACE_LABEL[featuredCourt.surface] ?? featuredCourt.surface},&nbsp;
-                  {featuredCourt.isIndoor ? 'Indoor' : 'Al Aire Libre'}
-                </h2>
-                {featuredCourt.firstAvailableTime && (
-                  <div className="ucv-featured-label">
-                    <span>PRÓXIMO LIBRE</span>
-                    <span className="ucv-featured-label-time">{fmt(featuredCourt.firstAvailableTime)}</span>
-                  </div>
-                )}
-                <div className="ucv-featured-btns">
-                  {featuredCourt.firstAvailableTime ? (
-                    <button
-                      className="ucv-btn-primary"
-                      onClick={e => {
-                        e.stopPropagation()
-                        handleCourtSelect(featuredCourt.id, featuredCourt.firstAvailableTime!)
-                      }}
-                    >
-                      Reservar {fmt(featuredCourt.firstAvailableTime)}
-                    </button>
-                  ) : (
-                    <button className="ucv-btn-primary" style={{ opacity: .5, cursor: 'not-allowed' }} disabled>
-                      Sin turnos hoy
-                    </button>
-                  )}
-                  <button
-                    className="ucv-btn-secondary"
-                    onClick={e => { e.stopPropagation(); openWeekExplorer(featuredCourt.id) }}
-                  >
-                    Ver disponibilidad semanal
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Mini courts (right column) */}
-          {miniCourts.length > 0 && (
-            <div className="ucv-col-4">
-              {miniCourts.map(court => (
-                <GlassCard
-                  key={court.id}
-                  className="ucv-mini"
-                  onClick={() => handleCourtSelect(court.id)}
-                >
-                  <div className="ucv-mini-top">
-                    <div className="ucv-mini-left">
-                      <div className="ucv-mini-icon" aria-hidden="true">
-                        <PadelCourtIcon size={20} color="#b7c4ff" />
-                      </div>
-                      <div>
-                        <span className="ucv-mini-name">{court.name}</span>
-                        <div className="ucv-mini-sub">{SURFACE_LABEL[court.surface] ?? court.surface} · {court.isIndoor ? 'Indoor' : 'Outdoor'}</div>
-                      </div>
-                    </div>
-                    <span
-                      className={`ucv-mini-dot ${court.hasAvailable ? 'ucv-mini-dot-avail' : 'ucv-mini-dot-busy'}`}
-                      role="img"
-                      aria-label={court.hasAvailable ? 'Disponible hoy' : 'Sin turnos hoy'}
-                    />
-                  </div>
-                  <div className="ucv-mini-bottom">
-                    {court.firstAvailableTime ? (
-                      <>
-                        <div className="ucv-mini-label">
-                          <span>PRÓXIMO LIBRE</span>
-                          <span className="ucv-mini-time">{fmt(court.firstAvailableTime)}</span>
-                        </div>
-                        <button
-                          className="ucv-mini-book-btn"
-                          onClick={e => { e.stopPropagation(); handleCourtSelect(court.id, court.firstAvailableTime!) }}
-                        >
-                          Reservar {fmt(court.firstAvailableTime)}
-                        </button>
-                      </>
-                    ) : (
-                      <div className="ucv-mini-label"><span>SIN TURNOS HOY</span></div>
-                    )}
-                    <button
-                      className="ucv-mini-week-btn"
-                      onClick={e => { e.stopPropagation(); openWeekExplorer(court.id) }}
-                    >
-                      Ver disponibilidad semanal
-                    </button>
-                  </div>
-                </GlassCard>
-              ))}
-            </div>
-          )}
-
-          {/* Horizontal courts (bottom row) */}
-          {horizontalCourts.map(court => (
+          {courtsWithAvailability.map(court => (
             <GlassCard
               key={court.id}
-              className="ucv-col-6 ucv-horiz"
+              className="ucv-mini"
               onClick={() => handleCourtSelect(court.id)}
             >
-              <div className="ucv-horiz-left">
-                <div className="ucv-horiz-icon" aria-hidden="true">
-                  <PadelCourtIcon size={28} color="#b7c4ff" />
+              <div className="ucv-mini-top">
+                <div className="ucv-mini-icon" aria-hidden="true">
+                  <PadelCourtIcon size={64} />
                 </div>
-                <div>
-                  <p className="ucv-horiz-name">{court.name}</p>
-                  <p className="ucv-horiz-sub">
-                    {SURFACE_LABEL[court.surface] ?? court.surface} · {court.isIndoor ? 'Indoor' : 'Outdoor'}
-                  </p>
-                </div>
+                <span
+                  className={`ucv-mini-dot ${court.hasAvailable ? 'ucv-mini-dot-avail' : 'ucv-mini-dot-busy'}`}
+                  role="img"
+                  aria-label={court.hasAvailable ? 'Disponible hoy' : 'Sin turnos hoy'}
+                />
               </div>
-              <button
-                className="ucv-horiz-btn"
-                onClick={e => { e.stopPropagation(); openWeekExplorer(court.id) }}
-                aria-label={`Ver disponibilidad semanal de ${court.name}`}
-                title="Ver disponibilidad semanal"
-              >
-                <CalendarBlank size={20} />
-              </button>
+              <div style={{ minWidth: 0 }}>
+                <span className="ucv-mini-name">{court.name}</span>
+                <div className="ucv-mini-sub">{SURFACE_LABEL[court.surface] ?? court.surface} · {court.isIndoor ? 'Indoor' : 'Outdoor'}</div>
+              </div>
+              <div className="ucv-mini-bottom">
+                {court.firstAvailableTime ? (
+                  <>
+                    <div className="ucv-mini-label">
+                      <span>PRÓXIMO LIBRE</span>
+                      <span className="ucv-mini-time">{fmt(court.firstAvailableTime)}</span>
+                    </div>
+                    <button
+                      className="ucv-mini-book-btn"
+                      onClick={e => { e.stopPropagation(); handleCourtSelect(court.id, court.firstAvailableTime!) }}
+                    >
+                      Reservar {fmt(court.firstAvailableTime)}
+                    </button>
+                  </>
+                ) : (
+                  <div className="ucv-mini-label"><span>SIN TURNOS HOY</span></div>
+                )}
+              </div>
             </GlassCard>
           ))}
         </div>
 
-        {/* ── DIVIDER + SLOT EXPLORER — ocultos hasta pedir "Ver disponibilidad semanal" ── */}
+        {/* ── DIVIDER + SLOT EXPLORER — siempre visible ── */}
         <div ref={slotSectionRef}>
-          {weekExplorerOpen ? (
-            <>
-              <div className="ucv-divider">
-                <div className="ucv-divider-line" />
-                <span className="ucv-divider-label">Horarios disponibles</span>
-                <div className="ucv-divider-line" />
-              </div>
-              <WeekSlotExplorer
-                key={weekExplorerCourtId ?? 'all'}
-                clubSlug={clubSlug}
-                courtMeta={courtMeta}
-                canNavigateWeeks={isStaff}
-                initialCourtId={weekExplorerCourtId}
-                onSlotClick={info => { setDirectSlot(info); setShowModal(true) }}
-              />
-            </>
-          ) : (
-            <div className="ucv-week-cta-wrap">
-              <button type="button" className="ucv-week-cta" onClick={() => openWeekExplorer()}>
-                Ver disponibilidad semanal de todas las canchas
-              </button>
-            </div>
-          )}
+          <div className="ucv-divider">
+            <div className="ucv-divider-line" />
+            <span className="ucv-divider-label">Horarios disponibles</span>
+            <div className="ucv-divider-line" />
+          </div>
+          <WeekSlotExplorer
+            key={weekExplorerCourtId ?? 'all'}
+            clubSlug={clubSlug}
+            courtMeta={courtMeta}
+            canNavigateWeeks={isStaff}
+            initialCourtId={weekExplorerCourtId}
+            onSlotClick={info => { setDirectSlot(info); setShowModal(true) }}
+          />
         </div>
 
       </div>

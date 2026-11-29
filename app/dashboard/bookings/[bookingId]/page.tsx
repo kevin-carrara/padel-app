@@ -4,9 +4,10 @@ import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-  CalendarBlank, Clock, TennisBall,
+  CalendarBlank, Clock,
   Note, Buildings, User, Phone,
 } from '@phosphor-icons/react/dist/ssr'
+import { PadelCourtIcon } from '@/components/ui/PadelCourtIcon'
 import BookingActions from './BookingActions'
 import { FinancialModule } from './FinancialModule'
 import { fmCss } from './financialModuleStyles'
@@ -389,7 +390,7 @@ export default async function BookingDetailPage({
             <div className="bd-court-head">
               <div className="bd-court-info-wrap">
                 <div className="bd-court-icon" aria-hidden="true">
-                  <TennisBall size={28} color="#b7c4ff" weight="fill" />
+                  <PadelCourtIcon size={44} />
                 </div>
                 <div>
                   <h2 className="bd-court-name">{booking.court.name}</h2>
