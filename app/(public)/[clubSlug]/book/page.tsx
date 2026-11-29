@@ -264,6 +264,7 @@ export default async function PublicBookPage({
   // Fetch logged-in player's name + phone to pre-fill the booking modal
   let prefillName = ''
   let prefillPhone = ''
+  let isStaff = false
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -275,6 +276,8 @@ export default async function PublicBookPage({
       if (profile?.role === 'player') {
         prefillName  = profile.fullName ?? profile.nickname ?? ''
         prefillPhone = profile.phone ?? ''
+      } else if (profile?.role === 'club_admin' || profile?.role === 'receptionist' || profile?.role === 'superadmin') {
+        isStaff = true
       }
     }
   } catch { /* unauthenticated or no profile — fields stay empty */ }
@@ -418,6 +421,7 @@ export default async function PublicBookPage({
                 slots={slots}
                 prefillName={prefillName}
                 prefillPhone={prefillPhone}
+                isStaff={isStaff}
               />
             )}
           </div>

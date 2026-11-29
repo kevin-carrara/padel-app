@@ -230,6 +230,16 @@ async function getActiveClubs(): Promise<ClubCardData[]> {
   // ── Compute availability in-memory per court ──────────────────────────────
   const now = new Date()
 
+  const [ty, tm, td] = today.split('-').map(Number)
+  const tomorrow = new Date(ty, tm - 1, td + 1).toISOString().slice(0, 10)
+
+  function minToDate(totalMin: number): Date {
+    const h = Math.floor(totalMin / 60) % 24
+    const m = totalMin % 60
+    const t = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+    return new Date(`${totalMin >= 24 * 60 ? tomorrow : today}T${t}:00${TZ_OFFSET}`)
+  }
+
   function courtHasSlot(courtId: string): boolean {
     const schedules = allSchedules.filter(s => s.courtId === courtId)
     const bookings  = allBookings.filter(b => b.courtId === courtId)
@@ -237,14 +247,16 @@ async function getActiveClubs(): Promise<ClubCardData[]> {
       const [openH, openM]   = sched.openTime.split(':').map(Number)
       const [closeH, closeM] = sched.closeTime.split(':').map(Number)
       const slotMin  = sched.slotDuration
-      const closeMin = closeH * 60 + closeM
-      let curMin = openH * 60 + openM
+      const openMin  = openH * 60 + openM
+      let closeMin   = closeH * 60 + closeM
+      // Handle midnight-crossing schedules (e.g. open 08:00, close 01:00 next day)
+      if (closeMin <= openMin) closeMin += 24 * 60
+
+      let curMin = openMin
       while (curMin + slotMin <= closeMin) {
-        const sh = Math.floor(curMin / 60), sm = curMin % 60
-        const slotStart = new Date(`${today}T${String(sh).padStart(2,'0')}:${String(sm).padStart(2,'0')}:00${TZ_OFFSET}`)
+        const slotStart = minToDate(curMin)
         if (slotStart > now) {
-          const em = curMin + slotMin
-          const slotEnd = new Date(`${today}T${String(Math.floor(em/60)).padStart(2,'0')}:${String(em%60).padStart(2,'0')}:00${TZ_OFFSET}`)
+          const slotEnd = minToDate(curMin + slotMin)
           const taken = bookings.some(b => new Date(b.startTime) < slotEnd && new Date(b.endTime) > slotStart)
           if (!taken) return true
         }

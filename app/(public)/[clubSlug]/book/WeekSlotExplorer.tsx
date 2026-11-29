@@ -31,14 +31,14 @@ function getARTToday(): string {
   }).format(new Date())
 }
 
-function buildNextDays(count: number): DayInfo[] {
+function buildWeekDays(count: number, startOffsetDays: number): DayInfo[] {
   const today = getARTToday()
   const DAY  = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
   const MON  = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
   const out: DayInfo[] = []
   for (let i = 0; i < count; i++) {
     const d = new Date(today + 'T12:00:00')
-    d.setDate(d.getDate() + i)
+    d.setDate(d.getDate() + startOffsetDays + i)
     const dateStr = d.toISOString().slice(0, 10)
     const [, m, dayNum] = dateStr.split('-').map(Number)
     out.push({
@@ -46,10 +46,20 @@ function buildNextDays(count: number): DayInfo[] {
       dayName: DAY[d.getDay()],
       dayNum,
       monthName: MON[m - 1],
-      isToday: i === 0,
+      isToday: dateStr === today,
     })
   }
   return out
+}
+
+const MAX_WEEKS_AHEAD = 8
+
+/** Floor division that handles negative diffs correctly (e.g. -3 days → week -1, not 0) */
+function weekOffsetFor(dateStr: string, today: string): number {
+  const diffDays = Math.round(
+    (new Date(dateStr + 'T12:00:00').getTime() - new Date(today + 'T12:00:00').getTime()) / 86_400_000,
+  )
+  return Math.floor(diffDays / 7)
 }
 
 function fmt(t: string) { return t.slice(0, 5) }
@@ -62,6 +72,47 @@ const SURFACE_LABEL: Record<string, string> = {
 // ── CSS ──────────────────────────────────────────────────────────────────────
 
 const css = `
+  /* ── Week navigation (admin/encargado) ── */
+  .wse-week-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .75rem; margin-bottom: 1.125rem; flex-wrap: wrap;
+  }
+  .wse-week-nav-btn {
+    padding: .5rem .875rem; border-radius: .625rem;
+    background: rgba(18,33,49,.60); border: 1px solid rgba(183,196,255,.14);
+    color: #b7c4ff; cursor: pointer; transition: all .15s;
+    font-family: var(--font-montserrat),sans-serif; font-size: .6875rem; font-weight: 700;
+    letter-spacing: .04em; white-space: nowrap; flex-shrink: 0;
+  }
+  .wse-week-nav-btn:hover:not(:disabled) { border-color: rgba(183,196,255,.32); background: rgba(39,54,71,.65); }
+  .wse-week-nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .wse-week-nav-btn-full { display: inline; }
+  .wse-week-nav-btn-short { display: none; }
+  .wse-week-nav-label {
+    font-family: var(--font-montserrat),sans-serif; font-size: .6875rem; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: rgba(195,197,217,.45);
+    text-align: center; flex: 1; min-width: 90px;
+  }
+  .wse-week-jump-wrap { margin-left: auto; flex-shrink: 0; }
+  .wse-week-jump {
+    padding: .4375rem .625rem; border-radius: .625rem;
+    background: rgba(18,33,49,.60); border: 1px solid rgba(183,196,255,.14);
+    color: #d4e4fa; font-family: var(--font-montserrat),sans-serif; font-size: .6875rem;
+    font-weight: 600; color-scheme: dark; cursor: pointer; max-width: 100%;
+  }
+  .wse-week-jump:hover { border-color: rgba(183,196,255,.32); }
+
+  /* Mobile: labels más cortas y el selector de fecha pasa a ocupar su propia fila */
+  @media (max-width: 520px) {
+    .wse-week-nav { gap: .5rem; }
+    .wse-week-nav-btn { padding: .4375rem .625rem; font-size: .625rem; }
+    .wse-week-nav-btn-full { display: none; }
+    .wse-week-nav-btn-short { display: inline; }
+    .wse-week-nav-label { order: -1; width: 100%; min-width: 100%; margin-bottom: .25rem; }
+    .wse-week-jump-wrap { margin-left: 0; width: 100%; }
+    .wse-week-jump { width: 100%; }
+  }
+
   /* ── Day Picker ── */
   .wse-days-mobile {
     display: none;
@@ -301,17 +352,40 @@ const css = `
 interface Props {
   clubSlug: string
   courtMeta?: Record<string, CourtMeta>
+  /** Admin/encargado del club: permite navegar semanas pasadas/futuras del mes */
+  canNavigateWeeks?: boolean
+  /** Preseleccionar una cancha puntual (botón "Ver disponibilidad semanal" de una card específica) */
+  initialCourtId?: string
   onSlotClick?: (info: DirectSlot) => void
 }
 
-export default function WeekSlotExplorer({ clubSlug, courtMeta, onSlotClick }: Props) {
+export default function WeekSlotExplorer({ clubSlug, courtMeta, canNavigateWeeks = false, initialCourtId, onSlotClick }: Props) {
   const router  = useRouter()
-  const days    = useMemo(() => buildNextDays(7), [])
   const today   = getARTToday()
 
+  const [weekOffset, setWeekOffset] = useState(0)
+  const days = useMemo(() => buildWeekDays(7, weekOffset * 7), [weekOffset])
+
   const [selectedDate, setSelectedDate] = useState(today)
-  const [viewMode, setViewMode]         = useState<'unified' | 'by-court'>('unified')
-  const [courtFilter, setCourtFilter]   = useState<string | null>(null)
+
+  function goToWeek(delta: number) {
+    // Hacia atrás no tiene límite — solo se bloquea al llegar a la semana actual (offset 0).
+    // Hacia adelante sí se limita a MAX_WEEKS_AHEAD.
+    const next = delta < 0 ? weekOffset + delta : Math.min(MAX_WEEKS_AHEAD, weekOffset + delta)
+    if (next === weekOffset) return
+    setWeekOffset(next)
+    const nextDays = buildWeekDays(7, next * 7)
+    handleDaySelect(nextDays[0].date)
+  }
+
+  function jumpToDate(dateStr: string) {
+    if (!dateStr) return
+    const offset = Math.min(MAX_WEEKS_AHEAD, weekOffsetFor(dateStr, today))
+    setWeekOffset(offset)
+    handleDaySelect(dateStr)
+  }
+  const [viewMode, setViewMode]         = useState<'unified' | 'by-court'>(initialCourtId ? 'by-court' : 'unified')
+  const [courtFilter, setCourtFilter]   = useState<string | null>(initialCourtId ?? null)
   const [dayData, setDayData]           = useState<DayData | null>(null)
   const [loading, setLoading]           = useState(true)
   const [refreshKey, setRefreshKey]     = useState(0)
@@ -370,6 +444,44 @@ export default function WeekSlotExplorer({ clubSlug, courtMeta, onSlotClick }: P
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
+
+      {/* Week navigation — solo admin/encargado */}
+      {canNavigateWeeks && (
+        <div className="wse-week-nav">
+          <button
+            type="button"
+            className="wse-week-nav-btn"
+            onClick={() => goToWeek(-1)}
+            disabled={weekOffset === 0}
+            aria-label="Semana anterior"
+          >
+            <span className="wse-week-nav-btn-full">← Semana anterior</span>
+            <span className="wse-week-nav-btn-short">←</span>
+          </button>
+          <span className="wse-week-nav-label">
+            {weekOffset === 0 ? 'Esta semana' : `Semana del ${days[0].dayNum} de ${days[0].monthName}`}
+          </span>
+          <button
+            type="button"
+            className="wse-week-nav-btn"
+            onClick={() => goToWeek(1)}
+            disabled={weekOffset === MAX_WEEKS_AHEAD}
+            aria-label="Semana siguiente"
+          >
+            <span className="wse-week-nav-btn-full">Semana siguiente →</span>
+            <span className="wse-week-nav-btn-short">→</span>
+          </button>
+          <label className="wse-week-jump-wrap">
+            <span className="sr-only">Ir a una fecha específica</span>
+            <input
+              type="date"
+              className="wse-week-jump"
+              onChange={e => jumpToDate(e.target.value)}
+              aria-label="Ir a una fecha específica"
+            />
+          </label>
+        </div>
+      )}
 
       {/* Mobile day picker */}
       <div className="wse-days-mobile" role="tablist" aria-label="Seleccionar día">

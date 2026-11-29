@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   const start = new Date(startTime)
   const end = new Date(endTime)
   const durationMin = Math.round((end.getTime() - start.getTime()) / 60000)
-  const amount = Number(court.pricePerHour) * (durationMin / 60)
+  const amount = Number(court.pricePerHour)
 
   // Check for overlap before insert (DB constraint is the ultimate guard)
   const overlap = await prisma.booking.findFirst({
@@ -61,12 +61,21 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
+  const profile = user
+    ? await prisma.profile.findUnique({ where: { id: user.id }, select: { role: true } })
+    : null
+
+  // A club_admin/receptionist loading a manual booking is entering a walk-in client's
+  // name/phone, not booking for themselves — only link playerId when the authenticated
+  // user is the actual player, so the booking detail can tell the two apart.
+  const isSelfBooking = profile?.role === 'player'
+
   try {
     const booking = await prisma.booking.create({
       data: {
         clubId: court.clubId,
         courtId,
-        playerId: user?.id ?? null,
+        playerId: isSelfBooking ? user!.id : null,
         playerName,
         playerPhone,
         startTime: start,

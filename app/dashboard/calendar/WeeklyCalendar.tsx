@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { TennisBallLoader } from '@/components/ui/TennisBallLoader'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 interface Court { id: string; name: string }
@@ -213,7 +214,6 @@ function DayCol({ bookings, isToday, gridHeight, totalHours, gridStart, nowPx, c
 // ─── CSS ─────────────────────────────────────────────────────────────────────
 const wcCss = `
   @keyframes wc-fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes wc-spin { to { transform: rotate(360deg); } }
   @keyframes wc-pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
 
   .wc-root { animation: wc-fadein .35s ease both; }
@@ -313,8 +313,6 @@ const wcCss = `
   .wc-legend-item { display: flex; align-items: center; gap: 5px; font-family: var(--font-inter), sans-serif; font-size: .75rem; color: rgba(195,197,217,0.55); }
 
   /* ── Spinner ── */
-  .wc-spinner-wrap { display: flex; align-items: center; justify-content: center; min-height: 400px; }
-  .wc-spinner { width: 36px; height: 36px; border: 3px solid rgba(183,196,255,0.10); border-top-color: #00dbe9; border-radius: 9999px; animation: wc-spin .7s linear infinite; }
 `
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -461,7 +459,7 @@ export default function WeeklyCalendar({ courts, todayStr, clubSlug }: Props) {
       </div>
 
       {/* ── DAY VIEW ── */}
-      {loading ? <WcSpinner /> : (
+      {loading ? <TennisBallLoader label="Cargando semana…" /> : (
         <div className="wc-glass">
           <div className="wc-grid-wrap">
             <div style={{ minWidth: 0, width: '100%' }}>
@@ -508,10 +506,3 @@ export default function WeeklyCalendar({ courts, todayStr, clubSlug }: Props) {
   )
 }
 
-function WcSpinner() {
-  return (
-    <div className="wc-spinner-wrap">
-      <div className="wc-spinner" role="status" aria-label="Cargando..." />
-    </div>
-  )
-}

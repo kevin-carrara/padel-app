@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { TennisBallLoader } from '@/components/ui/TennisBallLoader'
 import {
   Wine, Drop, DropSimple, Television, Car, WifiHigh,
   Key, Storefront, Student, Lamp, Door, MapPin, Image as ImageIcon, Info,
@@ -542,7 +543,7 @@ export default function ClubSettingsForm({ club }: { club: Club }) {
         {/* Footer */}
         <div className="ci-footer">
           <button type="submit" className="ci-save-btn" disabled={loading || uploading}>
-            {loading ? 'Guardando…' : 'Guardar cambios'}
+            {loading ? <TennisBallLoader variant="inline" label="Guardando…" /> : 'Guardar cambios'}
           </button>
           <Link
             href={`/${club.slug}/book`}

@@ -11,7 +11,7 @@ import { prisma } from '@/lib/db/prisma'
 import { canCancel } from '@/lib/booking/rules'
 import { CancelBookingBtn } from './CancelBookingBtn'
 import {
-  CalendarBlank, Plus, Eye, CalendarCheck,
+  CalendarBlank, Plus, CalendarCheck,
 } from '@phosphor-icons/react/dist/ssr'
 
 export const dynamic = 'force-dynamic'
@@ -479,9 +479,6 @@ export default async function MisReservasPage() {
 
                         {/* Actions */}
                         <div className="mr-actions">
-                          <Link href={`/${b.club.slug}/book`} className="mr-btn-primary">
-                            Ver Detalles
-                          </Link>
                           {/* TODO: implement invite players */}
                           <button className="mr-btn-secondary-action" disabled aria-disabled="true">
                             Invitar Jugadores
@@ -515,7 +512,6 @@ export default async function MisReservasPage() {
                       <th>Fecha</th>
                       <th>Resultado</th>
                       <th>Estado</th>
-                      <th style={{ textAlign: 'right' }}>Acción</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -537,11 +533,6 @@ export default async function MisReservasPage() {
                             <span className={cancelled ? 'mr-badge-cancelled' : 'mr-badge-played'}>
                               {cancelled ? 'Cancelada' : 'Jugado'}
                             </span>
-                          </td>
-                          <td style={{ textAlign: 'right' }}>
-                            <Link href={`/${b.club.slug}/book`} className="mr-tbl-action" aria-label={`Ver ${b.club.name}`}>
-                              <Eye size={20} aria-hidden="true" />
-                            </Link>
                           </td>
                         </tr>
                       )

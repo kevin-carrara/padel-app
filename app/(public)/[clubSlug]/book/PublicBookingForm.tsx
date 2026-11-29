@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import {
@@ -9,6 +10,7 @@ import {
   CreditCard, Buildings, X, ArrowRight,
 } from '@phosphor-icons/react'
 import { PadelCourtIcon } from '@/components/ui/PadelCourtIcon'
+import { TennisBallLoader } from '@/components/ui/TennisBallLoader'
 import WeekSlotExplorer, { type DirectSlot } from './WeekSlotExplorer'
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -29,6 +31,7 @@ interface Props {
   slots: TimeSlot[]
   prefillName?: string
   prefillPhone?: string
+  isStaff?: boolean
 }
 
 // ── CSS ──────────────────────────────────────────────────────────────────────
@@ -120,6 +123,12 @@ const css = `
     font-family:var(--font-montserrat),sans-serif; font-size:clamp(1.5rem,3vw,2.5rem);
     font-weight:700; color:#d4e4fa; letter-spacing:-.01em; margin:0 0 1.25rem;
   }
+  .ucv-featured-label {
+    display:flex; align-items:center; gap:.5rem;
+    font-family:var(--font-montserrat),sans-serif; font-size:.625rem; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase; color:rgba(195,197,217,0.50); margin-bottom:.625rem;
+  }
+  .ucv-featured-label-time { color:#d4e4fa; font-size:.8125rem; }
   .ucv-featured-btns { display:flex; flex-wrap:wrap; gap:.75rem; }
   .ucv-btn-primary {
     background:#b7c4ff; color:#002682; padding:.75rem 2rem; border-radius:.5rem;
@@ -172,6 +181,14 @@ const css = `
     cursor:pointer; transition:all .12s;
   }
   .ucv-mini-book-btn:hover { background:rgba(183,196,255,.20); border-color:rgba(183,196,255,.35); }
+  .ucv-mini-week-btn {
+    width:100%; margin-top:.375rem; padding:.375rem .75rem; border-radius:.5rem;
+    background:none; border:1px solid rgba(183,196,255,.14);
+    color:rgba(195,197,217,.55); font-family:var(--font-montserrat),sans-serif;
+    font-size:.5rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    cursor:pointer; transition:all .12s;
+  }
+  .ucv-mini-week-btn:hover { border-color:rgba(183,196,255,.32); color:#d4e4fa; }
   .ucv-mini-slots { display:flex; gap:.375rem; overflow-x:auto; padding-bottom:.25rem; }
   .ucv-slot-chip {
     padding:.3rem .75rem; border-radius:.375rem; flex-shrink:0;
@@ -215,6 +232,16 @@ const css = `
     letter-spacing:.18em; text-transform:uppercase; color:rgba(195,197,217,0.30);
     white-space:nowrap;
   }
+
+  /* CTA para revelar el explorador semanal */
+  .ucv-week-cta-wrap { display:flex; justify-content:center; margin:3rem 0; }
+  .ucv-week-cta {
+    padding:1rem 2rem; border-radius:.75rem;
+    background:rgba(18,33,49,0.55); border:1.5px dashed rgba(183,196,255,0.25);
+    color:#b7c4ff; font-family:var(--font-montserrat),sans-serif;
+    font-size:.9375rem; font-weight:700; cursor:pointer; transition:all .15s;
+  }
+  .ucv-week-cta:hover { border-color:rgba(183,196,255,0.45); background:rgba(39,54,71,0.60); }
 
   /* Slots section */
   .ucv-slots-header { margin-bottom:1.5rem; }
@@ -377,8 +404,11 @@ const css = `
   .pbf-success-title { font-family:var(--font-montserrat),sans-serif; font-size:2rem; font-weight:800; color:#d4e4fa; margin:0 0 .75rem; }
   .pbf-success-ref { display:inline-flex; align-items:center; gap:.5rem; padding:.375rem .875rem; border-radius:999px; background:rgba(183,196,255,.12); border:1px solid rgba(183,196,255,.20); font-family:var(--font-montserrat),sans-serif; font-size:.875rem; font-weight:700; color:#b7c4ff; margin-bottom:1.5rem; letter-spacing:.06em; }
   .pbf-success-desc { font-family:var(--font-montserrat),sans-serif; font-size:1rem; color:rgba(195,197,217,.55); max-width:340px; margin:0 0 2rem; }
+  .pbf-success-actions { display:flex; flex-wrap:wrap; gap:.75rem; justify-content:center; }
   .pbf-success-cta { display:inline-flex; padding:.875rem 2rem; border-radius:.875rem; background:linear-gradient(135deg,rgba(0,64,128,.55),rgba(0,160,220,.35)); border:1px solid rgba(0,190,240,.40); color:#00dbe9; font-family:var(--font-montserrat),sans-serif; font-weight:700; font-size:.9375rem; text-decoration:none; cursor:pointer; transition:border-color .15s; }
   .pbf-success-cta:hover { border-color:rgba(0,220,240,.60); }
+  .pbf-success-cta-ghost { display:inline-flex; padding:.875rem 2rem; border-radius:.875rem; background:transparent; border:1px solid rgba(183,196,255,.20); color:#b7c4ff; font-family:var(--font-montserrat),sans-serif; font-weight:700; font-size:.9375rem; text-decoration:none; cursor:pointer; transition:border-color .15s; }
+  .pbf-success-cta-ghost:hover { border-color:rgba(183,196,255,.40); }
 
   /* bottom spacing for filter bar */
   .ucv-bottom-pad { padding-bottom:7rem; }
@@ -486,7 +516,7 @@ function GlassCard({ className = '', style = {}, children, onClick }: {
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
-export default function PublicBookingForm({ clubSlug, courtsWithAvailability, slots, prefillName = '', prefillPhone = '' }: Props) {
+export default function PublicBookingForm({ clubSlug, courtsWithAvailability, slots, prefillName = '', prefillPhone = '', isStaff = false }: Props) {
   const isPlayerPrefilled = !!prefillName
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -511,6 +541,21 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
   const [bookingError, setBookingError] = useState('')
   const [showModal, setShowModal] = useState(false)
   const [directSlot, setDirectSlot] = useState<DirectSlot | null>(null)
+
+  // ── week explorer (oculto hasta que lo pidan desde una card) ────────────────
+  const [weekExplorerOpen, setWeekExplorerOpen] = useState(false)
+  const [weekExplorerCourtId, setWeekExplorerCourtId] = useState<string | undefined>(undefined)
+
+  function openWeekExplorer(courtId?: string) {
+    setWeekExplorerCourtId(courtId)
+    setWeekExplorerOpen(true)
+  }
+
+  useEffect(() => {
+    if (weekExplorerOpen) {
+      slotSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [weekExplorerOpen, weekExplorerCourtId])
 
   // ── auto-open modal from URL ?slot= param (week view confirm flow) ─────────
   const autoSlot   = searchParams.get('slot') ?? ''
@@ -588,9 +633,9 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
         router.push(`/${clubSlug}/book?${p}`)
       }
     } else {
-      slotSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      openWeekExplorer(courtId)
     }
-  }, [clubSlug, today, router, selectedCourtId, slotMap])
+  }, [clubSlug, today, router, selectedCourtId, slotMap]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── booking ──────────────────────────────────────────────────────────────
   async function doBooking() {
@@ -653,9 +698,22 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
           <h2 className="pbf-success-title">¡Nos vemos en la cancha!</h2>
           <div className="pbf-success-ref">Ref: #{createdRef}</div>
           <p className="pbf-success-desc">Tu reserva fue procesada exitosamente. ¡Te esperamos!</p>
-          <button className="pbf-success-cta" onClick={resetForm} style={{ display: 'inline-flex', alignItems: 'center', gap: '.5rem' }}>
-            Reservar otro horario <ArrowRight size={16} />
-          </button>
+          <div className="pbf-success-actions">
+            {isPlayerPrefilled ? (
+              <>
+                <Link href="/jugador/reservas" className="pbf-success-cta" style={{ display: 'inline-flex', alignItems: 'center', gap: '.5rem' }}>
+                  Ver mi reserva <ArrowRight size={16} />
+                </Link>
+                <button className="pbf-success-cta-ghost" onClick={resetForm}>
+                  Reservar otro horario
+                </button>
+              </>
+            ) : (
+              <button className="pbf-success-cta" onClick={resetForm} style={{ display: 'inline-flex', alignItems: 'center', gap: '.5rem' }}>
+                Reservar otro horario <ArrowRight size={16} />
+              </button>
+            )}
+          </div>
         </div>
       </>
     )
@@ -698,7 +756,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                   <span className="ucv-featured-court-tag">{featuredCourt.name}</span>
                 </div>
                 <span className={`ucv-avail-badge ${featuredCourt.hasAvailable ? 'ucv-avail-now' : 'ucv-avail-none'}`}>
-                  {featuredCourt.hasAvailable ? 'DISPONIBLE' : 'COMPLETO'}
+                  {featuredCourt.hasAvailable ? 'DISPONIBLE HOY' : 'COMPLETO HOY'}
                 </span>
               </div>
 
@@ -707,6 +765,12 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                   {SURFACE_LABEL[featuredCourt.surface] ?? featuredCourt.surface},&nbsp;
                   {featuredCourt.isIndoor ? 'Indoor' : 'Al Aire Libre'}
                 </h2>
+                {featuredCourt.firstAvailableTime && (
+                  <div className="ucv-featured-label">
+                    <span>PRÓXIMO LIBRE</span>
+                    <span className="ucv-featured-label-time">{fmt(featuredCourt.firstAvailableTime)}</span>
+                  </div>
+                )}
                 <div className="ucv-featured-btns">
                   {featuredCourt.firstAvailableTime ? (
                     <button
@@ -720,17 +784,14 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                     </button>
                   ) : (
                     <button className="ucv-btn-primary" style={{ opacity: .5, cursor: 'not-allowed' }} disabled>
-                      Sin disponibilidad
+                      Sin turnos hoy
                     </button>
                   )}
                   <button
                     className="ucv-btn-secondary"
-                    onClick={e => {
-                      e.stopPropagation()
-                      slotSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
-                    }}
+                    onClick={e => { e.stopPropagation(); openWeekExplorer(featuredCourt.id) }}
                   >
-                    Ver Horarios
+                    Ver disponibilidad semanal
                   </button>
                 </div>
               </div>
@@ -759,7 +820,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                     <span
                       className={`ucv-mini-dot ${court.hasAvailable ? 'ucv-mini-dot-avail' : 'ucv-mini-dot-busy'}`}
                       role="img"
-                      aria-label={court.hasAvailable ? 'Disponible' : 'Ocupada'}
+                      aria-label={court.hasAvailable ? 'Disponible hoy' : 'Sin turnos hoy'}
                     />
                   </div>
                   <div className="ucv-mini-bottom">
@@ -777,8 +838,14 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
                         </button>
                       </>
                     ) : (
-                      <div className="ucv-mini-label"><span>SIN DISPONIBILIDAD</span></div>
+                      <div className="ucv-mini-label"><span>SIN TURNOS HOY</span></div>
                     )}
+                    <button
+                      className="ucv-mini-week-btn"
+                      onClick={e => { e.stopPropagation(); openWeekExplorer(court.id) }}
+                    >
+                      Ver disponibilidad semanal
+                    </button>
                   </div>
                 </GlassCard>
               ))}
@@ -805,8 +872,9 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
               </div>
               <button
                 className="ucv-horiz-btn"
-                onClick={e => { e.stopPropagation(); handleCourtSelect(court.id) }}
-                aria-label={`Ver horarios de ${court.name}`}
+                onClick={e => { e.stopPropagation(); openWeekExplorer(court.id) }}
+                aria-label={`Ver disponibilidad semanal de ${court.name}`}
+                title="Ver disponibilidad semanal"
               >
                 <CalendarBlank size={20} />
               </button>
@@ -814,19 +882,32 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
           ))}
         </div>
 
-        {/* ── DIVIDER ── */}
-        <div className="ucv-divider" ref={slotSectionRef}>
-          <div className="ucv-divider-line" />
-          <span className="ucv-divider-label">Horarios disponibles</span>
-          <div className="ucv-divider-line" />
+        {/* ── DIVIDER + SLOT EXPLORER — ocultos hasta pedir "Ver disponibilidad semanal" ── */}
+        <div ref={slotSectionRef}>
+          {weekExplorerOpen ? (
+            <>
+              <div className="ucv-divider">
+                <div className="ucv-divider-line" />
+                <span className="ucv-divider-label">Horarios disponibles</span>
+                <div className="ucv-divider-line" />
+              </div>
+              <WeekSlotExplorer
+                key={weekExplorerCourtId ?? 'all'}
+                clubSlug={clubSlug}
+                courtMeta={courtMeta}
+                canNavigateWeeks={isStaff}
+                initialCourtId={weekExplorerCourtId}
+                onSlotClick={info => { setDirectSlot(info); setShowModal(true) }}
+              />
+            </>
+          ) : (
+            <div className="ucv-week-cta-wrap">
+              <button type="button" className="ucv-week-cta" onClick={() => openWeekExplorer()}>
+                Ver disponibilidad semanal de todas las canchas
+              </button>
+            </div>
+          )}
         </div>
-
-        {/* ── SLOT EXPLORER ── */}
-        <WeekSlotExplorer
-          clubSlug={clubSlug}
-          courtMeta={courtMeta}
-          onSlotClick={info => { setDirectSlot(info); setShowModal(true) }}
-        />
 
       </div>
 
@@ -955,7 +1036,7 @@ export default function PublicBookingForm({ clubSlug, courtsWithAvailability, sl
               )}
 
               <button className="pbf-confirm" onClick={doBooking} disabled={loading}>
-                {loading ? 'Procesando…' : `Confirmar Reserva · ${fmtARS(totalPrice)}`}
+                {loading ? <TennisBallLoader variant="inline" label="Procesando…" /> : `Confirmar Reserva · ${fmtARS(totalPrice)}`}
               </button>
             </div>
           </div>

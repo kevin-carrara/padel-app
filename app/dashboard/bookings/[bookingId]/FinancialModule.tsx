@@ -5,6 +5,7 @@ import {
   Plus, PencilSimple, Trash, X, CurrencyDollar,
   CheckCircle, Clock, Receipt, Warning,
 } from '@phosphor-icons/react'
+import { TennisBallLoader } from '@/components/ui/TennisBallLoader'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Gasto = {
@@ -60,6 +61,8 @@ export function FinancialModule({
   const [localPayStatus, setLocalPayStatus] = useState(paymentStatus)
   const [localMethod, setLocalMethod] = useState(paymentMethod ?? 'cash')
   const [paidAmount, setPaidAmount] = useState(String(initialPaidAmount))
+  // Solo hay un monto parcial "real" guardado si el status ya era partial/paid al cargar la página
+  const [paidAmountTouched, setPaidAmountTouched] = useState(paymentStatus !== 'pending')
   const [isSavingPayment, setIsSavingPayment] = useState(false)
 
   const [form, setForm] = useState<FormState>({
@@ -113,6 +116,13 @@ export function FinancialModule({
       setLocalPayStatus('partial')
     }
   }, [grandTotal, localPayStatus, paidAmount])
+
+  // Mientras no haya un monto editado a mano, el campo "a cobrar" sigue al total
+  // (cancha + gastos) para que "Marcar como pagado" siempre cobre el total vigente
+  useEffect(() => {
+    if (paidAmountTouched) return
+    setPaidAmount(String(grandTotal))
+  }, [grandTotal, paidAmountTouched])
 
   // ─── Expense CRUD ────────────────────────────────────────────────────────────
   const openAdd = () => {
@@ -419,7 +429,7 @@ export function FinancialModule({
           </div>
 
           {loadingExpenses ? (
-            <div className="fm-empty-gastos">Cargando gastos…</div>
+            <div className="fm-empty-gastos"><TennisBallLoader variant="inline" label="Cargando gastos…" /></div>
           ) : gastos.length === 0 ? (
             <div className="fm-empty-gastos">
               Sin gastos adicionales registrados
@@ -535,6 +545,7 @@ export function FinancialModule({
               inputMode="numeric"
               value={paidAmount}
               onChange={e => {
+                setPaidAmountTouched(true)
                 setPaidAmount(e.target.value.replace(/[^0-9]/g, ''))
               }}
               disabled={localPayStatus === 'paid'}
@@ -562,10 +573,7 @@ export function FinancialModule({
                 Cobrado
               </>
             ) : isSavingPayment ? (
-              <>
-                <Clock size={16} />
-                Guardando…
-              </>
+              <TennisBallLoader variant="inline" label="Guardando…" />
             ) : (
               <>
                 <CheckCircle size={16} />

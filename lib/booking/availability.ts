@@ -88,7 +88,7 @@ export async function getAvailableSlots(courtId: string, date: string): Promise<
       start: startStr,
       end: endStr,
       available: !isBooked && !isBlocked && !isPast,
-      price: Math.round(Number(court.pricePerHour) * slotMin / 60),
+      price: Number(court.pricePerHour),
     })
 
     cursor = endCursor

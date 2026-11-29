@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
+import { TennisBallLoader } from '@/components/ui/TennisBallLoader'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type Position = 'drive' | 'reves' | 'ambas'
@@ -363,7 +364,7 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
         onFocus={e => { e.currentTarget.style.outline = '2px solid #00dbe9'; e.currentTarget.style.outlineOffset = '2px' }}
         onBlur={e => { e.currentTarget.style.outline = 'none' }}
       >
-        {loading ? 'Guardando…' : 'Empezar a jugar →'}
+        {loading ? <TennisBallLoader variant="inline" label="Guardando…" /> : 'Empezar a jugar →'}
       </button>
 
     </form>

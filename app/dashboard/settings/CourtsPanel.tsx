@@ -6,6 +6,7 @@ import {
   Plus, PencilSimple, Prohibit, CheckCircle, WifiHigh, Lamp,
   TennisBall, Lightning, X, CaretDown,
 } from '@phosphor-icons/react'
+import { TennisBallLoader } from '@/components/ui/TennisBallLoader'
 
 /* ─── Types (same as CourtsList) ─── */
 type DaySchedule = {
@@ -671,7 +672,7 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
               </div>
               <div className="cp-form-actions">
                 <button type="submit" disabled={creating} className="cp-form-submit">
-                  {creating ? 'Guardando…' : 'Crear cancha'}
+                  {creating ? <TennisBallLoader variant="inline" label="Guardando…" /> : 'Crear cancha'}
                 </button>
                 <button type="button" className="cp-form-cancel" onClick={() => setShowCreate(false)}>
                   Cancelar
@@ -849,7 +850,7 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
                     disabled={savingEdit}
                     onClick={handleEditSave}
                   >
-                    {savingEdit ? 'Guardando…' : 'Guardar cambios'}
+                    {savingEdit ? <TennisBallLoader variant="inline" label="Guardando…" /> : 'Guardar cambios'}
                   </button>
                   <button
                     type="button"
@@ -980,7 +981,7 @@ export default function CourtsPanel({ courts: initial, clubId }: { courts: Court
                   disabled={savingSchedule}
                   onClick={() => saveSchedules(expandedCourt.id)}
                 >
-                  {savingSchedule ? 'Guardando…' : 'Guardar horarios'}
+                  {savingSchedule ? <TennisBallLoader variant="inline" label="Guardando…" /> : 'Guardar horarios'}
                 </button>
                 <button
                   type="button"

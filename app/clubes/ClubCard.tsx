@@ -32,7 +32,7 @@ function StatusBadge({ available, courtCount }: { available: boolean; courtCount
         padding: '.25rem .75rem', borderRadius: '9999px',
         border: '1px solid rgba(67,70,86,1)',
       }}>
-        Booked Out
+        Sin Turnos Hoy
       </span>
     )
   }
@@ -45,7 +45,7 @@ function StatusBadge({ available, courtCount }: { available: boolean; courtCount
         padding: '.25rem .75rem', borderRadius: '9999px',
         border: '1px solid rgba(0,219,233,0.30)',
       }}>
-        {courtCount} Court{courtCount !== 1 ? 's' : ''} Left
+        {courtCount} Cancha{courtCount !== 1 ? 's' : ''} Libre{courtCount !== 1 ? 's' : ''}
       </span>
     )
   }
@@ -57,7 +57,7 @@ function StatusBadge({ available, courtCount }: { available: boolean; courtCount
       padding: '.25rem .75rem', borderRadius: '9999px',
       border: '1px solid rgba(0,219,233,0.30)',
     }}>
-      Available Now
+      Disponible Ahora
     </span>
   )
 }
@@ -171,7 +171,7 @@ export function ClubCard({ club, index, isPlayer }: Props) {
                 fontSize: '.75rem', fontWeight: 600, letterSpacing: '.1em',
                 textTransform: 'uppercase', color: '#c3c5d9',
               }}>
-                {isPlayer ? 'Reservar →' : 'Players Here Now'}
+                {isPlayer ? 'Reservar →' : 'Jugando Ahora'}
               </span>
             </>
           ) : (
@@ -186,7 +186,7 @@ export function ClubCard({ club, index, isPlayer }: Props) {
                 textTransform: 'uppercase', color: '#d4e4fa',
               }}
             >
-              Notify Me
+              Avisarme
             </button>
           )}
         </div>

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Check } from '@phosphor-icons/react'
+import { TennisBallLoader } from '@/components/ui/TennisBallLoader'
 
 const DAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 
@@ -335,7 +336,7 @@ export default function OnboardingWizard({ userId, existingClubId, existingClubN
                 onMouseEnter={e => { if (!loading) e.currentTarget.style.filter = 'brightness(1.15)' }}
                 onMouseLeave={e => { e.currentTarget.style.filter = 'brightness(1)' }}
               >
-                {loading ? 'Guardando…' : 'Siguiente →'}
+                {loading ? <TennisBallLoader variant="inline" label="Guardando…" /> : 'Siguiente →'}
               </button>
             </div>
           </form>
@@ -412,7 +413,7 @@ export default function OnboardingWizard({ userId, existingClubId, existingClubN
                 onMouseEnter={e => { if (!loading) e.currentTarget.style.filter = 'brightness(1.15)' }}
                 onMouseLeave={e => { e.currentTarget.style.filter = 'brightness(1)' }}
               >
-                {loading ? 'Guardando…' : 'Siguiente →'}
+                {loading ? <TennisBallLoader variant="inline" label="Guardando…" /> : 'Siguiente →'}
               </button>
             </div>
           </form>
@@ -510,7 +511,7 @@ export default function OnboardingWizard({ userId, existingClubId, existingClubN
               onMouseEnter={e => { if (!loading) e.currentTarget.style.filter = 'brightness(1.15)' }}
               onMouseLeave={e => { e.currentTarget.style.filter = 'brightness(1)' }}
             >
-              {loading ? 'Guardando…' : 'Completar configuración ✓'}
+              {loading ? <TennisBallLoader variant="inline" label="Guardando…" /> : 'Completar configuración ✓'}
             </button>
           </div>
         </div>
