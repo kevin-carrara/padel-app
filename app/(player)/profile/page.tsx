@@ -83,10 +83,8 @@ const ppCss = `
   .pp-card {
     background: rgba(18,33,49,0.40);
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid rgba(183,196,255,0.15);
-    border-left: 1px solid rgba(183,196,255,0.10);
-    border-right: 1px solid rgba(183,196,255,0.05);
-    border-bottom: 1px solid rgba(183,196,255,0.05);
+    border: 1px solid rgba(183,196,255,0.12);
+    border-top-color: rgba(183,196,255,0.22);
     border-radius: 1.25rem; padding: 2rem;
     transition: border-top-color .3s, box-shadow .3s;
   }
@@ -132,6 +130,14 @@ const ppCss = `
   }
 
   .pp-hero-info { flex: 1; min-width: 0; }
+  .pp-hero-badges {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: .625rem; margin-bottom: .75rem;
+  }
+  @media (max-width: 639px) {
+    .pp-hero { align-items: center; text-align: center; }
+    .pp-hero-badges, .pp-hero-actions { justify-content: center; }
+  }
   .pp-hero-name {
     font-family: var(--font-montserrat), sans-serif;
     font-size: clamp(1.5rem,4vw,2rem); font-weight: 700;
@@ -231,6 +237,36 @@ const ppCss = `
   }
   .pp-input:focus { border-bottom-color: #00dbe9; }
   .pp-input::placeholder { color: rgba(195,197,217,0.35); }
+
+  /* ── Court position picker (edit mode) ── */
+  .pp-court-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .625rem;
+  }
+  .pp-court-btn {
+    display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    padding: .75rem .5rem; border-radius: .625rem;
+    border: 1px solid rgba(183,196,255,0.12);
+    background: rgba(5,20,36,0.40); cursor: pointer;
+    transition: border-color .15s, background .15s, box-shadow .15s;
+  }
+  .pp-court-btn:hover { border-color: rgba(0,219,233,0.30); }
+  .pp-court-btn.pp-court-active {
+    border: 1.5px solid rgba(0,219,233,0.60);
+    background: rgba(0,219,233,0.07);
+    box-shadow: 0 0 16px rgba(0,219,233,0.15);
+  }
+  .pp-court-btn:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; }
+  .pp-court-label {
+    font-family: var(--font-montserrat), sans-serif;
+    font-size: .8rem; font-weight: 700; color: #c3c5d9;
+  }
+  .pp-court-btn.pp-court-active .pp-court-label { color: #00dbe9; }
+  .pp-court-sublabel {
+    font-family: var(--font-inter), sans-serif;
+    font-size: .6rem; line-height: 1.3; text-align: center;
+    color: rgba(195,197,217,0.45);
+  }
+  .pp-court-btn.pp-court-active .pp-court-sublabel { color: rgba(0,219,233,0.65); }
 
   /* ── Segment control (court position) ── */
   .pp-segment {
@@ -360,6 +396,41 @@ const ppCss = `
     color: #c3c5d9; text-decoration: none; opacity: .80; transition: color .15s, opacity .15s;
   }
   .pp-footer-links a:hover { color: #00dbe9; opacity: 1; }
+
+  /* ── Save bar (sticky while editing) ── */
+  .pp-save-bar {
+    position: fixed; left: 0; right: 0; bottom: 4.75rem; z-index: 60;
+    padding: 0 1.25rem; box-sizing: border-box;
+  }
+  @media (min-width: 768px) {
+    .pp-save-bar { left: 256px; bottom: 0; padding: 1.25rem 4rem; }
+  }
+  .pp-save-bar-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    background: rgba(18,33,49,0.85);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(0,219,233,0.20);
+    border-radius: 1rem; padding: 1rem 1.25rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.40);
+    max-width: 1280px; margin: 0 auto;
+  }
+  .pp-save-bar-label {
+    font-family: var(--font-inter), sans-serif;
+    font-size: .8125rem; color: #c3c5d9;
+    display: none;
+  }
+  @media (min-width: 480px) { .pp-save-bar-label { display: inline; } }
+  .pp-save-bar-actions { display: flex; gap: .5rem; flex: 1; }
+  @media (min-width: 480px) { .pp-save-bar-actions { flex: none; } }
+  .pp-save-bar-actions .pp-btn-primary,
+  .pp-save-bar-actions .pp-btn-ghost {
+    flex: 1; justify-content: center;
+    padding: .5rem 1rem; min-height: 38px; font-size: .6875rem;
+  }
+  @media (min-width: 480px) {
+    .pp-save-bar-actions .pp-btn-primary,
+    .pp-save-bar-actions .pp-btn-ghost { flex: none; }
+  }
 
   /* ── Mobile Bottom Nav ── */
   .pp-bottomnav {

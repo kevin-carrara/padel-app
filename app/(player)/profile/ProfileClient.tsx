@@ -6,11 +6,12 @@ import {
   PencilSimple, Check, X, TennisBall, User, ShieldCheck,
   CalendarBlank, Phone, EnvelopeSimple, Warning,
 } from '@phosphor-icons/react'
+import { CourtPositionView } from '@/components/features/player/CourtPositionView'
 
 const COURT_POSITION_OPTIONS = [
-  { value: 'drive', label: 'Drive' },
-  { value: 'reves', label: 'Revés' },
-  { value: 'ambas', label: 'Ambos' },
+  { value: 'drive', label: 'Drive', sublabel: 'lado derecho', side: 'right' },
+  { value: 'reves', label: 'Revés', sublabel: 'lado izquierdo', side: 'left' },
+  { value: 'ambas', label: 'Ambas', sublabel: 'los dos lados', side: 'both' },
 ] as const
 
 const PLAYER_LEVEL_OPTIONS = [
@@ -118,7 +119,7 @@ export function ProfileClient({ profile, email }: Props) {
           {/* Hero info + actions */}
           <div className="pp-hero-info">
             <h1 className="pp-hero-name">{displayName}</h1>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '.625rem', marginBottom: '.75rem' }}>
+            <div className="pp-hero-badges">
               <span className="pp-badge-teal">Elite Member</span>
               {levelLabel && <span className="pp-badge-outline">{levelLabel}</span>}
             </div>
@@ -127,25 +128,14 @@ export function ProfileClient({ profile, email }: Props) {
               Jugador desde {memberYear}
             </p>
 
-            <div className="pp-hero-actions">
-              {editing ? (
-                <>
-                  <button onClick={handleSave} className="pp-btn-primary" type="button">
-                    <Check size={15} aria-hidden="true" />
-                    <span>Guardar cambios</span>
-                  </button>
-                  <button onClick={handleCancel} className="pp-btn-ghost" type="button">
-                    <X size={15} aria-hidden="true" />
-                    <span>Cancelar</span>
-                  </button>
-                </>
-              ) : (
+            {!editing && (
+              <div className="pp-hero-actions">
                 <button onClick={() => setEditing(true)} className="pp-btn-outline" type="button">
                   <PencilSimple size={15} aria-hidden="true" />
                   <span>Editar perfil</span>
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -241,18 +231,23 @@ export function ProfileClient({ profile, email }: Props) {
           <div className="pp-field" style={{ marginBottom: '2.5rem' }}>
             <p className="pp-label" id="pp-position-label">Posición en cancha</p>
             {editing ? (
-              <div className="pp-segment" role="group" aria-labelledby="pp-position-label">
-                {COURT_POSITION_OPTIONS.map(opt => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setForm(f => ({ ...f, courtPosition: opt.value }))}
-                    className={`pp-seg-btn${form.courtPosition === opt.value ? ' pp-seg-active' : ''}`}
-                    aria-pressed={form.courtPosition === opt.value}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div className="pp-court-grid" role="group" aria-labelledby="pp-position-label">
+                {COURT_POSITION_OPTIONS.map(opt => {
+                  const active = form.courtPosition === opt.value
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setForm(f => ({ ...f, courtPosition: opt.value }))}
+                      className={`pp-court-btn${active ? ' pp-court-active' : ''}`}
+                      aria-pressed={active}
+                    >
+                      <CourtPositionView side={opt.side} active={active} />
+                      <span className="pp-court-label">{opt.label}</span>
+                      <span className="pp-court-sublabel">{opt.sublabel}</span>
+                    </button>
+                  )
+                })}
               </div>
             ) : (
               <div>
@@ -375,6 +370,24 @@ export function ProfileClient({ profile, email }: Props) {
           </button>
         </div>
       </div>
+
+      {editing && (
+        <div className="pp-save-bar" role="group" aria-label="Guardar cambios de perfil">
+          <div className="pp-save-bar-inner">
+            <span className="pp-save-bar-label">Estás editando tu perfil</span>
+            <div className="pp-save-bar-actions">
+              <button onClick={handleCancel} className="pp-btn-ghost" type="button">
+                <X size={15} aria-hidden="true" />
+                <span>Cancelar</span>
+              </button>
+              <button onClick={handleSave} className="pp-btn-primary" type="button">
+                <Check size={15} aria-hidden="true" />
+                <span>Guardar cambios</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   )

@@ -379,13 +379,16 @@ export default async function MisReservasPage() {
                 {' '}activos esta semana
               </p>
             </div>
-            <Link href="/clubes" className="mr-cta">
-              <Plus size={20} weight="bold" aria-hidden="true" />
-              Reservar Nueva Cancha
-            </Link>
+            {(upcoming.length > 0 || past.length > 0) && (
+              <Link href="/clubes" className="mr-cta">
+                <Plus size={20} weight="bold" aria-hidden="true" />
+                Reservar Nueva Cancha
+              </Link>
+            )}
           </div>
 
           {/* ── PRÓXIMAS ── */}
+          {(upcoming.length > 0 || past.length > 0) && (
           <section style={{ marginBottom: '3rem' }}>
             <p className="mr-section-lbl">Próximas Reservas</p>
 
@@ -494,6 +497,7 @@ export default async function MisReservasPage() {
               </div>
             )}
           </section>
+          )}
 
           {/* ── HISTORIAL ── */}
           {past.length > 0 && (
@@ -577,9 +581,9 @@ export default async function MisReservasPage() {
                 Todavía no tenés reservas
               </p>
               <p style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '.95rem', color: '#c3c5d9', margin: '0 0 1.5rem' }}>
-                Explorá los clubes y reservá tu primera cancha.
+                Buscá los clubes y reservá tu primera cancha.
               </p>
-              <Link href="/clubes" className="mr-cta">Explorar Clubes</Link>
+              <Link href="/clubes" className="mr-cta">Buscar Clubes</Link>
             </div>
           )}
 

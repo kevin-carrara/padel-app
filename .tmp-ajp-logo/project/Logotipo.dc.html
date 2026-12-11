@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AJ Padel Club — Logotipo y lockups</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body{margin:0}
+  .ajl-eyebrow{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#00dbe9;margin:0 0 10px}
+  .ajl-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:34px;color:#d4e4fa;margin:0 0 8px;letter-spacing:-.01em}
+  .ajl-sub{font-family:'Inter',sans-serif;font-size:14px;color:#c3c5d9;margin:0;max-width:760px;line-height:1.55}
+  .ajl-card{background:rgba(18,33,49,0.55);border:1px solid rgba(183,196,255,0.14);border-top:1px solid rgba(183,196,255,0.26);border-radius:20px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+  .ajl-label{font-family:'Inter',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#b7c4ff;margin:0 0 4px}
+  .ajl-note{font-family:'Inter',sans-serif;font-size:12px;color:#c3c5d9;line-height:1.5;margin:0}
+  .ajl-wm-brand{font-family:'Montserrat',sans-serif;font-weight:900;font-size:40px;line-height:1;color:#d4e4fa;letter-spacing:-.01em;margin:0}
+  .ajl-wm-sub{font-family:'Inter',sans-serif;font-weight:700;font-size:13px;letter-spacing:.32em;color:#00dbe9;margin:4px 0 0}
+</style>
+</helmet>
+<div style="width:1280px;height:960px;box-sizing:border-box;background:#051424;padding:56px;display:flex;flex-direction:column;gap:26px;font-family:'Inter',sans-serif;">
+
+  <div>
+    <p class="ajl-eyebrow">AJ Padel Club · Identidad de marca</p>
+    <h1 class="ajl-title">Logotipo — Lockups</h1>
+    <p class="ajl-sub">Tomamos el <b style="color:#d4e4fa">Concepto B — Diamante de cancha</b> como dirección de trabajo (es el que mejor escala a tamaños chicos) y lo combinamos con el wordmark en las variantes de uso habituales.</p>
+  </div>
+
+  <!-- Lockup horizontal -->
+  <div class="ajl-card" style="flex-direction:row;gap:28px;padding:36px;">
+    <svg width="96" height="96" viewBox="0 0 160 160" style="flex-shrink:0;">
+      <polygon points="80,8 152,80 80,152 8,80" fill="rgba(0,219,233,0.07)" stroke="#00dbe9" stroke-width="7" stroke-linejoin="round"/>
+      <line x1="80" y1="8" x2="80" y2="152" stroke="#b7c4ff" stroke-width="5"/>
+      <line x1="90" y1="76" x2="101" y2="67" stroke="#0052ff" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+      <line x1="96" y1="86" x2="107" y2="77" stroke="#0052ff" stroke-width="3.5" stroke-linecap="round" opacity="0.35"/>
+      <circle cx="113" cy="58" r="10" fill="#0052ff"/>
+    </svg>
+    <div style="text-align:left;">
+      <p class="ajl-wm-brand">AJ</p>
+      <p class="ajl-wm-sub">PADEL&nbsp;CLUB</p>
+    </div>
+    <span class="ajl-label" style="align-self:flex-start;margin-left:auto;">Lockup horizontal</span>
+  </div>
+
+  <!-- Fila 2: apilado + icono app -->
+  <div style="display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:22px;">
+
+    <div class="ajl-card">
+      <span class="ajl-label">Lockup apilado</span>
+      <svg width="64" height="64" viewBox="0 0 160 160">
+        <polygon points="80,8 152,80 80,152 8,80" fill="rgba(0,219,233,0.07)" stroke="#00dbe9" stroke-width="8" stroke-linejoin="round"/>
+        <line x1="80" y1="8" x2="80" y2="152" stroke="#b7c4ff" stroke-width="6"/>
+        <circle cx="113" cy="58" r="10" fill="#0052ff"/>
+      </svg>
+      <div>
+        <p class="ajl-wm-brand" style="font-size:28px;">AJ</p>
+        <p class="ajl-wm-sub" style="font-size:10px;">PADEL&nbsp;CLUB</p>
+      </div>
+      <p class="ajl-note">Para espacios verticales angostos: topbar mobile, footer, remeras.</p>
+    </div>
+
+    <div class="ajl-card" style="background:rgba(18,33,49,0.55);">
+      <span class="ajl-label">Ícono / App tile</span>
+      <div style="width:104px;height:104px;border-radius:26px;background:#0052ff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(0,82,255,0.35);">
+        <svg width="60" height="60" viewBox="0 0 160 160">
+          <polygon points="80,8 152,80 80,152 8,80" fill="rgba(255,255,255,0.08)" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+          <line x1="80" y1="8" x2="80" y2="152" stroke="#00dbe9" stroke-width="7"/>
+          <circle cx="113" cy="58" r="11" fill="#ffffff"/>
+        </svg>
+      </div>
+      <p class="ajl-note">Solo el isotipo, sin wordmark: favicon, ícono de la PWA, avatar en notificaciones.</p>
+    </div>
+
+  </div>
+
+  <!-- Fila 3: tamaños + monocromo -->
+  <div style="display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:22px;flex:1;">
+
+    <div class="ajl-card">
+      <span class="ajl-label">Tamaños mínimos</span>
+      <div style="display:flex;align-items:flex-end;gap:26px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <svg width="48" height="48" viewBox="0 0 160 160"><polygon points="80,8 152,80 80,152 8,80" fill="none" stroke="#00dbe9" stroke-width="10"/><line x1="80" y1="8" x2="80" y2="152" stroke="#b7c4ff" stroke-width="8"/><circle cx="113" cy="58" r="12" fill="#0052ff"/></svg>
+          <p class="ajl-note" style="font-size:10px;">48px</p>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <svg width="32" height="32" viewBox="0 0 160 160"><polygon points="80,8 152,80 80,152 8,80" fill="none" stroke="#00dbe9" stroke-width="12"/><line x1="80" y1="8" x2="80" y2="152" stroke="#b7c4ff" stroke-width="9"/><circle cx="113" cy="58" r="13" fill="#0052ff"/></svg>
+          <p class="ajl-note" style="font-size:10px;">32px</p>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <svg width="20" height="20" viewBox="0 0 160 160"><polygon points="80,8 152,80 80,152 8,80" fill="none" stroke="#00dbe9" stroke-width="14"/><line x1="80" y1="8" x2="80" y2="152" stroke="#b7c4ff" stroke-width="11"/><circle cx="113" cy="58" r="15" fill="#0052ff"/></svg>
+          <p class="ajl-note" style="font-size:10px;">20px</p>
+        </div>
+      </div>
+      <p class="ajl-note">A partir de 20px conviene engrosar los trazos (como en el ejemplo) para que no se pierdan al escalar.</p>
+    </div>
+
+    <div class="ajl-card">
+      <span class="ajl-label">Versión monocromática</span>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <svg width="54" height="54" viewBox="0 0 160 160">
+          <polygon points="80,8 152,80 80,152 8,80" fill="none" stroke="#b7c4ff" stroke-width="8" stroke-linejoin="round"/>
+          <line x1="80" y1="8" x2="80" y2="152" stroke="#b7c4ff" stroke-width="6"/>
+          <circle cx="113" cy="58" r="10" fill="#b7c4ff"/>
+        </svg>
+        <div style="text-align:left;">
+          <p class="ajl-wm-brand" style="font-size:26px;color:#b7c4ff;">AJ</p>
+          <p class="ajl-wm-sub" style="font-size:9px;color:#b7c4ff;">PADEL&nbsp;CLUB</p>
+        </div>
+      </div>
+      <p class="ajl-note">Una sola tinta para bordado, sellos, grabado láser o fax/impresión térmica de tickets.</p>
+    </div>
+
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

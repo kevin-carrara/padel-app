@@ -38,7 +38,7 @@ export function ClubDirectory({ clubs, isPlayer }: Props) {
               fontFamily: 'var(--font-inter),sans-serif',
               fontSize: '1.125rem', lineHeight: 1.6, color: '#c3c5d9',
             }}>
-              Explorá instalaciones premium de pádel diseñadas para el alto rendimiento y la comunidad.{' '}
+              Buscá instalaciones premium de pádel diseñadas para el alto rendimiento y la comunidad.{' '}
               <span style={{ color: 'rgba(195,197,217,0.60)' }}>
                 ({clubs.length} club{clubs.length !== 1 ? 's' : ''})
               </span>
@@ -83,7 +83,7 @@ export function ClubDirectory({ clubs, isPlayer }: Props) {
               }}
               onMouseEnter={e => (e.currentTarget.style.filter = 'brightness(1.15)')}
               onMouseLeave={e => (e.currentTarget.style.filter = 'brightness(1)')}
-              aria-label="Explorar clubes"
+              aria-label="Buscar clubes"
             >
               <span>EXPLORAR</span>
             </button>

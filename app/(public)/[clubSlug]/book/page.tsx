@@ -435,7 +435,7 @@ export default async function PublicBookPage({
           </div>
           <div className="pb-mnav-item pb-mnav-inactive">
             <MagnifyingGlass size={22} aria-hidden="true" />
-            <span className="pb-mnav-label">Explorar</span>
+            <span className="pb-mnav-label">Buscar</span>
           </div>
           <div className="pb-mnav-fab" aria-hidden="true">
             <Plus size={28} />

@@ -370,7 +370,7 @@ export default async function JugadorPage({
               </div>
               <h3 className="pd-tile-title">Ver clubes</h3>
               <p className="pd-tile-body">
-                Explorá y reservá en los mejores centros premium de la red.
+                Buscá y reservá en los mejores centros premium de la red.
               </p>
             </Link>
 

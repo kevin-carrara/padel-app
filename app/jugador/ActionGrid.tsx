@@ -121,7 +121,7 @@ export function ActionGrid() {
             Ver clubes
           </p>
           <p style={{ color: 'rgba(52,37,47,0.5)', fontSize: 'clamp(0.68rem, 2.4vw, 0.76rem)', lineHeight: 1.3 }}>
-            Explorá y reservá canchas
+            Buscá y reservá canchas
           </p>
         </Link>
 
