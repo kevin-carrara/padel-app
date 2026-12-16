@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import { OnboardingForm } from './OnboardingForm'
 import { TennisBall } from '@phosphor-icons/react/dist/ssr'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 
 // ── Styles ───────────────────────────────────────────────────────────────────
 const obCss = `
@@ -41,6 +43,7 @@ const obCss = `
     color: #b7c4ff;
     letter-spacing: -0.02em;
     text-decoration: none;
+    display: inline-flex; align-items: center; gap: .5rem;
   }
   .ob-main {
     flex: 1;
@@ -118,7 +121,7 @@ export default async function OnboardingPage() {
       <div className="ob-mesh" aria-hidden="true" />
 
       <header className="ob-header">
-        <Link href="/" className="ob-brand">AJ Padel Club</Link>
+        <Link href="/" className="ob-brand"><BrandMark size={34} color="#c8d4ff" /><BrandWordmark size={17} color="#c8d4ff" /></Link>
       </header>
 
       <main className="ob-main" id="main-content">

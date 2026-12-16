@@ -1,4 +1,4 @@
-﻿import type { Metadata } from 'next'
+﻿import type { Metadata, Viewport } from 'next'
 import { Montserrat, Inter } from 'next/font/google'
 import { GeistSans } from 'geist/font/sans'
 import { Toaster } from '@/components/ui/sonner'
@@ -26,13 +26,16 @@ export const metadata: Metadata = {
     title: 'AJ Padel Club',
   },
   formatDetection: { telephone: false },
-  themeColor: '#004740',
+}
+
+export const viewport: Viewport = {
+  themeColor: '#051424',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`${montserrat.variable} ${inter.variable} ${GeistSans.variable} h-full antialiased`}>
-      <body className="min-h-full bg-[#051424] text-[#34252F]">
+      <body className="min-h-full bg-[#051424] text-[#d4e4fa]">
         {children}
         <Toaster
           position="bottom-right"

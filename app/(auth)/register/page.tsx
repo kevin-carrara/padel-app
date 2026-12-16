@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 
 const AH = {
   green:       '#004740',
@@ -118,10 +120,11 @@ export default function RegisterPage() {
 
         <div style={{ position: 'relative', zIndex: 10, padding: '2.5rem' }}>
           <Link href="/" style={{
-            fontFamily: 'var(--font-montserrat),sans-serif', fontWeight: 800,
-            fontSize: '1.5rem', color: '#FFFFFF', textDecoration: 'none', letterSpacing: '-0.02em',
+            textDecoration: 'none',
+            display: 'inline-flex', alignItems: 'center', gap: '.625rem',
           }}>
-            AJ Padel Club
+            <BrandMark size={44} color="#FFFFFF" />
+            <BrandWordmark size={22} color="#FFFFFF" />
           </Link>
         </div>
 
@@ -172,11 +175,11 @@ export default function RegisterPage() {
         <div style={{ width: '100%', maxWidth: '360px' }}>
           {/* mobile logo */}
           <Link href="/" style={{
-            fontFamily: 'var(--font-montserrat),sans-serif', fontWeight: 800,
-            fontSize: '1.5rem', color: AH.green, textDecoration: 'none',
-            letterSpacing: '-0.02em', display: 'block', marginBottom: '2.5rem',
+            textDecoration: 'none',
+            display: 'flex', alignItems: 'center', gap: '.625rem', marginBottom: '2.5rem',
           }} className="rg-mobile-logo">
-            AJ Padel Club
+            <BrandMark size={38} color={AH.green} />
+            <BrandWordmark size={18} color={AH.green} />
           </Link>
 
           <div style={{ marginBottom: '2rem' }}>

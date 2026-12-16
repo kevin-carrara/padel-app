@@ -13,6 +13,8 @@ import {
   Bell,
 } from '@phosphor-icons/react/dist/ssr'
 import { PlayerSidebar } from '@/components/features/player/PlayerSidebar'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 import { ProfileClient } from './ProfileClient'
 
 export const dynamic = 'force-dynamic'
@@ -506,12 +508,12 @@ export default async function PlayerProfilePage() {
         <Link
           href="/"
           style={{
-            fontFamily: 'var(--font-montserrat)',
-            fontSize: '1.25rem', fontWeight: 700,
-            color: '#b7c4ff', textDecoration: 'none',
+            textDecoration: 'none',
+            display: 'inline-flex', alignItems: 'center', gap: '.5rem',
           }}
         >
-          AJ Padel Club
+          <BrandMark size={30} color="#c8d4ff" />
+          <BrandWordmark size={14} color="#c8d4ff" />
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <button

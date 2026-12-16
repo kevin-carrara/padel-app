@@ -3,8 +3,10 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  SquaresFour, CalendarDots, ChartLineUp, Gear, TennisBall,
+  SquaresFour, CalendarDots, ChartLineUp, Gear,
 } from '@phosphor-icons/react'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 
 
 const msCss = `
@@ -88,8 +90,8 @@ export default function MobileSidebar({ userName }: { userName: string }) {
       {/* ── MOBILE TOPBAR ── */}
       <header className="ms-topbar" aria-label="Admin mobile nav">
         <Link href="/" className="ms-brand">
-          <TennisBall size={18} color="#00dbe9" aria-hidden="true" />
-          <span className="ms-brand-name">AJ Padel Club</span>
+          <BrandMark size={26} color="#c8d4ff" />
+          <BrandWordmark size={13} color="#c8d4ff" />
         </Link>
 
         <div className="ms-user-pill">

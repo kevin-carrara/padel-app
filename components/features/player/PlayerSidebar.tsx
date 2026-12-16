@@ -2,6 +2,8 @@ import Link from 'next/link'
 import {
   SquaresFour, Buildings, CalendarBlank, Users, CurrencyDollar, Gear, SignOut,
 } from '@phosphor-icons/react/dist/ssr'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 
 // ── Styles ──────────────────────────────────────────────────────────────────
 const psCss = `
@@ -20,6 +22,9 @@ const psCss = `
   }
   @media (min-width: 768px) { .ps-sidebar { display: flex; } }
 
+  .ps-brand-row {
+    display: flex; align-items: center; gap: .625rem;
+  }
   .ps-brand {
     font-family: var(--font-montserrat), sans-serif;
     font-size: 1.5rem; font-weight: 700;
@@ -136,7 +141,10 @@ export function PlayerSidebar({ activePath, displayName, initials, avatarUrl }: 
 
         {/* Brand */}
         <div>
-          <Link href="/jugador" className="ps-brand">AJ Padel Club</Link>
+          <div className="ps-brand-row">
+            <BrandMark size={42} color="#c8d4ff" />
+            <Link href="/jugador" className="ps-brand"><BrandWordmark size={20} color="#c8d4ff" /></Link>
+          </div>
           <p className="ps-sublabel">Terminal del Jugador</p>
         </div>
 

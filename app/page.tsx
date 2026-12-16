@@ -5,10 +5,12 @@ import { createClient } from '@/lib/supabase/server'
 import { NavScrollEffect } from '@/components/ui/NavScrollEffect'
 import { MotionReveal } from '@/components/ui/motion/MotionReveal'
 import {
-  Lightning, Bell, User, MagnifyingGlass, CalendarBlank, SealCheck,
+  Bell, User, MagnifyingGlass, CalendarBlank, SealCheck,
   CalendarCheck, ChartLineUp, TennisBall, BellRinging, Globe,
   Check, CaretDown, ShareNetwork, Microphone, At,
 } from '@phosphor-icons/react/dist/ssr'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 
 export const dynamic = 'force-dynamic'
 
@@ -274,8 +276,8 @@ export default async function LandingPage() {
       {/* ── NAVBAR ── */}
       <header className="pf-nav" id="pf-header" role="banner">
         <a href="/" className="pf-logo" aria-label="AJ Padel Club — inicio">
-          <Lightning size={20} weight="fill" color="#00dbe9" aria-hidden="true" />
-          AJ Padel Club
+          <BrandMark size={38} color="#c8d4ff" />
+          <BrandWordmark size={19} color="#c8d4ff" />
         </a>
 
         <nav className="pf-nav-links" aria-label="Navegación principal">

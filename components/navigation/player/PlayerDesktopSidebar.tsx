@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AppIcon } from '@/components/icons'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 import { PLAYER_NAV_ITEMS } from './nav-config'
 
 const css = `
@@ -143,9 +145,9 @@ export default function PlayerDesktopSidebar({ displayName, initials, avatarUrl 
         {/* Brand */}
         <div className="pds-head">
           <Link href="/jugador" className="pds-brand" aria-label="Ir al panel">
-            <AppIcon name="brand" size={20} color="#00dbe9" />
+            <BrandMark size={42} color="#c8d4ff" />
             <div className="pds-brand-text">
-              <span className="pds-brand-name">AJ Padel Club</span>
+              <BrandWordmark size={20} color="#c8d4ff" />
               <span className="pds-brand-sub">Terminal del Jugador</span>
             </div>
           </Link>

@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/db/prisma'
 import Link from 'next/link'
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 
 export const metadata = {
   title: 'Bienvenido — AJ Padel Club',
@@ -52,7 +54,10 @@ export default async function BienvenidoPage() {
       {/* Nav */}
       <nav style={{ position: 'relative', zIndex: 10, borderBottom: '1px solid var(--lv-border)', padding: '1rem 1.5rem' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span className="logo text-xl" style={{ color: 'var(--lv-text)' }}>AJ Padel Club</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.625rem' }}>
+            <BrandMark size={36} color="#c8d4ff" />
+            <BrandWordmark size={18} color="#c8d4ff" />
+          </span>
           <form action="/api/auth/signout" method="post">
             <button type="submit" style={{
               background: 'transparent', border: '1px solid var(--lv-border-md)',

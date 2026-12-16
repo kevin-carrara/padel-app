@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { AppIcon } from '@/components/icons'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 
 const css = `
   /* ── MobileTopbar · Luminous Velocity ── */
@@ -49,8 +50,8 @@ export default function MobileTopbar({ userName }: { userName: string }) {
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <header className="mt-bar" aria-label="Barra superior móvil">
         <Link href="/dashboard" className="mt-brand" aria-label="Ir al panel principal">
-          <AppIcon name="brand" size={18} color="#00dbe9" />
-          <span className="mt-brand-name">AJ Padel Club</span>
+          <BrandMark size={26} color="#c8d4ff" />
+          <BrandWordmark size={13} color="#c8d4ff" />
         </Link>
         <div className="mt-right">
           <span className="mt-username" aria-label={`Usuario: ${userName}`}>

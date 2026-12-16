@@ -4,6 +4,8 @@ import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { getAvailableSlots } from '@/lib/booking/availability'
 import PublicBookingForm from './PublicBookingForm'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 import {
   MapPin,
   House, MagnifyingGlass, Plus, CalendarBlank, User, Question,
@@ -47,6 +49,7 @@ const pbCss = `
   .pb-logo {
     font-family: var(--font-montserrat), sans-serif;
     font-weight: 600; font-size: 1.5rem; color: #b7c4ff; text-decoration: none;
+    display: inline-flex; align-items: center; gap: .5rem;
   }
   .pb-nav-links { display: none; }
   @media (min-width: 768px) { .pb-nav-links { display: flex; gap: 2rem; } }
@@ -318,7 +321,7 @@ export default async function PublicBookPage({
         {/* TopNav */}
         <nav className="pb-topnav" aria-label="Top navigation">
           <div style={{ display: 'flex', alignItems: 'center', gap: '3rem' }}>
-            <Link href="/" className="pb-logo">AJ Padel Club</Link>
+            <Link href="/" className="pb-logo"><BrandMark size={38} color="#c8d4ff" /><BrandWordmark size={19} color="#c8d4ff" /></Link>
             <div className="pb-nav-links">
               <Link href="/clubes" className="pb-nav-link">Clubes</Link>
               <Link href="#" className="pb-nav-link pb-nav-link-active">Reservas</Link>

@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AppIcon } from '@/components/icons'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 import { NAV_ITEMS, FOOTER_ACTIONS } from './nav-config'
 
 const css = `
@@ -127,9 +129,9 @@ export default function DesktopSidebar() {
         {/* ── Brand ── */}
         <div className="ds-head">
           <Link href="/dashboard" className="ds-brand" aria-label="Ir al panel principal">
-            <AppIcon name="brand" size={20} color="#00dbe9" />
+            <BrandMark size={42} color="#c8d4ff" />
             <div className="ds-brand-text">
-              <span className="ds-brand-name">AJ Padel Club</span>
+              <BrandWordmark size={20} color="#c8d4ff" />
               <span className="ds-brand-sub">Admin Terminal</span>
             </div>
           </Link>

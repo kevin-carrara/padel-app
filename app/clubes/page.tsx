@@ -3,6 +3,8 @@ import { prisma } from '@/lib/db/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { ClubDirectory } from './ClubDirectory'
 import { NavScrollEffect } from '@/components/ui/NavScrollEffect'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 import type { ClubCardData } from './ClubCard'
 
 export const dynamic = 'force-dynamic'
@@ -46,6 +48,7 @@ const cdCss = `
     font-family: var(--font-montserrat),sans-serif;
     font-size: 1.5rem; font-weight: 700; color: #b7c4ff;
     text-decoration: none; letter-spacing: -.02em;
+    display: inline-flex; align-items: center; gap: .5rem;
   }
 
   .cd-nav-links { display: none; gap: 2rem; align-items: center; }
@@ -294,7 +297,7 @@ export default async function ClubesPage() {
       {/* ── NAVBAR ── */}
       <header className="cd-nav" id="cd-header" role="banner">
         <div style={{ display: 'flex', alignItems: 'center', gap: '3rem' }}>
-          <Link href="/" className="cd-logo">AJ Padel Club</Link>
+          <Link href="/" className="cd-logo"><BrandMark size={38} color="#c8d4ff" /><BrandWordmark size={19} color="#c8d4ff" /></Link>
           <nav className="cd-nav-links" aria-label="Navegación principal">
             <a href="/clubes" className="cd-active">Clubes</a>
             <a href="#">Reservas</a>

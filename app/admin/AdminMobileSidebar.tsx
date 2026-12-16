@@ -5,8 +5,9 @@ import { usePathname } from 'next/navigation'
 import {
   Buildings,
   ChartBar,
-  ShieldCheck,
 } from '@phosphor-icons/react'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 
 const navItems = [
   { href: '/admin/clubs', label: 'Clubes', Icon: Buildings },
@@ -25,16 +26,14 @@ export default function AdminMobileSidebar({ userEmail }: { userEmail: string })
       >
         <Link href="/admin/clubs" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}>
           <div style={{
-            width: '32px', height: '32px', borderRadius: '8px',
+            width: '40px', height: '40px', borderRadius: '10px',
             background: '#AE552D', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}>
-            <ShieldCheck size={18} weight="fill" color="#fff" />
+            <BrandMark size={26} color="#fff" />
           </div>
           <div>
-            <p style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '0.85rem', color: '#EBE9DF', lineHeight: 1 }}>
-              AJ Padel Club
-            </p>
-            <p style={{ fontSize: '0.55rem', color: '#AE552D', fontFamily: 'var(--font-inter)', letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700 }}>
+            <BrandWordmark size={13} color="#EBE9DF" />
+            <p style={{ fontSize: '0.55rem', color: '#AE552D', fontFamily: 'var(--font-inter)', letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700, marginTop: '0.15rem' }}>
               Superadmin
             </p>
           </div>

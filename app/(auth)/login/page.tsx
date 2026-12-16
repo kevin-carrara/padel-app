@@ -6,6 +6,8 @@ import Image from 'next/image'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
 import { TennisBall, Buildings, ArrowRight, ArrowLeft, Lightning } from '@phosphor-icons/react'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 
 /* ─── Google SVG (colores oficiales) ─── */
 function GoogleIcon() {
@@ -130,6 +132,7 @@ const loginCss = `
     font-size: 1.5rem; font-weight: 700;
     color: #b7c4ff; letter-spacing: -.02em;
     text-decoration: none;
+    display: inline-flex; align-items: center; gap: .5rem;
   }
   .lf-brand-bar { height: 4px; width: 3rem; background: #00dbe9; border-radius: 9999px; }
 
@@ -376,7 +379,7 @@ export default function LoginPage() {
         <div className="lf-form-wrap">
           {/* Brand anchor */}
           <div className="lf-brand">
-            <Link href="/" className="lf-brand-name">AJ Padel Club</Link>
+            <Link href="/" className="lf-brand-name"><BrandMark size={44} color="#c8d4ff" /><BrandWordmark size={22} color="#c8d4ff" /></Link>
             <div className="lf-brand-bar" />
           </div>
 

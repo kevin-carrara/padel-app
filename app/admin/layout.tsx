@@ -7,8 +7,9 @@ import {
   Buildings,
   ChartBar,
   SignOut,
-  ShieldCheck,
 } from '@phosphor-icons/react/dist/ssr'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { BrandWordmark } from '@/components/ui/BrandWordmark'
 
 const navItems = [
   { href: '/admin/clubs', label: 'Clubes', sublabel: 'Gestión', Icon: Buildings },
@@ -45,17 +46,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="px-5 py-5" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
             <Link href="/admin/clubs" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
               <div style={{
-                width: '36px', height: '36px', borderRadius: '9px',
+                width: '46px', height: '46px', borderRadius: '11px',
                 background: '#AE552D', display: 'flex', alignItems: 'center', justifyContent: 'center',
                 flexShrink: 0,
               }}>
-                <ShieldCheck size={20} weight="fill" color="#fff" />
+                <BrandMark size={30} color="#fff" />
               </div>
               <div>
-                <p style={{ fontFamily: 'var(--font-montserrat)', fontWeight: 800, fontSize: '0.85rem', color: '#EBE9DF', lineHeight: 1.1 }}>
-                  AJ Padel Club
-                </p>
-                <p style={{ fontSize: '0.58rem', color: '#AE552D', fontFamily: 'var(--font-inter)', letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700, marginTop: '0.1rem' }}>
+                <BrandWordmark size={15} color="#EBE9DF" />
+                <p style={{ fontSize: '0.58rem', color: '#AE552D', fontFamily: 'var(--font-inter)', letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 700, marginTop: '0.2rem' }}>
                   Superadmin
                 </p>
               </div>
