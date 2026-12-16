@@ -85,7 +85,7 @@ export function ClubDirectory({ clubs, isPlayer }: Props) {
               onMouseLeave={e => (e.currentTarget.style.filter = 'brightness(1)')}
               aria-label="Buscar clubes"
             >
-              <span>EXPLORAR</span>
+              <span>BUSCAR</span>
             </button>
           </div>
         </div>

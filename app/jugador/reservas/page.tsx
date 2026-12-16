@@ -290,22 +290,6 @@ const css = `
   border-radius: .75rem; padding: 1rem 1.25rem;
 }
 
-/* ── FAB ── */
-.mr-fab {
-  display: flex; position: fixed;
-  bottom: 5.5rem; right: 1.25rem;
-  width: 3.5rem; height: 3.5rem;
-  background: #0052ff; color: #fff;
-  border-radius: 9999px;
-  align-items: center; justify-content: center;
-  box-shadow: 0 0 24px rgba(0,82,255,.55);
-  text-decoration: none; z-index: 40;
-  transition: transform .15s;
-}
-.mr-fab:hover { transform: scale(1.1); }
-.mr-fab:active { transform: scale(.92); }
-@media(min-width:768px){ .mr-fab{ display:none; } }
-
 /* ── Pulse animation ── */
 @keyframes mr-pulse {
   0%,100%{ opacity:1; } 50%{ opacity:.45; }
@@ -313,7 +297,7 @@ const css = `
 .mr-pulse { animation: mr-pulse 2s ease-in-out infinite; }
 
 @media(prefers-reduced-motion:reduce){
-  .mr-card, .mr-cta, .mr-nav-item, .mr-fab { transition:none !important; }
+  .mr-card, .mr-cta, .mr-nav-item { transition:none !important; }
   .mr-pulse { animation:none; }
 }
 `
@@ -379,7 +363,7 @@ export default async function MisReservasPage() {
                 {' '}activos esta semana
               </p>
             </div>
-            {(upcoming.length > 0 || past.length > 0) && (
+            {upcoming.length > 0 && (
               <Link href="/clubes" className="mr-cta">
                 <Plus size={20} weight="bold" aria-hidden="true" />
                 Reservar Nueva Cancha
@@ -586,11 +570,6 @@ export default async function MisReservasPage() {
               <Link href="/clubes" className="mr-cta">Buscar Clubes</Link>
             </div>
           )}
-
-      {/* FAB mobile */}
-      <Link href="/clubes" className="mr-fab" aria-label="Reservar nueva cancha">
-        <Plus size={28} weight="bold" aria-hidden="true" />
-      </Link>
     </>
   )
 }
