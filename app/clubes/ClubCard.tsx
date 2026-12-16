@@ -1,6 +1,7 @@
 'use client'
+import type { CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
-import { MapPin, Star } from '@phosphor-icons/react'
+import { MapPin, Star, CaretRight } from '@phosphor-icons/react'
 import { getClubCover, CLUB_LOGO_STYLE } from '@/lib/club-image'
 import Image from 'next/image'
 
@@ -13,6 +14,7 @@ export type ClubCardData = {
   coverUrl: string | null
   courts: { id: string }[]
   hasAvailabilityToday: boolean
+  hasAvailabilityThisWeek: boolean
 }
 
 type Props = {
@@ -22,42 +24,32 @@ type Props = {
 }
 
 /* ── Status badge config ── */
-function StatusBadge({ available, courtCount }: { available: boolean; courtCount: number }) {
-  if (!available) {
+function StatusBadge({ today, thisWeek, compact }: { today: boolean; thisWeek: boolean; compact?: boolean }) {
+  const pad = compact ? '.2rem .5rem' : '.25rem .75rem'
+  const size = compact ? '.5625rem' : '.625rem'
+  const base: CSSProperties = {
+    fontFamily: 'var(--font-geist-sans),var(--font-inter),sans-serif',
+    fontSize: size, fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase',
+    padding: pad, borderRadius: '9999px', whiteSpace: 'nowrap',
+  }
+
+  if (today) {
     return (
-      <span style={{
-        background: 'rgba(39,54,71,1)', color: '#c3c5d9',
-        fontFamily: 'var(--font-geist-sans),var(--font-inter),sans-serif',
-        fontSize: '.625rem', fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase',
-        padding: '.25rem .75rem', borderRadius: '9999px',
-        border: '1px solid rgba(67,70,86,1)',
-      }}>
-        Sin Turnos Hoy
+      <span style={{ ...base, background: 'rgba(0,113,121,1)', color: '#89f5ff', border: '1px solid rgba(0,219,233,0.30)' }}>
+        Disponible Hoy
       </span>
     )
   }
-  if (courtCount <= 2) {
+  if (thisWeek) {
     return (
-      <span style={{
-        background: 'rgba(0,113,121,1)', color: '#89f5ff',
-        fontFamily: 'var(--font-geist-sans),var(--font-inter),sans-serif',
-        fontSize: '.625rem', fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase',
-        padding: '.25rem .75rem', borderRadius: '9999px',
-        border: '1px solid rgba(0,219,233,0.30)',
-      }}>
-        {courtCount} Cancha{courtCount !== 1 ? 's' : ''} Libre{courtCount !== 1 ? 's' : ''}
+      <span style={{ ...base, background: 'rgba(0,65,204,0.25)', color: '#b7c4ff', border: '1px solid rgba(183,196,255,0.30)' }}>
+        Disponible Próximos Días
       </span>
     )
   }
   return (
-    <span style={{
-      background: 'rgba(0,113,121,1)', color: '#89f5ff',
-      fontFamily: 'var(--font-geist-sans),var(--font-inter),sans-serif',
-      fontSize: '.625rem', fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase',
-      padding: '.25rem .75rem', borderRadius: '9999px',
-      border: '1px solid rgba(0,219,233,0.30)',
-    }}>
-      Disponible Ahora
+    <span style={{ ...base, background: 'rgba(39,54,71,1)', color: '#c3c5d9', border: '1px solid rgba(67,70,86,1)' }}>
+      Sin Turnos Disponibles
     </span>
   )
 }
@@ -102,47 +94,40 @@ export function ClubCard({ club, index, isPlayer }: Props) {
         {/* gradient */}
         <div className="cd-cover-grad" aria-hidden="true" />
 
-        {/* Status badge */}
-        <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', zIndex: 2 }}>
-          <StatusBadge
-            available={club.hasAvailabilityToday}
-            courtCount={club.courts.length}
-          />
+        {/* Status badge — overlaid on the cover, desktop/tablet only */}
+        <div className="cd-badge-overlay">
+          <StatusBadge today={club.hasAvailabilityToday} thisWeek={club.hasAvailabilityThisWeek} />
         </div>
       </div>
 
       {/* Body */}
-      <div style={{ padding: '1.25rem 1.5rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '.75rem' }}>
-          <div>
-            <h3 style={{
-              fontFamily: 'var(--font-montserrat),sans-serif',
-              fontSize: '1.5rem', fontWeight: 600, lineHeight: 1.3,
-              color: '#b7c4ff', marginBottom: '.25rem',
-            }}>
+      <div className="cd-body">
+        <div className="cd-body-top">
+          <div style={{ minWidth: 0 }}>
+            <h3 className="cd-title">
               {club.name}
             </h3>
             {club.address && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '.25rem', color: '#c3c5d9', fontFamily: 'var(--font-inter),sans-serif', fontSize: '1rem' }}>
+              <div className="cd-address">
                 <MapPin size={14} color="#c3c5d9" aria-hidden="true" />
                 <span>{club.address}</span>
               </div>
             )}
+            {/* Status badge — inline, mobile only */}
+            <div className="cd-badge-inline">
+              <StatusBadge today={club.hasAvailabilityToday} thisWeek={club.hasAvailabilityThisWeek} compact />
+            </div>
           </div>
-          {/* Rating */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '.25rem', color: '#00dbe9' }}>
+          {/* Rating — desktop/tablet only */}
+          <div className="cd-rating">
             <Star size={18} weight="fill" aria-hidden="true" />
             <span style={{ fontFamily: 'var(--font-montserrat),sans-serif', fontWeight: 700, fontSize: '1rem' }}>4.9</span>
           </div>
         </div>
 
-        {/* Footer row */}
-        <div style={{
-          paddingTop: '1rem',
-          borderTop: '1px solid rgba(67,70,86,0.10)',
-          display: 'flex', alignItems: 'center', gap: '1rem',
-        }}>
-          {club.hasAvailabilityToday ? (
+        {/* Footer row — desktop/tablet only */}
+        <div className="cd-footer-row">
+          {club.hasAvailabilityThisWeek ? (
             <>
               <div style={{ display: 'flex', marginLeft: '-0.25rem' }}>
                 {/* Player avatar stack placeholder */}
@@ -191,6 +176,9 @@ export function ClubCard({ club, index, isPlayer }: Props) {
           )}
         </div>
       </div>
+
+      {/* Tap arrow — mobile only */}
+      <CaretRight size={18} className="cd-arrow" color="#c3c5d9" aria-hidden="true" />
     </article>
   )
 }

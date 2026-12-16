@@ -218,11 +218,10 @@ const pfCss = `
 
   /* ── Footer ── */
   .pf-footer { background: #010f1f; padding: 5rem 64px 0; border-top: 1px solid rgba(67,70,86,0.05); }
-  @media (max-width: 767px) { .pf-footer { padding: 4rem 20px 0; } }
   .pf-footer-inner { display: flex; flex-direction: column; gap: 3rem; margin-bottom: 5rem; }
   @media (min-width: 768px) { .pf-footer-inner { flex-direction: row; justify-content: space-between; align-items: flex-start; } }
   .pf-footer-brand { max-width: 20rem; }
-  .pf-footer-brand-name { font-family: var(--font-montserrat),sans-serif; font-size: 1.5rem; font-weight: 700; color: #b7c4ff; margin: 0 0 1.5rem; }
+  .pf-footer-brand-name { display: flex; align-items: center; gap: .5rem; margin: 0 0 1.5rem; }
   .pf-footer-brand p { font-family: var(--font-inter),sans-serif; color: #c3c5d9; opacity: .80; font-size: 1rem; line-height: 1.5; margin: 0; }
   .pf-footer-links { display: grid; grid-template-columns: repeat(2,1fr); gap: 3rem; }
   @media (min-width: 640px) { .pf-footer-links { grid-template-columns: repeat(3,1fr); } }
@@ -233,6 +232,15 @@ const pfCss = `
   .pf-footer-social a { display: inline-flex; align-items: center; justify-content: center; color: #c3c5d9; text-decoration: none; transition: color .15s; min-height: 44px; min-width: 44px; }
   .pf-footer-social a:hover { color: #b7c4ff; }
   .pf-footer-bottom { border-top: 1px solid rgba(67,70,86,0.05); padding: 2rem 0; text-align: center; color: #c3c5d9; opacity: .60; font-size: .875rem; font-family: var(--font-inter),sans-serif; }
+  @media (max-width: 767px) {
+    .pf-footer { padding: 2.5rem 20px 0; }
+    .pf-footer-inner { gap: 2rem; margin-bottom: 2.5rem; }
+    .pf-footer-brand p { font-size: .875rem; }
+    .pf-footer-links { gap: 2rem; }
+    .pf-footer-col h5 { font-size: .9375rem; margin-bottom: .75rem; }
+    .pf-footer-col a { font-size: .8125rem; margin-bottom: .75rem; }
+    .pf-footer-bottom { padding: 1.25rem 0; font-size: .75rem; }
+  }
 
   /* ── Hero entrance — CSS-only, no FOUC, no JS dependency ── */
   @keyframes pf-enter { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
@@ -605,7 +613,10 @@ export default async function LandingPage() {
       <footer className="pf-footer" role="contentinfo">
         <div className="pf-footer-inner">
           <div className="pf-footer-brand">
-            <p className="pf-footer-brand-name">AJ Padel Club</p>
+            <div className="pf-footer-brand-name">
+              <BrandMark size={22} color="#c8d4ff" />
+              <BrandWordmark size={13} color="#c8d4ff" />
+            </div>
             <p>La plataforma definitiva para la gestión de clubes y reservas de padel de alto rendimiento.</p>
           </div>
 

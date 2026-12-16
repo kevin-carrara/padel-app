@@ -99,13 +99,50 @@ const cdCss = `
   }
   @media (max-width: 767px) { .cd-main { padding-left: 20px; padding-right: 20px; } }
 
+  /* ── Search bar ── */
+  .cd-search-bar {
+    background: rgba(39,54,71,0.40); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(183,196,255,0.15);
+    border-radius: 1rem; padding: .5rem;
+    display: flex; align-items: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.30);
+    max-width: 36rem;
+  }
+  .cd-search-input-wrap {
+    display: flex; align-items: center; gap: .5rem; padding: 0 1rem; flex: 1; min-width: 0;
+  }
+  .cd-search-input {
+    background: transparent; border: none; outline: none;
+    color: #d4e4fa; font-family: var(--font-inter),sans-serif; font-size: 1rem;
+    width: 100%; min-width: 0;
+  }
+  .cd-search-btn {
+    background: #0052ff; color: #fff;
+    font-family: var(--font-geist-sans),var(--font-inter),sans-serif;
+    font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+    padding: 1rem 2rem; border-radius: .75rem; border: none; cursor: pointer;
+    display: flex; align-items: center; gap: .5rem; flex-shrink: 0;
+    box-shadow: 0 0 15px rgba(0,82,255,0.40);
+    transition: filter .2s; min-height: 44px;
+  }
+  .cd-search-btn:hover { filter: brightness(1.15); }
+  @media (max-width: 767px) {
+    .cd-search-bar { padding: .375rem; border-radius: .75rem; }
+    .cd-search-input-wrap { padding: 0 .5rem; gap: .375rem; }
+    .cd-search-input { font-size: .875rem; }
+    .cd-search-btn {
+      padding: .625rem 1rem; font-size: .625rem; letter-spacing: .06em;
+      border-radius: .5rem; min-height: 38px;
+    }
+  }
+
   /* ── Club cards ── */
   .cd-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: .75rem;
   }
-  @media (min-width: 768px) { .cd-grid { grid-template-columns: repeat(2,1fr); } }
+  @media (min-width: 768px) { .cd-grid { grid-template-columns: repeat(2,1fr); gap: 1.5rem; } }
   @media (min-width: 1024px) { .cd-grid { grid-template-columns: repeat(3,1fr); } }
 
   .cd-card {
@@ -126,17 +163,24 @@ const cdCss = `
     transform: translateY(-4px);
   }
 
-  .cd-suggest {
-    background: transparent;
-    border: 1px dashed rgba(183,196,255,0.30);
-    border-radius: 1.5rem;
-    transition: background .3s;
+  /* Compact row layout — mobile only */
+  @media (max-width: 767px) {
+    .cd-card {
+      display: flex; flex-direction: row; align-items: center;
+      gap: .75rem; border-radius: 1rem; position: relative;
+    }
+    .cd-card:hover { transform: none; }
   }
-  .cd-suggest:hover { background: rgba(183,196,255,0.05); }
 
   /* ── Cover image ── */
   .cd-cover {
     position: relative; overflow: hidden; aspect-ratio: 16/10;
+  }
+  @media (max-width: 767px) {
+    .cd-cover {
+      width: 72px; height: 72px; flex-shrink: 0; aspect-ratio: auto;
+      border-radius: .75rem; margin: .5rem 0 .5rem .5rem;
+    }
   }
   .cd-cover-img {
     width: 100%; height: 100%;
@@ -148,6 +192,52 @@ const cdCss = `
     position: absolute; inset: 0;
     background: linear-gradient(to top, #051424 0%, transparent 60%);
     opacity: .60;
+  }
+  @media (max-width: 767px) { .cd-cover-grad { display: none; } }
+
+  /* ── Body / responsive visibility ── */
+  .cd-body { padding: 1.25rem 1.5rem; }
+  @media (max-width: 767px) {
+    .cd-body { flex: 1; min-width: 0; padding: .5rem .75rem .5rem 0; }
+  }
+  .cd-body-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: .75rem;
+  }
+  @media (max-width: 767px) { .cd-body-top { margin-bottom: 0; } }
+  .cd-title {
+    font-family: var(--font-montserrat),sans-serif;
+    font-size: 1.5rem; font-weight: 600; line-height: 1.3;
+    color: #b7c4ff; margin: 0 0 .25rem;
+  }
+  @media (max-width: 767px) {
+    .cd-title {
+      font-size: .9375rem; margin-bottom: .15rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+  }
+  .cd-address {
+    display: flex; align-items: center; gap: .25rem;
+    color: #c3c5d9; font-family: var(--font-inter),sans-serif; font-size: 1rem;
+  }
+  @media (max-width: 767px) {
+    .cd-address {
+      font-size: .75rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+  }
+  .cd-rating { display: flex; align-items: center; gap: .25rem; color: #00dbe9; flex-shrink: 0; }
+  .cd-badge-overlay { position: absolute; top: 1.5rem; right: 1.5rem; z-index: 2; }
+  .cd-badge-inline { display: none; margin-top: .4rem; }
+  .cd-footer-row {
+    padding-top: 1rem; border-top: 1px solid rgba(67,70,86,0.10);
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .cd-arrow { display: none; }
+  @media (max-width: 767px) {
+    .cd-rating, .cd-footer-row, .cd-badge-overlay { display: none; }
+    .cd-badge-inline { display: inline-flex; }
+    .cd-arrow { display: block; flex-shrink: 0; margin-right: .75rem; }
   }
 
   /* ── Footer ── */
@@ -166,8 +256,7 @@ const cdCss = `
   @media (min-width: 768px) {
     .cd-footer-inner { flex-direction: row; justify-content: space-between; }
   }
-  @media (max-width: 767px) { .cd-footer-inner { padding: 0 20px; } }
-  .cd-footer-brand { font-family: var(--font-montserrat),sans-serif; font-size: 1.5rem; font-weight: 700; color: #b7c4ff; }
+  .cd-footer-brand { display: flex; align-items: center; gap: .5rem; }
   .cd-footer-copy { font-family: var(--font-inter),sans-serif; font-size: .875rem; color: #c3c5d9; margin-top: .5rem; }
   .cd-footer-links { display: flex; gap: 2rem; }
   .cd-footer-links a {
@@ -177,6 +266,13 @@ const cdCss = `
   }
   .cd-footer-links a:hover { color: #00dbe9; opacity: 1; }
   .cd-footer-links a:focus-visible { outline: 2px solid #00dbe9; outline-offset: 2px; border-radius: .25rem; }
+  @media (max-width: 767px) {
+    .cd-footer { padding: 1.5rem 0; }
+    .cd-footer-inner { padding: 0 20px; gap: 1rem; }
+    .cd-footer-copy { font-size: .75rem; margin-top: .25rem; }
+    .cd-footer-links { gap: 1.25rem; }
+    .cd-footer-links a { font-size: .8125rem; }
+  }
 
   /* ── Reduced motion ── */
   @media (prefers-reduced-motion: reduce) {
@@ -195,7 +291,6 @@ function getTodayART(): string {
 async function getActiveClubs(): Promise<ClubCardData[]> {
   const today = getTodayART()
   const [y, m, d] = today.split('-').map(Number)
-  const dayOfWeek = new Date(y, m - 1, d).getDay()
 
   // ── 1 query: clubs ────────────────────────────────────────────────────────
   const clubs = await prisma.club.findMany({
@@ -209,13 +304,24 @@ async function getActiveClubs(): Promise<ClubCardData[]> {
 
   const allCourtIds = clubs.flatMap(c => c.courts.map(ct => ct.id))
   if (allCourtIds.length === 0) {
-    return clubs.map(club => ({ ...club, hasAvailabilityToday: false }))
+    return clubs.map(club => ({ ...club, hasAvailabilityToday: false, hasAvailabilityThisWeek: false }))
   }
 
-  // ── 2 queries batched for ALL clubs at once (was N×2 queries in parallel) ─
+  // ── Next 7 days (today included) ──────────────────────────────────────────
+  const WEEK_DAYS = 7
+  const days = Array.from({ length: WEEK_DAYS }, (_, i) => {
+    const dt = new Date(y, m - 1, d + i)
+    return {
+      date: dt.toISOString().slice(0, 10),
+      dayOfWeek: dt.getDay(),
+    }
+  })
+  const weekEndExclusive = new Date(y, m - 1, d + WEEK_DAYS).toISOString().slice(0, 10)
+
+  // ── 2 queries batched for ALL clubs + the whole week at once ──────────────
   const [allSchedules, allBookings] = await Promise.all([
     prisma.courtSchedule.findMany({
-      where: { courtId: { in: allCourtIds }, dayOfWeek },
+      where: { courtId: { in: allCourtIds } },
     }),
     prisma.booking.findMany({
       where: {
@@ -223,7 +329,7 @@ async function getActiveClubs(): Promise<ClubCardData[]> {
         status: { not: 'cancelled' },
         startTime: {
           gte: new Date(`${today}T00:00:00${TZ_OFFSET}`),
-          lt:  new Date(`${today}T23:59:59${TZ_OFFSET}`),
+          lt:  new Date(`${weekEndExclusive}T00:00:00${TZ_OFFSET}`),
         },
       },
       select: { courtId: true, startTime: true, endTime: true },
@@ -233,18 +339,15 @@ async function getActiveClubs(): Promise<ClubCardData[]> {
   // ── Compute availability in-memory per court ──────────────────────────────
   const now = new Date()
 
-  const [ty, tm, td] = today.split('-').map(Number)
-  const tomorrow = new Date(ty, tm - 1, td + 1).toISOString().slice(0, 10)
-
-  function minToDate(totalMin: number): Date {
+  function minToDate(dateStr: string, nextDateStr: string, totalMin: number): Date {
     const h = Math.floor(totalMin / 60) % 24
     const m = totalMin % 60
     const t = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
-    return new Date(`${totalMin >= 24 * 60 ? tomorrow : today}T${t}:00${TZ_OFFSET}`)
+    return new Date(`${totalMin >= 24 * 60 ? nextDateStr : dateStr}T${t}:00${TZ_OFFSET}`)
   }
 
-  function courtHasSlot(courtId: string): boolean {
-    const schedules = allSchedules.filter(s => s.courtId === courtId)
+  function courtHasSlotOnDay(courtId: string, dateStr: string, nextDateStr: string, dayOfWeek: number): boolean {
+    const schedules = allSchedules.filter(s => s.courtId === courtId && s.dayOfWeek === dayOfWeek)
     const bookings  = allBookings.filter(b => b.courtId === courtId)
     for (const sched of schedules) {
       const [openH, openM]   = sched.openTime.split(':').map(Number)
@@ -257,9 +360,9 @@ async function getActiveClubs(): Promise<ClubCardData[]> {
 
       let curMin = openMin
       while (curMin + slotMin <= closeMin) {
-        const slotStart = minToDate(curMin)
+        const slotStart = minToDate(dateStr, nextDateStr, curMin)
         if (slotStart > now) {
-          const slotEnd = minToDate(curMin + slotMin)
+          const slotEnd = minToDate(dateStr, nextDateStr, curMin + slotMin)
           const taken = bookings.some(b => new Date(b.startTime) < slotEnd && new Date(b.endTime) > slotStart)
           if (!taken) return true
         }
@@ -269,10 +372,21 @@ async function getActiveClubs(): Promise<ClubCardData[]> {
     return false
   }
 
-  return clubs.map(club => ({
-    ...club,
-    hasAvailabilityToday: club.courts.some(ct => courtHasSlot(ct.id)),
-  }))
+  function courtHasSlotThisWeek(courtId: string): boolean {
+    return days.some((day, i) => {
+      const next = days[i + 1]?.date ?? weekEndExclusive
+      return courtHasSlotOnDay(courtId, day.date, next, day.dayOfWeek)
+    })
+  }
+
+  return clubs.map(club => {
+    const todayDay = days[0]
+    const hasAvailabilityToday = club.courts.some(ct =>
+      courtHasSlotOnDay(ct.id, todayDay.date, days[1].date, todayDay.dayOfWeek)
+    )
+    const hasAvailabilityThisWeek = hasAvailabilityToday || club.courts.some(ct => courtHasSlotThisWeek(ct.id))
+    return { ...club, hasAvailabilityToday, hasAvailabilityThisWeek }
+  })
 }
 
 export default async function ClubesPage() {
@@ -344,7 +458,10 @@ export default async function ClubesPage() {
       <footer className="cd-footer" role="contentinfo">
         <div className="cd-footer-inner">
           <div>
-            <p className="cd-footer-brand">AJ Padel Club</p>
+            <div className="cd-footer-brand">
+              <BrandMark size={22} color="#c8d4ff" />
+              <BrandWordmark size={13} color="#c8d4ff" />
+            </div>
             <p className="cd-footer-copy">© {new Date().getFullYear()} AJ Padel Club. Hecho para el alto rendimiento.</p>
           </div>
           <nav className="cd-footer-links" aria-label="Footer">
